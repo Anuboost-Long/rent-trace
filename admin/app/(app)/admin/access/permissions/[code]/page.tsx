@@ -59,19 +59,15 @@ async function PermissionDetail({
               <p className="text-sm text-fg-secondary">No role gives it yet.</p>
             ) : (
               <>
-                <ul className="flex flex-wrap gap-2">
+                <ul className="divide-y divide-default overflow-hidden rounded-lg border border-default">
                   {data.roles.map((role) => (
                     <li key={role.code}>
                       <Link
                         href={Route.admin.role(role.code)}
-                        className="rounded-full border border-default px-3 py-1 text-sm hover:bg-subtle"
+                        className="flex min-h-11 items-center justify-between gap-3 px-3 py-2 text-body-sm hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border"
                       >
-                        {role.name}
-                        {role.inherited && (
-                          <span className="ml-1 text-fg-tertiary">
-                            (inherited)
-                          </span>
-                        )}
+                        <span className="font-medium">{role.name}</span>
+                        <span className="text-fg-secondary">{role.inherited ? "Inherited" : "Direct"}</span>
                       </Link>
                     </li>
                   ))}

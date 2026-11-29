@@ -1,7 +1,7 @@
 import { handleGetUsers } from "@/api/services/users/serve-action";
+import Avatar from "@/components/common/avatar";
 import ButtonLink from "@/components/common/button-link";
 import Can from "@/components/common/can";
-import FilterChips from "@/components/common/filter-chips";
 import LoadError from "@/components/common/load-error";
 import LocalTime from "@/components/common/local-time";
 import DataTable, { type Column } from "@/components/common/table/data-table";
@@ -34,28 +34,17 @@ export default function UsersPage({ searchParams }: PageProps<"/admin/users">) {
 const first = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : undefined;
 
-// The chips across the top of the list. Each one is a role or status filter the API supports.
-const CHIPS: { label: string; filter: Pick<UserFilters, "role" | "status"> }[] =
-  [
-    { label: "All", filter: {} },
-    { label: "Tenants", filter: { role: "TENANT" } },
-    { label: "Landlords", filter: { role: "LANDLORD" } },
-    { label: "Admins", filter: { role: "ADMIN" } },
-    { label: "Suspended", filter: { status: "SUSPENDED" } },
-  ];
-
 const columns: Column<UserSummary>[] = [
   {
     header: "Name",
     cell: (user) => (
-      <>
-        <span className="block font-medium">
-          {user.first_name} {user.last_name}
-        </span>
-        <span className="block text-caption font-normal text-fg-secondary">
-          {user.email}
-        </span>
-      </>
+      <div className="flex min-w-0 items-center gap-3">
+        <Avatar firstName={user.first_name} lastName={user.last_name} />
+        <div className="min-w-0">
+          <span className="block font-medium">{user.first_name} {user.last_name}</span>
+          <span className="block text-caption font-normal text-fg-secondary">{user.email}</span>
+        </div>
+      </div>
     ),
   },
   {
@@ -93,26 +82,19 @@ async function UsersList({
     status: first(query.status),
   };
   const page = Number(first(query.page)) || 1;
-  const [{ data, error }, ...chipCounts] = await Promise.all([
-    handleGetUsers({ ...filters, page }),
-    ...CHIPS.map(({ filter }) =>
-      handleGetUsers({ q: filters.q, ...filter, page_size: 1 }),
-    ),
-  ]);
-
-  const chips = CHIPS.map(({ label, filter }, index) => ({
-    label,
-    href: hrefFor({ q: filters.q, ...filter }),
-    count: chipCounts[index].data?.count,
-    active: filters.role === filter.role && filters.status === filter.status,
-  }));
+  const { data, error } = await handleGetUsers({ ...filters, page });
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <FilterChips label="Filter accounts" chips={chips} />
-        <div className="flex flex-wrap items-center gap-3">
-          <UsersFilter {...filters} />
+      <div className="mb-6 rounded-xl border border-default bg-background">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-default px-5 py-4">
+          <div>
+            <h2 className="text-section">Account directory</h2>
+            <p className="mt-1 text-body-sm text-fg-secondary">
+              {error ? "Search and filter accounts" : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "account" : "accounts"} found`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
           <Can permission="accounts.create">
             <ButtonLink
               href={Route.admin.users_new}
@@ -123,6 +105,10 @@ async function UsersList({
               Add account
             </ButtonLink>
           </Can>
+          </div>
+        </div>
+        <div className="px-5 py-4">
+          <UsersFilter key={`${filters.q ?? ""}:${filters.role ?? ""}:${filters.status ?? ""}`} {...filters} />
         </div>
       </div>
       {error ? (
@@ -133,6 +119,15 @@ async function UsersList({
             caption="Accounts"
             columns={columns}
             rows={data.results}
+            footer={
+              <Pagination
+                embedded
+                page={data.page}
+                totalPages={data.total_pages}
+                count={data.count}
+                hrefForPage={(target) => hrefFor({ ...filters, page: target })}
+              />
+            }
             rowKey={(user) => user.id}
             rowHref={(user) => Route.admin.user(user.id)}
             empty={
@@ -147,12 +142,7 @@ async function UsersList({
               </>
             }
           />
-          <Pagination
-            page={data.page}
-            totalPages={data.total_pages}
-            count={data.count}
-            hrefForPage={(target) => hrefFor({ ...filters, page: target })}
-          />
+
         </>
       )}
     </>

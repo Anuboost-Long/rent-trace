@@ -41,3 +41,7 @@ and desktop.
 
 Do not walk every role at every width in a browser to prove this. Typecheck and lint, and look
 at a screen at phone width only when something looks wrong or a new layout pattern is introduced.
+
+## UI direction
+
+Minimal UI is not a requirement. Choose a polished, expressive visual direction suited to the product, while preserving clarity, accessibility and responsiveness.

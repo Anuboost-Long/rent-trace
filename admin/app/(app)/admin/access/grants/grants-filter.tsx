@@ -9,19 +9,22 @@ type GrantsFilterProp = Readonly<{
   q?: string;
   permission?: string;
   permissions: PermissionItem[];
+  workspace?: boolean;
 }>;
 
 export default function GrantsFilter({
   q,
   permission,
   permissions,
+  workspace = false,
 }: GrantsFilterProp) {
   return (
     <Form
       scroll={false}
-      action={Route.admin.grants}
-      className="mb-4 grid gap-4 sm:grid-cols-[1fr_16rem_auto] sm:items-end"
+      action={workspace ? Route.admin.access : Route.admin.grants}
+      className="mb-4 grid gap-4 rounded-xl border border-default bg-background p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_auto] sm:items-end"
     >
+      {workspace && <input type="hidden" name="tab" value="grants" />}
       <TextInput
         label="Person"
         name="q"

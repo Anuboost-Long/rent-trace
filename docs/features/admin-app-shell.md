@@ -1,5 +1,9 @@
 # Admin app shell
 
+## Status — 29 November 2026 (page transitions)
+
+Signed-in pages fade in their route content over 320ms; the sidebar stays in place. The previous page is not retained over the loading skeleton. The transition is disabled when reduced motion is requested. Navigation behavior and URLs are unchanged. The Accounts list-to-detail and return links were checked in the browser; the overlap fix still needs a browser check.
+
 ## Status — 25 November 2026
 
 Layout changed 29 November 2026: **no top bar on desktop.** Each page owns one header row (`PageHeader`:

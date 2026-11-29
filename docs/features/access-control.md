@@ -1,5 +1,9 @@
 # Access control: permissions, roles and grants
 
+## Status — 29 November 2026 (team page redesign)
+
+The four top-level access sections now share one workspace and switch in place without a page navigation, with a sliding active indicator and directional panel transitions (disabled for reduced motion). Direct links to existing section and detail URLs remain available. All four access sections now have clearer section headings and context. Roles and Permissions use linked rows; Grants has a grouped filter and integrated pagination. The admin permission editor groups switches by area, and permission details list role assignments separately. Existing actions and access rules remain unchanged. The admin team list now emphasizes identity, access scope and two-step sign-in without long permission chips. Each person still links to their existing permission editor; inaccessible permission data is shown as unavailable. All four lists and the grouped editor were seen in a desktop browser; narrow screens, creation forms, role and permission detail flows, and saving or revoking changes have not been walked through. Typecheck and lint pass.
+
 ## Status — 25 November 2026 (Team and permissions, Figma look)
 
 The admin screens became **Team and permissions**, as in Figma (see

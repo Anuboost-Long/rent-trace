@@ -7,7 +7,10 @@ export default function AccessLayout({
 }: LayoutProps<"/admin/access">) {
   return (
     <>
-      <PageHeader title="Team and permissions" />
+      <PageHeader
+        title="Team and permissions"
+        description="Manage your admin team and control what each person can access."
+      />
       <AccessTabs />
       {children}
     </>

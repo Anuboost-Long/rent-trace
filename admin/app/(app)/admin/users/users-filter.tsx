@@ -1,37 +1,50 @@
+import Button from "@/components/common/button";
+import SelectInput from "@/components/common/inputs/select-input";
 import TextInput from "@/components/common/inputs/text-input";
 import { Route } from "@/constants/web-routes";
 import { Search } from "lucide-react";
 import Form from "next/form";
 
-type UsersFilterProp = Readonly<{
-  q?: string;
-  role?: string;
-  status?: string;
-}>;
+type UsersFilterProp = Readonly<{ q?: string; role?: string; status?: string }>;
 
-// Searching keeps the chip that is selected.
 export default function UsersFilter({ q, role, status }: UsersFilterProp) {
   return (
-    <Form scroll={false} action={Route.admin.users} role="search">
-      {role && <input type="hidden" name="role" value={role} />}
-      {status && <input type="hidden" name="status" value={status} />}
+    <Form
+      scroll={false}
+      action={Route.admin.users}
+      role="search"
+      className="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_minmax(9rem,0.5fr)_minmax(9rem,0.5fr)_auto] md:items-end"
+    >
       <TextInput
         name="q"
+        label="Search"
         type="search"
-        aria-label="Search name or email"
-        placeholder="Search name or email"
+        placeholder="Name or email"
         defaultValue={q}
-        className="w-72 max-w-full"
-        rightSlot={
-          <button
-            type="submit"
-            aria-label="Search"
-            className="text-icon-secondary hover:text-fg-primary"
-          >
-            <Search aria-hidden className="size-4" />
-          </button>
-        }
+        rightSlot={<Search aria-hidden className="size-4 text-fg-tertiary" />}
       />
+      <SelectInput
+        name="role"
+        label="Role"
+        defaultValue={role ?? ""}
+        options={[
+          { value: "", label: "All roles" },
+          { value: "TENANT", label: "Tenants" },
+          { value: "LANDLORD", label: "Landlords" },
+          { value: "ADMIN", label: "Admins" },
+        ]}
+      />
+      <SelectInput
+        name="status"
+        label="Status"
+        defaultValue={status ?? ""}
+        options={[
+          { value: "", label: "All statuses" },
+          { value: "ACTIVE", label: "Active" },
+          { value: "SUSPENDED", label: "Suspended" },
+        ]}
+      />
+      <Button type="submit">Apply filters</Button>
     </Form>
   );
 }
