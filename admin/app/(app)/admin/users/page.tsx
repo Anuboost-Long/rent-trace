@@ -6,6 +6,7 @@ import LoadError from "@/components/common/load-error";
 import LocalTime from "@/components/common/local-time";
 import DataTable, { type Column } from "@/components/common/table/data-table";
 import Pagination from "@/components/common/table/pagination";
+import PageHeader from "@/components/layout/page-header";
 import { ListSkeleton } from "@/components/layout/page-skeletons";
 import { Route } from "@/constants/web-routes";
 import type { UserFilters, UserSummary } from "@/types/users/models";
@@ -19,7 +20,10 @@ import UsersFilter from "./users-filter";
 export default function UsersPage({ searchParams }: PageProps<"/admin/users">) {
   return (
     <>
-      <h1 className="sr-only">Accounts</h1>
+      <PageHeader
+        title="Accounts"
+        description="Everyone who can sign in: tenants, landlords and admins."
+      />
       <Suspense fallback={<ListSkeleton />}>
         <UsersList searchParams={searchParams} />
       </Suspense>

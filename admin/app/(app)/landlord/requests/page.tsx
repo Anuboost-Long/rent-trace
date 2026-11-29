@@ -92,7 +92,6 @@ export default function Page({
     <>
       <PageHeader
         title="Contact requests"
-        hideTitle
         description="Tenants who want to get in touch about your listed properties. Your details are shared only if you accept."
       />
       <Suspense fallback={<ListSkeleton />}>

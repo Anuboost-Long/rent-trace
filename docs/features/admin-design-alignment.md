@@ -16,8 +16,8 @@ Overview, Accounts, and Team and permissions already follow the frames, apart fr
 - New shared pieces: `Section` (title, hint, action, one 40px rhythm), `SurfaceList` (one bordered surface with
   dividers) and `EmptyNote` (dashed empty state). The tenancy page sections (Tenants, Invitations, Papers,
   Conditions, Condition notes, Rent and bond history) and the tenant's condition lists now use them.
-- Admin and landlord list pages no longer repeat the top-bar title as a second heading (`PageHeader hideTitle`;
-  the heading stays for screen readers). Review cases uses the same filter chips as the other pages.
+- The desktop top bar was removed (see [Admin app shell](admin-app-shell.md)); every list page has one header
+  row with its title, description and main action. Review cases uses the same filter chips as the other pages.
 - The last old-style classes (`text-foreground/NN`, `text-red-600`, `text-lg font-semibold`) were moved onto the
   tokens, so none remain in `admin/`.
 - Seen in Chrome as an admin on the tenancy page, Review cases, Maintenance and Document cases. Tenant and

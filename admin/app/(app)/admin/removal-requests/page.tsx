@@ -23,7 +23,6 @@ export default function Page({
     <>
       <PageHeader
         title="Removal requests"
-        hideTitle
         description="Tenants and landlords ask for records to be hidden. Nothing is deleted: approved records are hidden but kept for history and the audit log."
       />
       <Suspense fallback={<ListSkeleton />}>

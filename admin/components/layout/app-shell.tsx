@@ -14,7 +14,6 @@ import { X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
-import { isNavItemActive } from "./nav-link";
 import Navbar from "./navbar";
 import Sidebar from "./sidebar";
 import SidebarToggle from "./sidebar-toggle";
@@ -55,9 +54,6 @@ export default function AppShell({
   const items = Navigation[audience].items.filter(
     (item) => !item.permission || user.permissions.includes(item.permission),
   );
-  const title = items
-    .filter((item) => isNavItemActive(item, pathname))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.label;
   const closeMenu = useCallback(() => menuRef.current?.close(), []);
   const openSignOut = useCallback(() => {
     menuRef.current?.close();
@@ -156,10 +152,7 @@ export default function AppShell({
           />
         </dialog>
         <div className="flex min-w-0 flex-1 flex-col">
-          <Navbar
-            title={title}
-            onOpenMenu={() => menuRef.current?.showModal()}
-          />
+          <Navbar onOpenMenu={() => menuRef.current?.showModal()} />
           <main className="flex-1 bg-subtle p-4 md:p-8">{children}</main>
         </div>
       </div>

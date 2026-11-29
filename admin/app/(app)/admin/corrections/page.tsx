@@ -26,7 +26,6 @@ export default function Page({
     <>
       <PageHeader
         title="Corrections"
-        hideTitle
         description="A tenant or landlord asked to change a locked condition note. You can only decide between what the parties submitted."
       />
       <Suspense fallback={<ListSkeleton />}>

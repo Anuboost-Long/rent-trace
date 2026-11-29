@@ -11,7 +11,6 @@ export default function Page({
     <>
       <PageHeader
         title="Maintenance"
-        hideTitle
         description="Issues your tenants have reported on your properties."
       />
       <IssueListBody audience="landlord" searchParams={searchParams} />

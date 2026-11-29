@@ -1,24 +1,23 @@
-import clsx from "clsx";
-
 type PageHeaderProp = Readonly<{
   title: string;
   description?: string;
-  hideTitle?: boolean;
+  action?: React.ReactNode;
 }>;
 
 export default function PageHeader({
   title,
   description,
-  hideTitle = false,
+  action,
 }: PageHeaderProp) {
   return (
-    <div className="mb-6">
-      <h1 className={clsx("text-heading", hideTitle && "sr-only")}>{title}</h1>
-      {description && (
-        <p className={clsx("text-fg-secondary", !hideTitle && "mt-1")}>
-          {description}
-        </p>
-      )}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="text-heading">{title}</h1>
+        {description && (
+          <p className="mt-1 max-w-[65ch] text-fg-secondary">{description}</p>
+        )}
+      </div>
+      {action}
     </div>
   );
 }
