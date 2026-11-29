@@ -15,6 +15,10 @@ export const evidenceLabel = (
   switch (report.status) {
     case "PENDING_REVIEW":
       return tenant ? "Waiting for your landlord" : "Waiting for you";
+    case "NEEDS_INFORMATION":
+      return tenant
+        ? "Your landlord asked for more"
+        : "Waiting for the tenant's reply";
     case "APPROVED":
       return report.admin_reason ? "Approved by an admin" : "Approved";
     case "REJECTED":

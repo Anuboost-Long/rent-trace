@@ -1,5 +1,6 @@
 export type EvidenceStatus =
   | "PENDING_REVIEW"
+  | "NEEDS_INFORMATION"
   | "APPROVED"
   | "DISPUTED"
   | "REJECTED"
@@ -18,6 +19,8 @@ export type ConditionEvidence = {
   tenancy_id: number;
   author: string;
   rejection_reason: string | null;
+  information_request: string | null;
+  information_reply: string | null;
   photos: EvidencePhoto[];
   escalated_at: string | null;
   admin_reason: string | null;
@@ -29,6 +32,12 @@ export type EvidenceBody = {
   title: string;
   description: string;
   observed_at: string;
+};
+
+export type EvidenceReply = {
+  message: string;
+  title?: string;
+  description?: string;
 };
 
 export type ReviewCase = {

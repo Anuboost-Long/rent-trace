@@ -3,15 +3,17 @@ import {
   handleAddEvidencePhoto,
   handleAnswerEvidence,
   handleEscalateEvidence,
+  handleRequestInformation,
+  handleRespondToInformation,
   handleSubmitEvidence,
   handleWithdrawEvidence,
 } from "@/api/services/evidence/serve-action";
+import useApiError from "@/hooks/useApiError";
 import type { ActionResult } from "@/types/api/common";
-import type { EvidenceBody } from "@/types/evidence/models";
+import type { EvidenceBody, EvidenceReply } from "@/types/evidence/models";
+import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import useApiError from "@/hooks/useApiError";
-import { toast } from "@/utils/toast";
 
 const useEvidenceActions = () => {
   const router = useRouter();
@@ -64,6 +66,29 @@ const useEvidenceActions = () => {
       }
       return data !== null;
     },
+    respond: async (
+      tenancyId: number,
+      id: number,
+      body: EvidenceReply,
+      photos: File[],
+    ) => {
+      setPending(true);
+      setError(null);
+      for (const photo of photos) {
+        const added = await handleAddEvidencePhoto(tenancyId, id, photo);
+        if (added.error) {
+          setPending(false);
+          setError(added.error);
+          return false;
+        }
+      }
+      return run(handleRespondToInformation(tenancyId, id, body), "Reply sent");
+    },
+    askForInformation: (id: number, reason: string) =>
+      run(
+        handleRequestInformation(id, reason, crypto.randomUUID()),
+        "Question sent to the tenant",
+      ),
     withdraw: (tenancyId: number, id: number) =>
       run(handleWithdrawEvidence(tenancyId, id), "Report withdrawn"),
     escalate: (id: number, reason: string, tenancyId?: number) =>

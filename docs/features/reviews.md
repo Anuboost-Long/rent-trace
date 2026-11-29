@@ -206,8 +206,8 @@ once, the landlord can ask the tenant for more, and the tenant answers.
 - **Meanwhile:** the landlord cannot approve, reject or escalate it (400, "Waiting for the tenant's
   reply."). The tenant can withdraw it or add photos. It does not expire while it waits for the tenant
   (assumption: the tenant can always withdraw).
-- **Responses** gain `revision_no` and `information_request` (the landlord's latest question, or
-  null). The status shows as `NEEDS_INFORMATION`.
+- **Responses** gain `revision_no`, `information_request` (the landlord's latest question, or
+  null) and `information_reply` (the tenant's latest answer, or null; added 29 November 2026). The status shows as `NEEDS_INFORMATION`.
 - **Notifications:** `CONDITION_EVIDENCE_INFO_REQUESTED` (tenant) and `CONDITION_EVIDENCE_INFO_PROVIDED`
   (owners), migration `notifications/0011`; both link to the tenancy.
 
@@ -355,6 +355,30 @@ Decision card (**Approve correction** or **Reject**, reason required). Added
 production build pass. Seen in Chrome as an admin: the list, the detail page with the before and after, and
 phone width (it stacks). Approving a correction worked (status, reason and alert); Reject was not tried there. Left out because the API has no matching action:
 "Request more information" on a correction, the Parties list, photo proof and "Add on behalf of a party".
+
+## Asking for more information screens — 29 November 2026
+
+Built 29 November 2026, admin app, plus one small API addition: `information_reply` on the report, so
+the landlord can read the tenant's answer (it was only in the notification). 99 `reviews` tests pass.
+Seen in Chrome the same day: the tenant sent a report, the landlord asked a question, the tenant replied
+with a photo and the report returned to "Waiting for your landlord"; the landlord then read the reply and
+had Approve, Ask for more information and Reject back. Not yet seen: asking twice in a row, and the
+super admin acting for someone.
+
+- **Landlord:** a waiting report gets a third button, **Ask for more information**, beside Approve and
+  Reject. A dialog takes a required reason ("What do you need to know?"). The report then reads
+  "Waiting for the tenant's reply" and the landlord's buttons go away until the tenant answers. If it
+  comes back, the report shows what was asked and what the tenant answered.
+- **Tenant:** a report the landlord asked about reads "Your landlord asked for more" and shows the
+  question (and, after a reply, "You replied: …"). **Reply** opens a dialog with a required message, the title and description pre-filled
+  (only changed fields are sent), and up to five more photos. **Withdraw** stays available.
+  After a reply the report returns to "Waiting for your landlord".
+- **Rules and errors:** shown as the API sends them (for example "Waiting for the tenant's reply."
+  if the landlord acts too early). A failed photo after a successful reply says so, like a new report.
+- **Acceptance:** the landlord can ask, the tenant sees the question and can reply with a message and a
+  photo, and the status labels read correctly on both sides at phone, iPad and desktop width.
+- **Not in this slice:** a super admin asking or replying for someone (the admin endpoints exist), and
+  the history of earlier questions (only the latest one shows).
 
 ## Not done
 

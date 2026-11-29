@@ -10,6 +10,7 @@ import { useState } from "react";
 import EscalateDialog from "./escalate-dialog";
 import EvidenceDialog from "./evidence-dialog";
 import EvidencePhotos from "./evidence-photos";
+import ReplyDialog from "./reply-dialog";
 
 type TenantEvidenceProp = Readonly<{
   tenancyId: number;
@@ -22,16 +23,18 @@ export default function TenantEvidence({
   reports,
   canReport,
 }: TenantEvidenceProp) {
-  const { pending, error, clearError, submit, withdraw, escalate } =
+  const { pending, error, clearError, submit, withdraw, escalate, respond } =
     useEvidenceActions();
   const [reporting, setReporting] = useState(false);
   const [escalating, setEscalating] = useState<ConditionEvidence | null>(null);
+  const [replying, setReplying] = useState<ConditionEvidence | null>(null);
 
   if (reports.length === 0 && !canReport) return null;
 
   const closeDialog = () => {
     setReporting(false);
     setEscalating(null);
+    setReplying(null);
     clearError();
   };
 
@@ -79,6 +82,16 @@ export default function TenantEvidence({
                     audience="tenant"
                     tenancyId={tenancyId}
                   />
+                  {report.information_request && (
+                    <p className="mt-1 text-sm text-foreground/80">
+                      Your landlord asked: {report.information_request}
+                    </p>
+                  )}
+                  {report.information_reply && (
+                    <p className="mt-1 text-sm text-foreground/80">
+                      You replied: {report.information_reply}
+                    </p>
+                  )}
                   {report.rejection_reason && (
                     <p className="mt-1 text-sm text-foreground/80">
                       Reason: {report.rejection_reason}
@@ -90,7 +103,17 @@ export default function TenantEvidence({
                     </p>
                   )}
                 </div>
-                {report.status === "PENDING_REVIEW" && (
+                {report.status === "NEEDS_INFORMATION" && (
+                  <Button
+                    size="sm"
+                    disabled={pending}
+                    onClick={() => setReplying(report)}
+                  >
+                    Reply
+                  </Button>
+                )}
+                {(report.status === "PENDING_REVIEW" ||
+                  report.status === "NEEDS_INFORMATION") && (
                   <Button
                     variant="quiet"
                     size="sm"
@@ -128,10 +151,24 @@ export default function TenantEvidence({
         />
       )}
 
-      {error && !reporting && !escalating && (
+      {error && !reporting && !escalating && !replying && (
         <p role="alert" className="mt-3 text-sm text-red-600">
           Your report was sent, but a photo could not be added: {error.message}
         </p>
+      )}
+
+      {replying && (
+        <ReplyDialog
+          report={replying}
+          pending={pending}
+          error={error}
+          onCancel={closeDialog}
+          onSend={async (body, photos) => {
+            if (await respond(tenancyId, replying.id, body, photos)) {
+              closeDialog();
+            }
+          }}
+        />
       )}
 
       {reporting && (

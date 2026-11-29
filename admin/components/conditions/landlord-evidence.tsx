@@ -8,16 +8,25 @@ import useEvidenceActions from "@/hooks/form/useEvidenceActions";
 import type { ConditionEvidence } from "@/types/evidence/models";
 import { useState } from "react";
 
+import AskInformationDialog from "./ask-information-dialog";
 import EscalateDialog from "./escalate-dialog";
 import EvidencePhotos from "./evidence-photos";
 
 export default function LandlordEvidence({
   reports,
 }: Readonly<{ reports: ConditionEvidence[] }>) {
-  const { pending, error, clearError, approve, reject, escalate } =
-    useEvidenceActions();
+  const {
+    pending,
+    error,
+    clearError,
+    approve,
+    reject,
+    escalate,
+    askForInformation,
+  } = useEvidenceActions();
   const [escalating, setEscalating] = useState<ConditionEvidence | null>(null);
   const [rejecting, setRejecting] = useState<ConditionEvidence | null>(null);
+  const [asking, setAsking] = useState<ConditionEvidence | null>(null);
   const [reason, setReason] = useState("");
 
   if (reports.length === 0) return null;
@@ -53,6 +62,16 @@ export default function LandlordEvidence({
                   audience="landlord"
                   tenancyId={report.tenancy_id}
                 />
+                {report.information_request && (
+                  <p className="mt-1 text-sm text-foreground/80">
+                    You asked: {report.information_request}
+                  </p>
+                )}
+                {report.information_reply && (
+                  <p className="mt-1 text-sm text-foreground/80">
+                    {report.author} replied: {report.information_reply}
+                  </p>
+                )}
                 {report.rejection_reason && (
                   <p className="mt-1 text-sm text-foreground/80">
                     Reason: {report.rejection_reason}
@@ -87,6 +106,14 @@ export default function LandlordEvidence({
                     variant="quiet"
                     size="sm"
                     disabled={pending}
+                    onClick={() => setAsking(report)}
+                  >
+                    Ask for more information
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    disabled={pending}
                     onClick={() => setRejecting(report)}
                   >
                     Reject
@@ -97,7 +124,7 @@ export default function LandlordEvidence({
           </li>
         ))}
       </ul>
-      {error && !rejecting && !escalating && (
+      {error && !rejecting && !escalating && !asking && (
         <p role="alert" className="mt-2 text-sm text-red-600">
           {error.message}
         </p>
@@ -116,6 +143,21 @@ export default function LandlordEvidence({
             if (await escalate(escalating.id, reason)) {
               setEscalating(null);
             }
+          }}
+        />
+      )}
+
+      {asking && (
+        <AskInformationDialog
+          title={asking.title}
+          pending={pending}
+          error={error}
+          onCancel={() => {
+            setAsking(null);
+            clearError();
+          }}
+          onConfirm={async (question) => {
+            if (await askForInformation(asking.id, question)) setAsking(null);
           }}
         />
       )}

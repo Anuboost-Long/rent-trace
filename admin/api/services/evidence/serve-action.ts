@@ -4,6 +4,7 @@ import { ApiServiceServer, ApiUploadServer } from "@/api/api-helper";
 import type {
   ConditionEvidence,
   EvidenceBody,
+  EvidenceReply,
   ReviewCase,
   ReviewCasePage,
 } from "@/types/evidence/models";
@@ -148,6 +149,40 @@ export const handleAddEvidencePhoto = async (
     const data = await ApiUploadServer<ConditionEvidence>({
       url: EndPoints.evidence.add_photo(tenancyId, id),
       formData,
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleRequestInformation = async (
+  id: number,
+  reason: string,
+  idempotencyKey: string,
+) => {
+  try {
+    const data = await ApiServiceServer<ConditionEvidence>({
+      url: EndPoints.evidence.request_information(id),
+      method: "POST",
+      data: { idempotency_key: idempotencyKey, reason },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleRespondToInformation = async (
+  tenancyId: number,
+  id: number,
+  body: EvidenceReply,
+) => {
+  try {
+    const data = await ApiServiceServer<ConditionEvidence>({
+      url: EndPoints.evidence.respond(tenancyId, id),
+      method: "POST",
+      data: body,
     });
     return { data, error: null };
   } catch (error) {

@@ -39,6 +39,15 @@ class RespondToInformationTests(EvidenceApiTestCase):
             second.proposed_condition_version.supersedes_version, first.proposed_condition_version
         )
         self.assertEqual(second.reason, "The north wall, last Tuesday.")
+        self.assertEqual(response.data["information_reply"], "The north wall, last Tuesday.")
+
+    def test_a_report_nobody_has_answered_has_no_reply(self):
+        evidence = self.submitted()
+        self.assertIsNone(evidence["information_reply"])
+
+        asked = self.ask(evidence)
+
+        self.assertIsNone(asked.data["information_reply"])
 
     def test_the_owners_are_told_and_the_window_restarts(self):
         evidence = self.asked()

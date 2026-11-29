@@ -38,6 +38,9 @@ class EvidenceResource(serializers.ModelSerializer):
     information_request = serializers.SerializerMethodField(
         help_text="What the landlord last asked for, or null."
     )
+    information_reply = serializers.SerializerMethodField(
+        help_text="What the tenant answered to the landlord's question, or null."
+    )
     photos = serializers.SerializerMethodField()
     escalated_at = serializers.SerializerMethodField(
         help_text="When someone asked an admin to decide, or null."
@@ -60,6 +63,7 @@ class EvidenceResource(serializers.ModelSerializer):
             "rejection_reason",
             "revision_no",
             "information_request",
+            "information_reply",
             "photos",
             "escalated_at",
             "admin_reason",
@@ -91,6 +95,10 @@ class EvidenceResource(serializers.ModelSerializer):
             if d.decision == ReviewDecisionType.REQUEST_INFORMATION
         ]
         return max(asks, key=lambda d: d.pk).reason if asks else None
+
+    def get_information_reply(self, request) -> str | None:
+        submission = request.current_submission
+        return submission.reason if submission.revision_no > 1 else None
 
     def get_escalated_at(self, request) -> datetime | None:
         row = escalation(self._case(request))
