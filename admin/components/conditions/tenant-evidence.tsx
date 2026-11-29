@@ -1,6 +1,7 @@
 "use client";
 import Button from "@/components/common/button";
 import EmptyNote from "@/components/common/empty-note";
+import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import Section from "@/components/common/section";
 import SurfaceList from "@/components/common/surface-list";
@@ -67,66 +68,69 @@ export default function TenantEvidence({
         <SurfaceList>
           {reports.map((report) => (
             <li key={report.id} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-                <div className="min-w-0 max-w-[65ch] flex-1">
-                  <p className="font-medium">{report.title}</p>
-                  {report.description && (
-                    <p className="mt-1 whitespace-pre-line text-fg-secondary">
-                      {report.description}
-                    </p>
-                  )}
-                  <p className="mt-1.5 text-body-sm text-fg-tertiary">
-                    Seen <LocalTime iso={report.observed_at} /> ·{" "}
-                    {evidenceLabel(report, "tenant")}
+              <ItemRow
+                actions={
+                  <>
+                    {report.status === "NEEDS_INFORMATION" && (
+                      <Button
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => setReplying(report)}
+                      >
+                        Reply
+                      </Button>
+                    )}
+                    {(report.status === "PENDING_REVIEW" ||
+                      report.status === "NEEDS_INFORMATION") && (
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => void withdraw(tenancyId, report.id)}
+                      >
+                        Withdraw
+                      </Button>
+                    )}
+                    {canEscalate(report) && (
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => setEscalating(report)}
+                      >
+                        Ask an admin to decide
+                      </Button>
+                    )}
+                  </>
+                }
+              >
+                <p className="font-medium">{report.title}</p>
+                {report.description && (
+                  <p className="mt-1 whitespace-pre-line text-fg-secondary">
+                    {report.description}
                   </p>
-                  <EvidencePhotos
-                    photos={report.photos}
-                    audience="tenant"
-                    tenancyId={tenancyId}
-                  />
-                  <InformationThread messages={report.information_thread} />
-                  {report.rejection_reason && (
-                    <p className="mt-1 text-body-sm text-fg-secondary">
-                      Reason: {report.rejection_reason}
-                    </p>
-                  )}
-                  {report.admin_reason && (
-                    <p className="mt-1 text-body-sm text-fg-secondary">
-                      Admin&apos;s reason: {report.admin_reason}
-                    </p>
-                  )}
-                </div>
-                {report.status === "NEEDS_INFORMATION" && (
-                  <Button
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => setReplying(report)}
-                  >
-                    Reply
-                  </Button>
                 )}
-                {(report.status === "PENDING_REVIEW" ||
-                  report.status === "NEEDS_INFORMATION") && (
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => void withdraw(tenancyId, report.id)}
-                  >
-                    Withdraw
-                  </Button>
+                <p className="mt-1.5 text-body-sm text-fg-tertiary">
+                  Seen <LocalTime iso={report.observed_at} /> ·{" "}
+                  {evidenceLabel(report, "tenant")}
+                </p>
+                <EvidencePhotos
+                  photos={report.photos}
+                  audience="tenant"
+                  tenancyId={tenancyId}
+                />
+                <InformationThread messages={report.information_thread} />
+                {report.rejection_reason && (
+                  <p className="mt-1 text-body-sm text-fg-secondary">
+                    Reason: {report.rejection_reason}
+                  </p>
                 )}
-                {canEscalate(report) && (
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => setEscalating(report)}
-                  >
-                    Ask an admin to decide
-                  </Button>
+                {report.admin_reason && (
+                  <p className="mt-1 text-body-sm text-fg-secondary">
+                    Admin&apos;s reason: {report.admin_reason}
+                  </p>
                 )}
-              </div>
+              </ItemRow>
             </li>
           ))}
         </SurfaceList>

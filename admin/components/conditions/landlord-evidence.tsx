@@ -1,11 +1,12 @@
 "use client";
 import { UserAtom } from "@/api/services/auth/jotai";
 import Button from "@/components/common/button";
-import Section from "@/components/common/section";
-import SurfaceList from "@/components/common/surface-list";
 import TextArea from "@/components/common/inputs/text-area-input";
+import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
+import Section from "@/components/common/section";
+import SurfaceList from "@/components/common/surface-list";
 import { canEscalate, evidenceLabel } from "@/constants/evidence";
 import useEvidenceActions from "@/hooks/form/useEvidenceActions";
 import type { ConditionEvidence } from "@/types/evidence/models";
@@ -67,95 +68,102 @@ export default function LandlordEvidence({
       <SurfaceList>
         {reports.map((report) => (
           <li key={report.id} className="p-4">
-            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-              <div className="min-w-0 max-w-[65ch] flex-1">
-                <p className="font-medium">{report.title}</p>
-                {report.description && (
-                  <p className="mt-1 whitespace-pre-line text-fg-secondary">
-                    {report.description}
-                  </p>
-                )}
-                <p className="mt-1.5 text-body-sm text-fg-tertiary">
-                  {report.author} saw it <LocalTime iso={report.observed_at} />{" "}
-                  · {evidenceLabel(report, audience)}
+            <ItemRow
+              actions={
+                <>
+                  {!asAdmin && canEscalate(report) && (
+                    <Button
+                      variant="quiet"
+                      size="sm"
+                      disabled={pending}
+                      onClick={() => setEscalating(report)}
+                    >
+                      Ask an admin to decide
+                    </Button>
+                  )}
+                  {canAct && report.status === "PENDING_REVIEW" && (
+                    <div className="flex gap-1">
+                      <Button
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => void approve(report.id)}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => setAsking(report)}
+                      >
+                        Ask for more information
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => setRejecting(report)}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  )}
+                  {asAdmin &&
+                    canAct &&
+                    report.status === "NEEDS_INFORMATION" && (
+                      <Button
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => setReplying(report)}
+                      >
+                        Reply for the tenant
+                      </Button>
+                    )}
+                  {asAdmin &&
+                    canAct &&
+                    (report.status === "PENDING_REVIEW" ||
+                      report.status === "NEEDS_INFORMATION") && (
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() =>
+                          void withdraw(report.tenancy_id, report.id)
+                        }
+                      >
+                        Withdraw for the tenant
+                      </Button>
+                    )}
+                </>
+              }
+            >
+              <p className="font-medium">{report.title}</p>
+              {report.description && (
+                <p className="mt-1 whitespace-pre-line text-fg-secondary">
+                  {report.description}
                 </p>
-                <EvidencePhotos
-                  photos={report.photos}
-                  audience={audience}
-                  tenancyId={report.tenancy_id}
-                />
-                <InformationThread messages={report.information_thread} />
-                {report.rejection_reason && (
-                  <p className="mt-1 text-body-sm text-fg-secondary">
-                    Reason: {report.rejection_reason}
-                  </p>
-                )}
-                {report.admin_reason && (
-                  <p className="mt-1 text-body-sm text-fg-secondary">
-                    Admin&apos;s reason: {report.admin_reason}
-                  </p>
-                )}
-              </div>
-              {!asAdmin && canEscalate(report) && (
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  disabled={pending}
-                  onClick={() => setEscalating(report)}
-                >
-                  Ask an admin to decide
-                </Button>
               )}
-              {canAct && report.status === "PENDING_REVIEW" && (
-                <div className="flex gap-1">
-                  <Button
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => void approve(report.id)}
-                  >
-                    Approve
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => setAsking(report)}
-                  >
-                    Ask for more information
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => setRejecting(report)}
-                  >
-                    Reject
-                  </Button>
-                </div>
+              <p className="mt-1.5 text-body-sm text-fg-tertiary">
+                {report.author} saw it <LocalTime iso={report.observed_at} /> ·{" "}
+                {evidenceLabel(report, audience)}
+              </p>
+              <EvidencePhotos
+                photos={report.photos}
+                audience={audience}
+                tenancyId={report.tenancy_id}
+              />
+              <InformationThread messages={report.information_thread} />
+              {report.rejection_reason && (
+                <p className="mt-1 text-body-sm text-fg-secondary">
+                  Reason: {report.rejection_reason}
+                </p>
               )}
-              {asAdmin && canAct && report.status === "NEEDS_INFORMATION" && (
-                <Button
-                  size="sm"
-                  disabled={pending}
-                  onClick={() => setReplying(report)}
-                >
-                  Reply for the tenant
-                </Button>
+              {report.admin_reason && (
+                <p className="mt-1 text-body-sm text-fg-secondary">
+                  Admin&apos;s reason: {report.admin_reason}
+                </p>
               )}
-              {asAdmin &&
-                canAct &&
-                (report.status === "PENDING_REVIEW" ||
-                  report.status === "NEEDS_INFORMATION") && (
-                  <Button
-                    variant="quiet"
-                    size="sm"
-                    disabled={pending}
-                    onClick={() => void withdraw(report.tenancy_id, report.id)}
-                  >
-                    Withdraw for the tenant
-                  </Button>
-                )}
-            </div>
+            </ItemRow>
           </li>
         ))}
       </SurfaceList>

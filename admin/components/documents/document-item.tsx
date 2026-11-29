@@ -1,3 +1,4 @@
+import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import StatusBadge from "@/components/common/status-badge";
 import {
@@ -67,42 +68,39 @@ export default function DocumentItem({
 
   return (
     <li className="p-4">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 max-w-[65ch] flex-1">
+      <ItemRow actions={actions}>
+        <div className="flex items-center justify-between gap-3">
           <p className="text-caption text-fg-tertiary">
             {DocumentTypeLabel[document.document_type]}
           </p>
-          <p className="font-medium">{latest.title}</p>
-          {latest.description && (
-            <p className="mt-1 whitespace-pre-line text-fg-secondary">
-              {latest.description}
-            </p>
-          )}
-          <p className="mt-1 text-body-sm text-fg-secondary">
-            Version {latest.version_no} · {latest.uploaded_by_name} ·{" "}
-            <LocalTime iso={latest.uploaded_at} />
-          </p>
-          <Files version={latest} audience={audience} tenancyId={tenancyId} />
-          {latest.flag_reason && (
-            <p className="mt-2 text-body-sm">
-              <span className="text-fg-secondary">
-                {latest.confirmation === "CONFIRMED"
-                  ? "Flagged earlier because: "
-                  : "Flagged because: "}
-              </span>
-              {latest.flag_reason}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col items-end gap-2">
           {latest.confirmation && (
             <StatusBadge tone={ConfirmationTone[latest.confirmation]}>
               {ConfirmationLabel[latest.confirmation]}
             </StatusBadge>
           )}
-          <div className="flex flex-wrap justify-end gap-2">{actions}</div>
         </div>
-      </div>
+        <p className="font-medium">{latest.title}</p>
+        {latest.description && (
+          <p className="mt-1 whitespace-pre-line text-fg-secondary">
+            {latest.description}
+          </p>
+        )}
+        <p className="mt-1 text-body-sm text-fg-secondary">
+          Version {latest.version_no} · {latest.uploaded_by_name} ·{" "}
+          <LocalTime iso={latest.uploaded_at} />
+        </p>
+        <Files version={latest} audience={audience} tenancyId={tenancyId} />
+        {latest.flag_reason && (
+          <p className="mt-2 text-body-sm">
+            <span className="text-fg-secondary">
+              {latest.confirmation === "CONFIRMED"
+                ? "Flagged earlier because: "
+                : "Flagged because: "}
+            </span>
+            {latest.flag_reason}
+          </p>
+        )}
+      </ItemRow>
       {earlier.length > 0 && (
         <details className="mt-3 text-body-sm">
           <summary className="cursor-pointer text-fg-secondary">

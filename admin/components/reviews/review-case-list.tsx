@@ -66,7 +66,7 @@ async function Cases({
           <p className="font-medium">
             {status ? "No cases here" : "Nothing waiting for a decision"}
           </p>
-          <p className="mt-1 text-sm text-fg-secondary">
+          <p className="mt-1 text-body-sm text-fg-secondary">
             When someone asks an admin to decide on a condition report, it shows
             up here.
           </p>

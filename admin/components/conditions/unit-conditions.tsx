@@ -1,11 +1,12 @@
 "use client";
 import Button from "@/components/common/button";
 import EmptyNote from "@/components/common/empty-note";
-import Section from "@/components/common/section";
-import SurfaceList from "@/components/common/surface-list";
 import CheckInput from "@/components/common/inputs/check-input";
+import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
+import Section from "@/components/common/section";
+import SurfaceList from "@/components/common/surface-list";
 import useConditionActions from "@/hooks/form/useConditionActions";
 import type { UnitCondition } from "@/types/conditions/models";
 import { Plus } from "lucide-react";
@@ -61,45 +62,48 @@ export default function UnitConditions({ unitId, notes }: UnitConditionsProp) {
         <SurfaceList>
           {notes.map((note) => (
             <li key={note.id} className="p-4">
-              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-                <div className="min-w-0 max-w-[65ch] flex-1">
-                  <p className="font-medium">{note.title}</p>
-                  {note.description && (
-                    <p className="mt-1 whitespace-pre-line text-fg-secondary">
-                      {note.description}
-                    </p>
-                  )}
-                  <p className="mt-1.5 text-body-sm text-fg-tertiary">
-                    Checked <LocalTime iso={note.observed_at} />
+              <ItemRow
+                actions={
+                  <>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <CheckInput
+                        label="Shown to tenants"
+                        checked={note.is_shown_to_tenants}
+                        disabled={pending}
+                        onChange={(event) =>
+                          void setShown(note.id, event.target.checked)
+                        }
+                      />
+                      <div className="flex gap-1">
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          onClick={() => setEditing(note)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          onClick={() => setDeleting(note)}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                }
+              >
+                <p className="font-medium">{note.title}</p>
+                {note.description && (
+                  <p className="mt-1 whitespace-pre-line text-fg-secondary">
+                    {note.description}
                   </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <CheckInput
-                    label="Shown to tenants"
-                    checked={note.is_shown_to_tenants}
-                    disabled={pending}
-                    onChange={(event) =>
-                      void setShown(note.id, event.target.checked)
-                    }
-                  />
-                  <div className="flex gap-1">
-                    <Button
-                      variant="quiet"
-                      size="sm"
-                      onClick={() => setEditing(note)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      variant="quiet"
-                      size="sm"
-                      onClick={() => setDeleting(note)}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              </div>
+                )}
+                <p className="mt-1.5 text-body-sm text-fg-tertiary">
+                  Checked <LocalTime iso={note.observed_at} />
+                </p>
+              </ItemRow>
             </li>
           ))}
         </SurfaceList>

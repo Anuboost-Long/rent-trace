@@ -18,6 +18,9 @@ Overview, Accounts, and Team and permissions already follow the frames, apart fr
   Conditions, Condition notes, Rent and bond history) and the tenant's condition lists now use them.
 - The desktop top bar was removed (see [Admin app shell](admin-app-shell.md)); every list page has one header
   row with its title, description and main action. Review cases uses the same filter chips as the other pages.
+- `ItemRow` is the one layout for a list row with actions: on a phone the details take the full width and the
+  actions sit below as equal 44px buttons; from `sm` up the actions sit on the right. Used by Papers, condition
+  reports and notes, Review cases and Document cases. Seen at phone width and desktop in Chrome.
 - The last old-style classes (`text-foreground/NN`, `text-red-600`, `text-lg font-semibold`) were moved onto the
   tokens, so none remain in `admin/`.
 - Seen in Chrome as an admin on the tenancy page, Review cases, Maintenance and Document cases. Tenant and

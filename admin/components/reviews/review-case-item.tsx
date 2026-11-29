@@ -1,6 +1,7 @@
 "use client";
 import Button from "@/components/common/button";
 import TextArea from "@/components/common/inputs/text-area-input";
+import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import EvidencePhotos from "@/components/conditions/evidence-photos";
@@ -49,69 +50,72 @@ export default function ReviewCaseItem({
 
   return (
     <div className="p-4">
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 max-w-[65ch] flex-1">
-          <p className="font-medium">{item.title}</p>
-          <p className="text-sm text-fg-tertiary">
-            {item.place} · {item.author} saw it{" "}
-            <LocalTime iso={item.observed_at} />
-          </p>
-          <EvidencePhotos
-            photos={item.photos}
-            audience="admin"
-            tenancyId={item.tenancy_id}
-          />
-          {item.description && (
-            <p className="mt-2 whitespace-pre-line text-fg-secondary">
-              {item.description}
-            </p>
-          )}
-          <dl className="mt-3 space-y-1 text-sm">
-            <div>
-              <dt className="inline text-fg-tertiary">
-                Landlord&apos;s reason:{" "}
-              </dt>
-              <dd className="inline">
-                {item.landlord_rejection_reason ?? "Never answered"}
-              </dd>
-            </div>
-            <div>
-              <dt className="inline text-fg-tertiary">
-                Asked for a decision by {item.escalated_by}:{" "}
-              </dt>
-              <dd className="inline">{item.escalation_reason}</dd>
-            </div>
-            {item.admin_reason && (
-              <div>
-                <dt className="inline text-fg-tertiary">Your reason: </dt>
-                <dd className="inline">{item.admin_reason}</dd>
+      <ItemRow
+        actions={
+          <>
+            {item.status === "PENDING_REVIEW" && (
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => setDeciding("approve")}
+                >
+                  Approve
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => setDeciding("reject")}
+                >
+                  Reject
+                </Button>
               </div>
             )}
-          </dl>
-          <p className="mt-2 text-xs text-fg-tertiary">
-            {OUTCOME[item.status]}
+          </>
+        }
+      >
+        <p className="font-medium">{item.title}</p>
+        <p className="text-body-sm text-fg-tertiary">
+          {item.place} · {item.author} saw it{" "}
+          <LocalTime iso={item.observed_at} />
+        </p>
+        <EvidencePhotos
+          photos={item.photos}
+          audience="admin"
+          tenancyId={item.tenancy_id}
+        />
+        {item.description && (
+          <p className="mt-2 whitespace-pre-line text-fg-secondary">
+            {item.description}
           </p>
-        </div>
-        {item.status === "PENDING_REVIEW" && (
-          <div className="flex gap-1">
-            <Button
-              size="sm"
-              disabled={pending}
-              onClick={() => setDeciding("approve")}
-            >
-              Approve
-            </Button>
-            <Button
-              variant="quiet"
-              size="sm"
-              disabled={pending}
-              onClick={() => setDeciding("reject")}
-            >
-              Reject
-            </Button>
-          </div>
         )}
-      </div>
+        <dl className="mt-3 space-y-1 text-body-sm">
+          <div>
+            <dt className="inline text-fg-tertiary">
+              Landlord&apos;s reason:{" "}
+            </dt>
+            <dd className="inline">
+              {item.landlord_rejection_reason ?? "Never answered"}
+            </dd>
+          </div>
+          <div>
+            <dt className="inline text-fg-tertiary">
+              Asked for a decision by {item.escalated_by}:{" "}
+            </dt>
+            <dd className="inline">{item.escalation_reason}</dd>
+          </div>
+          {item.admin_reason && (
+            <div>
+              <dt className="inline text-fg-tertiary">Your reason: </dt>
+              <dd className="inline">{item.admin_reason}</dd>
+            </div>
+          )}
+        </dl>
+        <p className="mt-2 text-caption text-fg-tertiary">
+          {OUTCOME[item.status]}
+        </p>
+      </ItemRow>
 
       {deciding && (
         <ConfirmDialog
