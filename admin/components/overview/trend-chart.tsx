@@ -60,12 +60,17 @@ export default function TrendChart({ weeks, series }: TrendChartProp) {
   const plotWidth = width - LEFT - 6;
   const band = plotWidth / weeks.length;
   const barWidth = Math.min(MAX_BAR, band * 0.6);
+  const labelEvery = width < 480 ? 3 : weeks.length > 8 ? 2 : 1;
   const yOf = (value: number) => base - (value / top) * (base - TOP);
   const last = weeks.length - 1;
 
   return (
     <div>
-      <div role="group" aria-label="Metric" className="flex flex-wrap gap-1.5">
+      <div
+        role="group"
+        aria-label="Metric"
+        className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap"
+      >
         {series.map((item) => (
           <button
             key={item.key}
@@ -144,8 +149,7 @@ export default function TrendChart({ weeks, series }: TrendChartProp) {
                     opacity={dimmed ? 0.45 : index === last ? 0.6 : 1}
                   />
                 )}
-                {index % (weeks.length > 8 ? 2 : 1) ===
-                  last % (weeks.length > 8 ? 2 : 1) && (
+                {(last - index) % labelEvery === 0 && (
                   <text
                     x={LEFT + band * index + band / 2}
                     y={HEIGHT - 8}

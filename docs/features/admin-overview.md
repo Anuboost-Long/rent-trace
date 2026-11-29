@@ -5,7 +5,7 @@
 The admin overview is now a working dashboard, built from real data. Back end: 3 new `overview` tests
 (13 pass), ruff, system check, migration check and OpenAPI validation are clean. Admin: typecheck, lint and
 unit tests pass. Seen in Chrome at desktop width as a regular admin and at 390px and 1024px for sideways scroll.
-**The phone layout after the last changes (headings, KPI cells, responsive chart) has not been re-viewed.**
+The phone layout (390px) was walked top to bottom in Chrome as a super admin: queue, KPI cells, chart (dates every third week, tabs in a 2 by 2 grid), status bars and history all fit with no overhang.
 
 - **API:** `GET /api/overview/` gains `weekly` (the Monday of each of the last 12 weeks, plus one count per week
   for new accounts, new tenancies, maintenance issues reported and cases raised; each series is `null` without

@@ -66,7 +66,7 @@ export default async function AdminOverview() {
     ...(weekly?.issues
       ? [
           {
-            label: "Maintenance issues reported",
+            label: "Issues reported",
             href: Route.admin.maintenance,
             weekly: weekly.issues,
             upIsGood: false,
