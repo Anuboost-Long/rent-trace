@@ -377,8 +377,16 @@ super admin acting for someone.
   if the landlord acts too early). A failed photo after a successful reply says so, like a new report.
 - **Acceptance:** the landlord can ask, the tenant sees the question and can reply with a message and a
   photo, and the status labels read correctly on both sides at phone, iPad and desktop width.
-- **Not in this slice:** a super admin asking or replying for someone (the admin endpoints exist), and
-  the history of earlier questions (only the latest one shows).
+- **History (29 November 2026):** the report carries `information_thread`, every question and answer
+  oldest first (`kind`, `by`, `text`, `at`; `by` is the person an admin acted for). Both screens list
+  the whole thread under the report, replacing the single latest line. Asking again after a reply
+  works as before (test added: two rounds keep all four messages in order).
+- **Super admin acting (29 November 2026):** the admin tenancy page now lists the unit's condition
+  reports (read-only for an admin with `reviews.admin_review`; photos open as admin). A super admin also
+  gets Approve, Ask for more information and Reject (as the landlord), and Reply for the tenant and
+  Withdraw for the tenant (as the author), with a note that it is recorded under their name. The
+  reply dialog has no photo picker for an admin, because the API cannot add photos for a tenant.
+  Not yet seen in a browser.
 
 ## Not done
 

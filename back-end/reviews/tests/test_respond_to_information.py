@@ -49,6 +49,28 @@ class RespondToInformationTests(EvidenceApiTestCase):
 
         self.assertIsNone(asked.data["information_reply"])
 
+    def test_asking_twice_keeps_every_question_and_answer_in_order(self):
+        evidence = self.submitted()
+        self.ask(evidence, reason="Which wall?")
+        self.respond(evidence, message="The north wall.")
+        self.assertEqual(self.ask(evidence, reason="And when?").status_code, 200)
+        self.respond(evidence, message="Last Tuesday.")
+
+        self.as_user(self.tina)
+        report = self.client.get(self.tenant_url).data[0]
+        thread = report["information_thread"]
+
+        self.assertEqual(
+            [(m["kind"], m["text"]) for m in thread],
+            [
+                ("QUESTION", "Which wall?"),
+                ("REPLY", "The north wall."),
+                ("QUESTION", "And when?"),
+                ("REPLY", "Last Tuesday."),
+            ],
+        )
+        self.assertEqual([m["by"] for m in thread if m["kind"] == "REPLY"], [report["author"]] * 2)
+
     def test_the_owners_are_told_and_the_window_restarts(self):
         evidence = self.asked()
         self.expire(evidence)

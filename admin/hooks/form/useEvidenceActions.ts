@@ -15,7 +15,7 @@ import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const useEvidenceActions = () => {
+const useEvidenceActions = (asAdmin = false) => {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useApiError();
@@ -82,15 +82,18 @@ const useEvidenceActions = () => {
           return false;
         }
       }
-      return run(handleRespondToInformation(tenancyId, id, body), "Reply sent");
+      return run(
+        handleRespondToInformation(tenancyId, id, body, asAdmin),
+        "Reply sent",
+      );
     },
     askForInformation: (id: number, reason: string) =>
       run(
-        handleRequestInformation(id, reason, crypto.randomUUID()),
+        handleRequestInformation(id, reason, crypto.randomUUID(), asAdmin),
         "Question sent to the tenant",
       ),
     withdraw: (tenancyId: number, id: number) =>
-      run(handleWithdrawEvidence(tenancyId, id), "Report withdrawn"),
+      run(handleWithdrawEvidence(tenancyId, id, asAdmin), "Report withdrawn"),
     escalate: (id: number, reason: string, tenancyId?: number) =>
       run(
         handleEscalateEvidence(id, reason, tenancyId),
@@ -98,12 +101,24 @@ const useEvidenceActions = () => {
       ),
     approve: (id: number) =>
       run(
-        handleAnswerEvidence(id, "approve", crypto.randomUUID()),
+        handleAnswerEvidence(
+          id,
+          "approve",
+          crypto.randomUUID(),
+          undefined,
+          asAdmin,
+        ),
         "Report approved",
       ),
     reject: (id: number, reason: string) =>
       run(
-        handleAnswerEvidence(id, "reject", crypto.randomUUID(), reason),
+        handleAnswerEvidence(
+          id,
+          "reject",
+          crypto.randomUUID(),
+          reason,
+          asAdmin,
+        ),
         "Report rejected",
       ),
   };

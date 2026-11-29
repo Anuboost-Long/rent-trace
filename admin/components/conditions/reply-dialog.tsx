@@ -10,6 +10,7 @@ import PhotoPicker from "./photo-picker";
 
 type ReplyDialogProp = Readonly<{
   report: ConditionEvidence;
+  canAddPhotos?: boolean;
   pending: boolean;
   error: ApiFailure | null;
   onSend: (body: EvidenceReply, photos: File[]) => void;
@@ -18,6 +19,7 @@ type ReplyDialogProp = Readonly<{
 
 export default function ReplyDialog({
   report,
+  canAddPhotos = true,
   pending,
   error,
   onSend,
@@ -77,7 +79,7 @@ export default function ReplyDialog({
           onChange={(event) => setDescription(event.target.value)}
           error={fields.description}
         />
-        <PhotoPicker photos={photos} onChange={setPhotos} />
+        {canAddPhotos && <PhotoPicker photos={photos} onChange={setPhotos} />}
       </div>
     </ConfirmDialog>
   );

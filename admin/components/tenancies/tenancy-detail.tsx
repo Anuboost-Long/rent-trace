@@ -1,5 +1,8 @@
 import { handleGetUnitDocuments } from "@/api/services/documents/serve-action";
-import { handleGetUnitEvidence } from "@/api/services/evidence/serve-action";
+import {
+  handleGetAdminEvidence,
+  handleGetUnitEvidence,
+} from "@/api/services/evidence/serve-action";
 import { handleGetTenancy } from "@/api/services/tenancies/serve-action";
 import ButtonLink from "@/components/common/button-link";
 import Can from "@/components/common/can";
@@ -55,7 +58,7 @@ async function TenancyDetail({ audience, params }: TenancyDetailProp) {
   const reports =
     audience === "landlord"
       ? (await handleGetUnitEvidence(tenancy.unit.id)).data
-      : null;
+      : (await handleGetAdminEvidence(tenancy.unit.id)).data;
   const documents = (
     await handleGetUnitDocuments(audience, tenancy.unit.id)
   ).data?.filter((document) => document.tenancy_id === tenancy.id);
@@ -194,7 +197,12 @@ async function TenancyDetail({ audience, params }: TenancyDetailProp) {
         />
       )}
 
-      {reports && <LandlordEvidence reports={reports} />}
+      {reports && (
+        <LandlordEvidence
+          reports={reports}
+          audience={audience === "landlord" ? "landlord" : "admin"}
+        />
+      )}
 
       <TermHistory changes={tenancy.term_history} />
     </>

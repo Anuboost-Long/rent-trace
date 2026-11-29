@@ -9,6 +9,13 @@ export type EvidenceStatus =
 
 export type EvidencePhoto = { id: number; name: string };
 
+export type InformationMessage = {
+  kind: "QUESTION" | "REPLY";
+  by: string;
+  text: string;
+  at: string;
+};
+
 export type ConditionEvidence = {
   id: number;
   status: EvidenceStatus;
@@ -21,6 +28,7 @@ export type ConditionEvidence = {
   rejection_reason: string | null;
   information_request: string | null;
   information_reply: string | null;
+  information_thread: InformationMessage[];
   photos: EvidencePhoto[];
   escalated_at: string | null;
   admin_reason: string | null;

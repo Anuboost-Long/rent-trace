@@ -110,6 +110,13 @@ class ReviewRequestQuerySet(models.QuerySet):
             "scopes",
             "current_submission__files__file",
             models.Prefetch(
+                "status_history",
+                ReviewStatusHistory.objects.filter(
+                    action__in=["REQUEST_INFORMATION", "RESPOND"]
+                ).select_related("actor", "on_behalf_of"),
+                to_attr="information_trail",
+            ),
+            models.Prefetch(
                 "child_requests",
                 queryset=ReviewRequest.objects.cases_with_trail(),
                 to_attr="dispute_cases",

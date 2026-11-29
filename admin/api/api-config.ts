@@ -122,6 +122,12 @@ export const EndPoints = {
     },
     escalate_landlord: (id: number) =>
       byEndpoint(`landlord/condition-evidence/${id}/escalate/`),
+    admin_unit: byEndpoint("admin/condition-evidence/"),
+    admin_act: (
+      id: number,
+      action:
+        "approve" | "reject" | "request-information" | "cancel" | "respond",
+    ) => byEndpoint(`admin/condition-evidence/${id}/${action}/`),
     request_information: (id: number) =>
       byEndpoint(`landlord/condition-evidence/${id}/request-information/`),
     respond: (tenancyId: number | string, id: number) =>

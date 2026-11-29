@@ -10,6 +10,7 @@ import { useState } from "react";
 import EscalateDialog from "./escalate-dialog";
 import EvidenceDialog from "./evidence-dialog";
 import EvidencePhotos from "./evidence-photos";
+import InformationThread from "./information-thread";
 import ReplyDialog from "./reply-dialog";
 
 type TenantEvidenceProp = Readonly<{
@@ -82,16 +83,7 @@ export default function TenantEvidence({
                     audience="tenant"
                     tenancyId={tenancyId}
                   />
-                  {report.information_request && (
-                    <p className="mt-1 text-sm text-foreground/80">
-                      Your landlord asked: {report.information_request}
-                    </p>
-                  )}
-                  {report.information_reply && (
-                    <p className="mt-1 text-sm text-foreground/80">
-                      You replied: {report.information_reply}
-                    </p>
-                  )}
+                  <InformationThread messages={report.information_thread} />
                   {report.rejection_reason && (
                     <p className="mt-1 text-sm text-foreground/80">
                       Reason: {report.rejection_reason}

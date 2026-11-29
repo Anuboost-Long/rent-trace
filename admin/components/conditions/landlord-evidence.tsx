@@ -1,4 +1,5 @@
 "use client";
+import { UserAtom } from "@/api/services/auth/jotai";
 import Button from "@/components/common/button";
 import TextArea from "@/components/common/inputs/text-area-input";
 import LocalTime from "@/components/common/local-time";
@@ -6,15 +7,27 @@ import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import { canEscalate, evidenceLabel } from "@/constants/evidence";
 import useEvidenceActions from "@/hooks/form/useEvidenceActions";
 import type { ConditionEvidence } from "@/types/evidence/models";
+import { useAtomValue } from "jotai";
 import { useState } from "react";
 
 import AskInformationDialog from "./ask-information-dialog";
 import EscalateDialog from "./escalate-dialog";
 import EvidencePhotos from "./evidence-photos";
+import InformationThread from "./information-thread";
+import ReplyDialog from "./reply-dialog";
+
+type LandlordEvidenceProp = Readonly<{
+  reports: ConditionEvidence[];
+  audience?: "landlord" | "admin";
+}>;
 
 export default function LandlordEvidence({
   reports,
-}: Readonly<{ reports: ConditionEvidence[] }>) {
+  audience = "landlord",
+}: LandlordEvidenceProp) {
+  const asAdmin = audience === "admin";
+  const me = useAtomValue(UserAtom);
+  const canAct = !asAdmin || me?.is_top_level_admin === true;
   const {
     pending,
     error,
@@ -23,10 +36,13 @@ export default function LandlordEvidence({
     reject,
     escalate,
     askForInformation,
-  } = useEvidenceActions();
+    respond,
+    withdraw,
+  } = useEvidenceActions(asAdmin);
   const [escalating, setEscalating] = useState<ConditionEvidence | null>(null);
   const [rejecting, setRejecting] = useState<ConditionEvidence | null>(null);
   const [asking, setAsking] = useState<ConditionEvidence | null>(null);
+  const [replying, setReplying] = useState<ConditionEvidence | null>(null);
   const [reason, setReason] = useState("");
 
   if (reports.length === 0) return null;
@@ -42,6 +58,12 @@ export default function LandlordEvidence({
       <h2 id="landlord-evidence-heading" className="text-lg font-semibold">
         Conditions reported by tenants
       </h2>
+      {asAdmin && canAct && (
+        <p className="mt-1 max-w-[65ch] text-sm text-foreground/60">
+          You are acting as a super admin. What you do is recorded under your
+          name, for the person you act for.
+        </p>
+      )}
       <ul className="mt-2 divide-y divide-foreground/10">
         {reports.map((report) => (
           <li key={report.id} className="py-4">
@@ -55,23 +77,14 @@ export default function LandlordEvidence({
                 )}
                 <p className="mt-1.5 text-sm text-foreground/60">
                   {report.author} saw it <LocalTime iso={report.observed_at} />{" "}
-                  · {evidenceLabel(report, "landlord")}
+                  · {evidenceLabel(report, audience)}
                 </p>
                 <EvidencePhotos
                   photos={report.photos}
-                  audience="landlord"
+                  audience={audience}
                   tenancyId={report.tenancy_id}
                 />
-                {report.information_request && (
-                  <p className="mt-1 text-sm text-foreground/80">
-                    You asked: {report.information_request}
-                  </p>
-                )}
-                {report.information_reply && (
-                  <p className="mt-1 text-sm text-foreground/80">
-                    {report.author} replied: {report.information_reply}
-                  </p>
-                )}
+                <InformationThread messages={report.information_thread} />
                 {report.rejection_reason && (
                   <p className="mt-1 text-sm text-foreground/80">
                     Reason: {report.rejection_reason}
@@ -83,7 +96,7 @@ export default function LandlordEvidence({
                   </p>
                 )}
               </div>
-              {canEscalate(report) && (
+              {!asAdmin && canEscalate(report) && (
                 <Button
                   variant="quiet"
                   size="sm"
@@ -93,7 +106,7 @@ export default function LandlordEvidence({
                   Ask an admin to decide
                 </Button>
               )}
-              {report.status === "PENDING_REVIEW" && (
+              {canAct && report.status === "PENDING_REVIEW" && (
                 <div className="flex gap-1">
                   <Button
                     size="sm"
@@ -120,11 +133,33 @@ export default function LandlordEvidence({
                   </Button>
                 </div>
               )}
+              {asAdmin && canAct && report.status === "NEEDS_INFORMATION" && (
+                <Button
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => setReplying(report)}
+                >
+                  Reply for the tenant
+                </Button>
+              )}
+              {asAdmin &&
+                canAct &&
+                (report.status === "PENDING_REVIEW" ||
+                  report.status === "NEEDS_INFORMATION") && (
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    disabled={pending}
+                    onClick={() => void withdraw(report.tenancy_id, report.id)}
+                  >
+                    Withdraw for the tenant
+                  </Button>
+                )}
             </div>
           </li>
         ))}
       </ul>
-      {error && !rejecting && !escalating && !asking && (
+      {error && !rejecting && !escalating && !asking && !replying && (
         <p role="alert" className="mt-2 text-sm text-red-600">
           {error.message}
         </p>
@@ -158,6 +193,24 @@ export default function LandlordEvidence({
           }}
           onConfirm={async (question) => {
             if (await askForInformation(asking.id, question)) setAsking(null);
+          }}
+        />
+      )}
+
+      {replying && (
+        <ReplyDialog
+          report={replying}
+          canAddPhotos={!asAdmin}
+          pending={pending}
+          error={error}
+          onCancel={() => {
+            setReplying(null);
+            clearError();
+          }}
+          onSend={async (body, photos) => {
+            if (await respond(replying.tenancy_id, replying.id, body, photos)) {
+              setReplying(null);
+            }
           }}
         />
       )}

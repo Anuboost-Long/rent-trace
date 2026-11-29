@@ -24,6 +24,19 @@ export const handleGetMyEvidence = async (tenancyId: number | string) => {
   }
 };
 
+export const handleGetAdminEvidence = async (unitId: number) => {
+  try {
+    const data = await ApiServiceServer<ConditionEvidence[]>({
+      url: EndPoints.evidence.admin_unit,
+      method: "GET",
+      params: { unit_id: unitId },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleGetUnitEvidence = async (unitId: number) => {
   try {
     const data = await ApiServiceServer<ConditionEvidence[]>({
@@ -53,10 +66,16 @@ export const handleSubmitEvidence = async (
   }
 };
 
-export const handleWithdrawEvidence = async (tenancyId: number, id: number) => {
+export const handleWithdrawEvidence = async (
+  tenancyId: number,
+  id: number,
+  asAdmin = false,
+) => {
   try {
     const data = await ApiServiceServer<ConditionEvidence>({
-      url: EndPoints.evidence.withdraw(tenancyId, id),
+      url: asAdmin
+        ? EndPoints.evidence.admin_act(id, "cancel")
+        : EndPoints.evidence.withdraw(tenancyId, id),
       method: "POST",
       data: {},
     });
@@ -71,10 +90,13 @@ export const handleAnswerEvidence = async (
   action: "approve" | "reject",
   idempotencyKey: string,
   reason?: string,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<ConditionEvidence>({
-      url: EndPoints.evidence.answer(id, action),
+      url: asAdmin
+        ? EndPoints.evidence.admin_act(id, action)
+        : EndPoints.evidence.answer(id, action),
       method: "POST",
       data: { idempotency_key: idempotencyKey, reason },
     });
@@ -160,10 +182,13 @@ export const handleRequestInformation = async (
   id: number,
   reason: string,
   idempotencyKey: string,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<ConditionEvidence>({
-      url: EndPoints.evidence.request_information(id),
+      url: asAdmin
+        ? EndPoints.evidence.admin_act(id, "request-information")
+        : EndPoints.evidence.request_information(id),
       method: "POST",
       data: { idempotency_key: idempotencyKey, reason },
     });
@@ -177,10 +202,13 @@ export const handleRespondToInformation = async (
   tenancyId: number,
   id: number,
   body: EvidenceReply,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<ConditionEvidence>({
-      url: EndPoints.evidence.respond(tenancyId, id),
+      url: asAdmin
+        ? EndPoints.evidence.admin_act(id, "respond")
+        : EndPoints.evidence.respond(tenancyId, id),
       method: "POST",
       data: body,
     });
