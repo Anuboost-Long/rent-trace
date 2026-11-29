@@ -110,7 +110,7 @@ export default function UserPermissionsSection({
             );
             if (ok) setFormKey((key) => key + 1);
           }}
-          className="grid gap-4 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
         >
           <SelectInput
             label="Permission"

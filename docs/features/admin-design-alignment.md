@@ -7,6 +7,8 @@ lint and `npm test` pass. `next build` compiled every route and then stopped at 
 security-version check, which is separate from this work. **Nothing has been seen in a browser
 yet**, so every screen below is unverified against Figma.
 
+Phone and iPad widths, 29 November 2026: 31 admin pages loaded at 390px and 768px as an admin (read-only) and checked for sideways page scroll. Two had it and were fixed: the permissions form on an account page and the Bans filter row at iPad width. Seen in a browser, not compared with Figma.
+
 1. Foundations: Figma design tokens, the Inter font and restyled shared components (whole app)
 2. Admin shell: navy sidebar, top bar, new menu
 3. Log in and MFA screens (Figma A1). See [Authentication](authentication.md).
@@ -36,6 +38,7 @@ pages keep their layouts but share the new look, since they stay as API test pag
 
   The font is Inter. The old `text-foreground/70`-style classes were rewritten to these across the
   app.
+
 - **Shared components:**
   - Buttons: `primary` (brand), `secondary` (outlined; `quiet` is the old name for it) and `danger`.
   - Inputs, the data table (card style, optional whole-row link through `rowHref`) and the

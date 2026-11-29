@@ -2,7 +2,7 @@
 
 ## Status — 28 November 2026
 
-Built; typecheck, lint, unit tests and the production build pass. **Not yet checked in a browser**: the stacking, the auto-dismiss timing, and that an alert shows above an open dialog.
+Built; typecheck, lint, unit tests and the production build pass. Checked in a browser on 28 November: success alerts after publish, new version and confirm, and a red failure alert showing above an open dialog. **Not yet checked**: stacking of several alerts and the exact auto-dismiss timing (a failure alert was gone by about 5 to 9 seconds, which does not pin down the 7 seconds). An unsupported upload showed the same message twice inside the dialog; fixed the same day (the upload dialog now shows its own message only when no title or file error is shown under a field) and seen once.
 
 ## Goal
 

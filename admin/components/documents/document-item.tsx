@@ -39,9 +39,12 @@ function Files({
             rel="noreferrer"
             className="inline-flex h-9 items-center gap-2 rounded-lg border border-strong px-3 text-body-sm hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border"
           >
-            <FileText aria-hidden className="size-4 text-fg-secondary" />
+            <FileText
+              aria-hidden
+              className="size-4 shrink-0 text-fg-secondary"
+            />
             <span className="max-w-48 truncate">{file.name}</span>
-            <span className="text-caption text-fg-tertiary">
+            <span className="shrink-0 whitespace-nowrap text-caption text-fg-tertiary">
               {fileSize(file.size_bytes)}
             </span>
           </a>

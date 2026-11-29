@@ -42,7 +42,9 @@ export default function UploadDialog({
       confirmLabel={confirmLabel}
       pending={pending}
       confirmDisabled={title.trim() === "" || file === null}
-      error={error?.message}
+      error={
+        error?.fields.title || error?.fields.file ? undefined : error?.message
+      }
       onConfirm={() =>
         file &&
         onSubmit(

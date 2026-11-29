@@ -22,8 +22,11 @@ file chips that open in a new tab, the flag reason, and earlier versions under a
   (reason required) and a link to the tenancy to read the paper.
   Seen in Chrome as an admin: the queue, the decision (the version was confirmed with an alert), and the
   read-only Papers section with a file opening. Seen as a tenant on 28 November: Upload a paper (with the alert), Flag a problem with a reason, and Ask an
-  admin to decide (it then reads "With an admin"); Confirm was not clicked. **Not yet seen as a landlord**
-  (needs their sign-in).
+  admin to decide (it then reads "With an admin"); Confirm was clicked on 28 November (a landlord's version 2: the badge went to Confirmed and the alert showed). Seen as a landlord on 28 November:
+  the Papers list with its badges, the flag reason and earlier versions, Publish a paper and New version (both with
+  their alerts). Ask an admin to decide was not clicked as a landlord (the flagged paper was already with an admin).
+
+Phone width, 28 November (tenant, a 390px frame): the tenancy page with Papers, the tenants' tenancy list, requests, maintenance, notifications, account and the public property pages have no sideways page scroll. One flaw found and fixed: in a paper's file chip the size wrapped onto a second line; the icon and size no longer shrink, so each chip stays one line (the long name is cut off with an ellipsis).
 
 ## Goal
 
