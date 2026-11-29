@@ -358,6 +358,5 @@ phone width (it stacks). Approving a correction worked (status, reason and alert
 
 ## Not done
 
-The screens for everything built after the first slice (asking for information, corrections, removal,
-the super admin acting for someone). Reviews of providers are not planned. Documents are in
-[Documents](documents.md).
+The screens for asking for more information, and the landlord and tenant screens for corrections and
+removal (only the admin screens exist). Reviews of providers are not planned. Documents are in [Documents](documents.md).

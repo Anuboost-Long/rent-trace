@@ -41,8 +41,9 @@ Every feature has a document here. See `CLAUDE.md` for the rule.
 "Shipped" docs were written from the code and the back-end README on
 12 November 2026 and were not re-tested then.
 
-Not yet built: documents screens, and the screens for everything in reviews past tenant condition
-evidence (asking for information, corrections, removal). Their APIs are built; the screens are not.
+Not yet built: screens for asking for more information on a condition report, and the landlord and tenant
+screens for corrections and removal. The admin screens for corrections and removal requests, and the
+documents screens, are built. All of these APIs are built.
 
 Known issues from the 14 November 2026 walkthrough (test landlord and tenants, local
 database):
