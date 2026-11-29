@@ -1,5 +1,8 @@
 "use client";
 import Button from "@/components/common/button";
+import EmptyNote from "@/components/common/empty-note";
+import Section from "@/components/common/section";
+import SurfaceList from "@/components/common/surface-list";
 import CheckInput from "@/components/common/inputs/check-input";
 import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
@@ -35,33 +38,29 @@ export default function UnitConditions({ unitId, notes }: UnitConditionsProp) {
   };
 
   return (
-    <section aria-labelledby="conditions-heading" className="mt-12">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <div className="flex items-baseline gap-3">
-          <h2 id="conditions-heading" className="text-section">
-            Condition
-          </h2>
-          {notes.length > 0 && (
-            <p className="text-sm text-fg-tertiary tabular-nums">
-              {shownCount} of {notes.length} shown to tenants
-            </p>
-          )}
-        </div>
+    <Section
+      title="Condition"
+      hint={
+        notes.length > 0
+          ? `${shownCount} of ${notes.length} shown to tenants`
+          : undefined
+      }
+      action={
         <Button size="sm" className="gap-2" onClick={() => setEditing("new")}>
           <Plus aria-hidden className="size-4" />
           Add note
         </Button>
-      </div>
-
+      }
+    >
       {notes.length === 0 ? (
-        <p className="mt-3 max-w-[65ch] text-sm text-fg-secondary">
+        <EmptyNote>
           Write down what shape this unit is in, room by room. Tenants only see
           the notes you choose to show them.
-        </p>
+        </EmptyNote>
       ) : (
-        <ul className="mt-2 divide-y divide-default">
+        <SurfaceList>
           {notes.map((note) => (
-            <li key={note.id} className="py-4">
+            <li key={note.id} className="p-4">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                 <div className="min-w-0 max-w-[65ch] flex-1">
                   <p className="font-medium">{note.title}</p>
@@ -70,7 +69,7 @@ export default function UnitConditions({ unitId, notes }: UnitConditionsProp) {
                       {note.description}
                     </p>
                   )}
-                  <p className="mt-1.5 text-sm text-fg-tertiary">
+                  <p className="mt-1.5 text-body-sm text-fg-tertiary">
                     Checked <LocalTime iso={note.observed_at} />
                   </p>
                 </div>
@@ -103,7 +102,7 @@ export default function UnitConditions({ unitId, notes }: UnitConditionsProp) {
               </div>
             </li>
           ))}
-        </ul>
+        </SurfaceList>
       )}
 
       {editing && (
@@ -133,6 +132,6 @@ export default function UnitConditions({ unitId, notes }: UnitConditionsProp) {
           onCancel={closeDelete}
         />
       )}
-    </section>
+    </Section>
   );
 }

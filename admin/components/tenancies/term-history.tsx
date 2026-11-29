@@ -1,4 +1,6 @@
 import LocalTime from "@/components/common/local-time";
+import Section from "@/components/common/section";
+import SurfaceList from "@/components/common/surface-list";
 import { TermChangeStatusLabel } from "@/constants/tenancies";
 import type { TermChange } from "@/types/tenancies/models";
 import { changedRows } from "@/utils/terms";
@@ -12,19 +14,16 @@ export default function TermHistory({
   if (rows.length === 0) return null;
 
   return (
-    <section aria-labelledby="term-history-heading" className="mt-12">
-      <h2 id="term-history-heading" className="text-section">
-        Rent and bond history
-      </h2>
-      <ul className="mt-2 divide-y divide-default">
+    <Section title="Rent and bond history">
+      <SurfaceList>
         {rows.map((change) => (
-          <li key={change.id} className="py-3">
+          <li key={change.id} className="p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-sm text-fg-tertiary">
+              <p className="text-body-sm text-fg-tertiary">
                 <LocalTime iso={change.decided_at ?? change.created_at} />
                 {change.proposed_by && ` by ${change.proposed_by}`}
               </p>
-              <p className="text-sm text-fg-tertiary">
+              <p className="text-body-sm text-fg-tertiary">
                 {TermChangeStatusLabel[change.status]}
               </p>
             </div>
@@ -38,7 +37,7 @@ export default function TermHistory({
             ))}
           </li>
         ))}
-      </ul>
-    </section>
+      </SurfaceList>
+    </Section>
   );
 }

@@ -6,6 +6,9 @@ import {
 import { handleGetTenancy } from "@/api/services/tenancies/serve-action";
 import ButtonLink from "@/components/common/button-link";
 import Can from "@/components/common/can";
+import EmptyNote from "@/components/common/empty-note";
+import Section from "@/components/common/section";
+import SurfaceList from "@/components/common/surface-list";
 import LandlordEvidence from "@/components/conditions/landlord-evidence";
 import DocumentsSection from "@/components/documents/documents-section";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
@@ -143,16 +146,15 @@ async function TenancyDetail({ audience, params }: TenancyDetailProp) {
         ))}
       </dl>
 
-      <section className="mt-10">
-        <h2 className="text-section">Tenants</h2>
+      <Section title="Tenants">
         {tenancy.tenants.length === 0 ? (
-          <p className="mt-2 text-fg-secondary">
+          <EmptyNote>
             {closed
               ? "No tenants are on this tenancy."
               : "No one has joined yet. Invite a tenant below."}
-          </p>
+          </EmptyNote>
         ) : (
-          <ul className="mt-3 divide-y divide-default rounded-xl border border-default">
+          <SurfaceList>
             {tenancy.tenants.map((tenant) => (
               <li
                 key={tenant.user_id}
@@ -176,9 +178,9 @@ async function TenancyDetail({ audience, params }: TenancyDetailProp) {
                 </span>
               </li>
             ))}
-          </ul>
+          </SurfaceList>
         )}
-      </section>
+      </Section>
 
       <InvitationsSection
         audience={audience}

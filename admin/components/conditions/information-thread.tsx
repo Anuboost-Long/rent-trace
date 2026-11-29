@@ -11,12 +11,12 @@ export default function InformationThread({
       {messages.map((message) => (
         <li
           key={`${message.kind}-${message.at}`}
-          className="text-sm text-foreground/80"
+          className="text-body-sm text-fg-secondary"
         >
           <span className="font-medium">
             {message.by} {message.kind === "QUESTION" ? "asked" : "replied"}
           </span>
-          <span className="text-foreground/60">
+          <span className="text-fg-tertiary">
             {" "}
             · <LocalTime iso={message.at} />
           </span>

@@ -66,7 +66,7 @@ export default function DocumentItem({
   const earlier = versions.slice(0, -1).reverse();
 
   return (
-    <li className="py-4">
+    <li className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-[65ch] flex-1">
           <p className="text-caption text-fg-tertiary">

@@ -27,6 +27,7 @@ export default function Page({
     <>
       <PageHeader
         title="Document cases"
+        hideTitle
         description="Papers a tenant flagged, or that nobody answered, that someone asked an admin to decide."
       />
       <Suspense fallback={<ListSkeleton />}>

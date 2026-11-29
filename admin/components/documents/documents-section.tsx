@@ -1,5 +1,8 @@
 "use client";
 import Button from "@/components/common/button";
+import EmptyNote from "@/components/common/empty-note";
+import Section from "@/components/common/section";
+import SurfaceList from "@/components/common/surface-list";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import { LandlordTypes, TenantUploadTypes } from "@/constants/documents";
 import useDocumentActions from "@/hooks/form/useDocumentActions";
@@ -54,12 +57,10 @@ export default function DocumentsSection({
   };
 
   return (
-    <section aria-labelledby="documents-heading" className="mt-12">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h2 id="documents-heading" className="text-lg font-semibold">
-          {heading}
-        </h2>
-        {canUpload && audience !== "admin" && (
+    <Section
+      title={heading}
+      action={
+        canUpload && audience !== "admin" ? (
           <Button
             size="sm"
             className="gap-2"
@@ -72,19 +73,19 @@ export default function DocumentsSection({
                 ? "Upload a paper"
                 : "Publish a paper"}
           </Button>
-        )}
-      </div>
-
+        ) : undefined
+      }
+    >
       {documents.length === 0 ? (
-        <p className="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
+        <EmptyNote>
           {issueId
             ? "Receipts for this repair appear here."
             : audience === "tenant"
               ? "Papers about this tenancy appear here. You can upload a notice or a receipt."
               : "Publish the tenancy agreement, notices and receipts here. Tenants see them on their tenancy."}
-        </p>
+        </EmptyNote>
       ) : (
-        <ul className="mt-2 divide-y divide-default">
+        <SurfaceList>
           {documents.map((document) => {
             const latest = document.versions.at(-1);
             const waiting = latest?.confirmation === "WAITING";
@@ -152,7 +153,7 @@ export default function DocumentsSection({
               />
             );
           })}
-        </ul>
+        </SurfaceList>
       )}
 
       {dialog?.kind === "upload" && (
@@ -222,6 +223,6 @@ export default function DocumentsSection({
           onCancel={close}
         />
       )}
-    </section>
+    </Section>
   );
 }

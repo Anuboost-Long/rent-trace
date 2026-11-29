@@ -52,7 +52,7 @@ export default function ReviewCaseItem({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-[65ch] flex-1">
           <p className="font-medium">{item.title}</p>
-          <p className="text-sm text-foreground/60">
+          <p className="text-sm text-fg-tertiary">
             {item.place} · {item.author} saw it{" "}
             <LocalTime iso={item.observed_at} />
           </p>
@@ -62,13 +62,13 @@ export default function ReviewCaseItem({
             tenancyId={item.tenancy_id}
           />
           {item.description && (
-            <p className="mt-2 whitespace-pre-line text-foreground/80">
+            <p className="mt-2 whitespace-pre-line text-fg-secondary">
               {item.description}
             </p>
           )}
           <dl className="mt-3 space-y-1 text-sm">
             <div>
-              <dt className="inline text-foreground/60">
+              <dt className="inline text-fg-tertiary">
                 Landlord&apos;s reason:{" "}
               </dt>
               <dd className="inline">
@@ -76,19 +76,19 @@ export default function ReviewCaseItem({
               </dd>
             </div>
             <div>
-              <dt className="inline text-foreground/60">
+              <dt className="inline text-fg-tertiary">
                 Asked for a decision by {item.escalated_by}:{" "}
               </dt>
               <dd className="inline">{item.escalation_reason}</dd>
             </div>
             {item.admin_reason && (
               <div>
-                <dt className="inline text-foreground/60">Your reason: </dt>
+                <dt className="inline text-fg-tertiary">Your reason: </dt>
                 <dd className="inline">{item.admin_reason}</dd>
               </div>
             )}
           </dl>
-          <p className="mt-2 text-xs text-foreground/60">
+          <p className="mt-2 text-xs text-fg-tertiary">
             {OUTCOME[item.status]}
           </p>
         </div>

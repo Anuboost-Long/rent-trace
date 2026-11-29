@@ -1,10 +1,24 @@
-type PageHeaderProp = Readonly<{ title: string; description?: string }>;
+import clsx from "clsx";
 
-export default function PageHeader({ title, description }: PageHeaderProp) {
+type PageHeaderProp = Readonly<{
+  title: string;
+  description?: string;
+  hideTitle?: boolean;
+}>;
+
+export default function PageHeader({
+  title,
+  description,
+  hideTitle = false,
+}: PageHeaderProp) {
   return (
     <div className="mb-6">
-      <h1 className="text-heading">{title}</h1>
-      {description && <p className="mt-1 text-fg-secondary">{description}</p>}
+      <h1 className={clsx("text-heading", hideTitle && "sr-only")}>{title}</h1>
+      {description && (
+        <p className={clsx("text-fg-secondary", !hideTitle && "mt-1")}>
+          {description}
+        </p>
+      )}
     </div>
   );
 }

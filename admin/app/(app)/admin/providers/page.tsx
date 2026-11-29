@@ -73,6 +73,7 @@ export default function Page({
     <>
       <PageHeader
         title="Tradespeople"
+        hideTitle
         description="Plumbers, electricians and others that landlords keep on their lists."
       />
       <Suspense fallback={<ListSkeleton />}>

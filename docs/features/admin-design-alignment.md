@@ -9,6 +9,20 @@ yet**, so every screen below is unverified against Figma.
 
 Phone and iPad widths, 29 November 2026: 31 admin pages loaded at 390px and 768px as an admin (read-only) and checked for sideways page scroll. Two had it and were fixed: the permissions form on an account page and the Bans filter row at iPad width. Seen in a browser, not compared with Figma.
 
+UI consistency pass, 29 November 2026. I compared the running admin app with the Figma exports (A1 to A8):
+Overview, Accounts, and Team and permissions already follow the frames, apart from what the API cannot supply
+(see Not done) and the "MFA verified" pill in the top bar. The rest of the app had no shared structure, so:
+
+- New shared pieces: `Section` (title, hint, action, one 40px rhythm), `SurfaceList` (one bordered surface with
+  dividers) and `EmptyNote` (dashed empty state). The tenancy page sections (Tenants, Invitations, Papers,
+  Conditions, Condition notes, Rent and bond history) and the tenant's condition lists now use them.
+- Admin and landlord list pages no longer repeat the top-bar title as a second heading (`PageHeader hideTitle`;
+  the heading stays for screen readers). Review cases uses the same filter chips as the other pages.
+- The last old-style classes (`text-foreground/NN`, `text-red-600`, `text-lg font-semibold`) were moved onto the
+  tokens, so none remain in `admin/`.
+- Seen in Chrome as an admin on the tenancy page, Review cases, Maintenance and Document cases. Tenant and
+  landlord pages use the same components and were not re-viewed.
+
 1. Foundations: Figma design tokens, the Inter font and restyled shared components (whole app)
 2. Admin shell: navy sidebar, top bar, new menu
 3. Log in and MFA screens (Figma A1). See [Authentication](authentication.md).

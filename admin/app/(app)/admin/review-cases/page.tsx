@@ -11,6 +11,7 @@ export default function Page({
     <>
       <PageHeader
         title="Review cases"
+        hideTitle
         description="Condition reports that a landlord or tenant asked an admin to decide."
       />
       <ReviewCaseList searchParams={searchParams} />

@@ -1,4 +1,6 @@
 import LocalTime from "@/components/common/local-time";
+import Section from "@/components/common/section";
+import SurfaceList from "@/components/common/surface-list";
 import type { TenantCondition } from "@/types/conditions/models";
 
 export default function TenantConditions({
@@ -7,28 +9,27 @@ export default function TenantConditions({
   if (notes.length === 0) return null;
 
   return (
-    <section aria-labelledby="unit-condition-heading" className="mt-12">
-      <h2 id="unit-condition-heading" className="text-section">
-        Condition of the unit
-      </h2>
-      <p className="mt-1 text-sm text-fg-tertiary">
-        Notes your landlord chose to share.
-      </p>
-      <ul className="mt-2 divide-y divide-default">
+    <Section
+      title="Condition of the unit"
+      hint="Notes your landlord chose to share."
+    >
+      <SurfaceList>
         {notes.map((note) => (
-          <li key={note.id} className="max-w-[65ch] py-4">
-            <p className="font-medium">{note.title}</p>
-            {note.description && (
-              <p className="mt-1 whitespace-pre-line text-fg-secondary">
-                {note.description}
+          <li key={note.id} className="p-4">
+            <div className="max-w-[65ch]">
+              <p className="font-medium">{note.title}</p>
+              {note.description && (
+                <p className="mt-1 whitespace-pre-line text-fg-secondary">
+                  {note.description}
+                </p>
+              )}
+              <p className="mt-1.5 text-body-sm text-fg-tertiary">
+                Checked <LocalTime iso={note.observed_at} />
               </p>
-            )}
-            <p className="mt-1.5 text-sm text-fg-tertiary">
-              Checked <LocalTime iso={note.observed_at} />
-            </p>
+            </div>
           </li>
         ))}
-      </ul>
-    </section>
+      </SurfaceList>
+    </Section>
   );
 }
