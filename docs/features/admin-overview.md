@@ -1,6 +1,32 @@
 # Admin overview
 
-## Status — 25 November 2026 (Figma layout)
+## Status — 29 November 2026 (dashboard rework)
+
+The admin overview is now a working dashboard, built from real data. Back end: 3 new `overview` tests
+(13 pass), ruff, system check, migration check and OpenAPI validation are clean. Admin: typecheck, lint and
+unit tests pass. Seen in Chrome at desktop width as a regular admin and at 390px and 1024px for sideways scroll.
+**The phone layout after the last changes (headings, KPI cells, responsive chart) has not been re-viewed.**
+
+- **API:** `GET /api/overview/` gains `weekly` (the Monday of each of the last 12 weeks, plus one count per week
+  for new accounts, new tenancies, maintenance issues reported and cases raised; each series is `null` without
+  its permission: `accounts.view`, `tenancies.admin_view`, `maintenance.admin_view`, `reviews.admin_review`)
+  and `maintenance` (issues by status, `maintenance.admin_view`). Both are `null` for a landlord.
+- **Needs you:** the four admin queues (review cases, document cases, corrections, removal requests) with a
+  count, the oldest waiting item and how long it has waited (amber after a week), each linking to its queue,
+  and one hero figure for the total. The greeting says "3 items need a decision" or "Nothing is waiting for you."
+- **The last four weeks:** four stat cells (new accounts, new tenancies, issues reported, cases raised), each
+  with the four-week total, the change against the four weeks before, a 12-week sparkline and a note. Green or
+  amber depends on whether more is good. Anything that needs a look (suspended accounts, bans, waiting invitations,
+  tenancies ending soon) is one sentence under the cells.
+- **Week by week:** a column chart of one metric at a time (tabs), bars at most 24px with rounded tops, a hover and
+  keyboard tooltip, the current week lighter, and a table of every series under "View as table".
+- **Where things stand:** tenancies and maintenance issues by status as segmented bars. The five-step blue ramp
+  passed the dataviz validator (lightness, step gaps, light-end contrast, single hue).
+- **Recent admin actions** moves to the end on phones.
+
+Not done: a date range control, the Figma "Email delivery" panel, and the same rework for the landlord overview.
+
+## Status — 25 November 2026 (Figma layout, earlier)
 
 Laid out as the Figma Overview (see [Admin design alignment](admin-design-alignment.md)).
 Type-checked and linted; **not seen in a browser yet.** The API is unchanged.
