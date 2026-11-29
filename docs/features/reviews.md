@@ -386,7 +386,10 @@ super admin acting for someone.
   gets Approve, Ask for more information and Reject (as the landlord), and Reply for the tenant and
   Withdraw for the tenant (as the author), with a note that it is recorded under their name. The
   reply dialog has no photo picker for an admin, because the API cannot add photos for a tenant.
-  Not yet seen in a browser.
+  Seen in Chrome on 29 November as a super admin on tenancy 6: the note, the list with photos and the
+  thread, Reply for the tenant, and Ask for more information as the landlord. The records show the admin
+  as `actor` and the person acted for as `on_behalf_of`. Not yet clicked: Approve, Reject and Withdraw
+  for the tenant as a super admin, and what a regular admin sees (read-only).
 
 ## Not done
 
