@@ -17,17 +17,19 @@ so CI runs on every push. One final PR into `main` when the whole thing is ready
 All the APIs listed in the earlier plan are built: maintenance photos and receipts, `business_change_history`
 for property, unit, rent and bond edits (`record_business_change`), super admin maintenance actions, tenant
 document upload, escalating a flagged document, and expiry of a confirmation (worked out on read after 14
-days, so no scheduled job). Every list and action endpoint has a screen except the ones under "Missing".
+days, so no scheduled job). Every list and action endpoint has a screen except the ones under "Still missing".
 
-**Missing (built nowhere yet)**
+**Built 30 Nov 2026 (API and screens, committed):** a tenant adding a version to their own paper, a super admin acting
+for a party on corrections, removals and papers, and the change-history read endpoint with an Audit log page. See the
+feature docs ([Documents](features/documents.md), [Reviews](features/reviews.md),
+[Change history](features/change-history.md)). The tenant button was seen in a browser; the admin screens were not.
 
-1. A tenant adding a new version to their own paper (API and screen; today only a landlord can).
-2. A super admin acting for a party on corrections, removals and documents (API and screens).
-3. An endpoint to read `business_change_history` (the rent and bond history, and the Audit log in the Figma
-   export have nothing to read from).
-4. Screens that have an API but are never called: single-record `GET`s for contact requests (admin, landlord,
-   tenant), documents (admin, landlord, tenant) and landlord properties and tenancies. The lists already show
-   what they need, so build these only if a detail page is wanted.
+**Still missing:**
+
+1. A history section on each tenancy page (the Audit log page lists everything, filterable by kind).
+2. Single-record `GET` pages for contact requests, documents and landlord properties and tenancies. The lists show what
+   they need, so build these only if a detail page is wanted.
+3. Hosting: Dockerfile, Supabase Storage switch, `seed_demo`, deployment hand-off (see [Demo plan](demo-plan.md)).
 
 **Built, not yet seen in a browser:** admin design alignment (8 phases), date display, the landlord overview,
 super admin maintenance status moves, the authenticator-code step, alert stacking and timing, and phone

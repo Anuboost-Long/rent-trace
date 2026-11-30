@@ -25,6 +25,9 @@ pages and flows, and leaves the finishing for them.
 
 ## Part 1: pages and features still missing
 
+**Update 30 November 2026:** items 1 to 3 below are built and committed (API, tests and screens). Only the optional
+detail pages (item 4) and a history section on the tenancy page remain.
+
 Everything else already has a page. These are the gaps, in the order I would do them.
 
 | #   | Feature                                                                               | Back end                                                                         | Page                                                          | Needed for the demo?                               |
