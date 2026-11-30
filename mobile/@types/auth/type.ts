@@ -1,0 +1,30 @@
+export type User = {
+	id: number;
+	email: string;
+	first_name: string;
+	last_name: string;
+	phone_number: string | null;
+	auth_method: string;
+	roles: string[];
+	is_admin: boolean;
+	picture_id: number | null;
+};
+
+export type SignedIn = {
+	token_type: string;
+	access_token: string;
+	expires_in: number;
+	refresh_token: string;
+	needs_onboarding: boolean;
+	user: User;
+};
+
+export type SignInBody = { email: string; password: string };
+
+export type ProfileBody = {
+	first_name: string;
+	last_name: string;
+	phone_number: string;
+};
+
+export type Message = { detail: string };

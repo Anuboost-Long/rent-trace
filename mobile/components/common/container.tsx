@@ -1,0 +1,66 @@
+import { Space } from '@/constants/dimension';
+import { ThemeColors } from '@/core/theme/theme-types';
+import useThemeStyle from '@/hooks/useThemeStyle';
+import { ReactNode } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { ms } from 'react-native-size-matters';
+
+type ContainerProp = {
+	children: ReactNode;
+	onRefresh?: () => void;
+	refreshing?: boolean;
+	footer?: ReactNode;
+	edges?: ('top' | 'bottom')[];
+};
+
+export default function Container({
+	children,
+	onRefresh,
+	refreshing = false,
+	footer,
+	edges = ['top']
+}: Readonly<ContainerProp>) {
+	const { themeStyle, theme } = useThemeStyle(styles);
+
+	return (
+		<SafeAreaView style={themeStyle.screen} edges={edges}>
+			<ScrollView
+				contentContainerStyle={themeStyle.content}
+				keyboardShouldPersistTaps="handled"
+				showsVerticalScrollIndicator={false}
+				refreshControl={
+					onRefresh ? (
+						<RefreshControl
+							refreshing={refreshing}
+							onRefresh={onRefresh}
+							tintColor={theme.colors.Primary}
+						/>
+					) : undefined
+				}
+			>
+				{children}
+			</ScrollView>
+			{footer ? <View style={themeStyle.footer}>{footer}</View> : null}
+		</SafeAreaView>
+	);
+}
+
+const styles = (color: ThemeColors) =>
+	StyleSheet.create({
+		screen: { flex: 1, backgroundColor: color.Background },
+		content: {
+			paddingHorizontal: Space.screen,
+			paddingTop: ms(12),
+			paddingBottom: ms(32),
+			gap: Space.section
+		},
+		footer: {
+			paddingHorizontal: Space.screen,
+			paddingTop: ms(12),
+			paddingBottom: ms(12),
+			backgroundColor: color.Background,
+			borderTopWidth: 1,
+			borderTopColor: color.Border
+		}
+	});
