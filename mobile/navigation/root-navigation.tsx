@@ -30,7 +30,6 @@ export default function RootNavigation() {
 			<Stack.Screen name="index" />
 			<Stack.Protected guard={isAuthenticated}>
 				<Stack.Screen name="(tabs)" />
-				<Stack.Screen name="(main)" />
 			</Stack.Protected>
 			<Stack.Protected guard={!isAuthenticated}>
 				<Stack.Screen name="(auth)" />

@@ -42,10 +42,9 @@ export type MyTenancy = {
 };
 
 export type Housemate = {
-	id: number;
-	name: string;
+	first_name: string;
+	last_name: string;
 	is_primary: boolean;
-	joined_at: string;
 };
 
 export type MyTenancyDetail = MyTenancy & {

@@ -3,8 +3,11 @@
 ## Status — 30 November 2026
 
 First slice built 30 November 2026: foundation, sign-in, forgot password and the four tenant tabs. Typecheck, lint and an iOS
-bundle export all pass. The sign-in and forgot-password screens were seen in Chrome (Expo web build, dark theme) with the brand
-logo and the empty-form errors; the tabs and every API call were **not** exercised, and nothing has run on a simulator or phone.
+bundle export all pass. Seen in Chrome (Expo web build, dark theme) through a local CORS proxy, signed in as a tenant against the real back end: log in
+(empty-form errors, unreachable-server error), Home, Tenancy, Alerts and Profile with real data. That walk-through found and fixed
+the People row (it read the wrong field names). **Not exercised:** mark read, mark all read, saving the profile, the theme switch,
+log out, forgot password with a real send, the light theme, and a phone. The iOS simulator showed the light login screen with
+the brand logo.
 
 ## Goal
 
@@ -74,6 +77,7 @@ Alerts, Profile), plain status pills. Changes made on purpose:
 - Push notifications; the alerts list is fetched when the screen opens.
 - Running on a simulator or phone. Note: the Expo starter's `reset-project` script is removed; it wrote a blank `src/app` that Expo Router
   picks over `app/`.
-- Running on a simulator or phone. The Expo web build cannot reach the API from a browser (the back end has no CORS headers),
-  and the phone needs the back end started with `python manage.py runserver 0.0.0.0:8000`.
+- Running on a phone. The simulator uses `http://localhost:8000/api`; a phone needs this computer's address and the back end
+  started with `python manage.py runserver 0.0.0.0:8000`. The Expo web build cannot call the API from a browser on its own (the
+  back end has no CORS headers); it needs a proxy.
 - Sign in is for tenant accounts only; a landlord or admin account sees "This app is for tenants for now".

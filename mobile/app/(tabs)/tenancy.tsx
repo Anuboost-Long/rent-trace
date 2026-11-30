@@ -71,9 +71,8 @@ export default function TenancyScreen() {
 							<ListGroup>
 								{detail.housemates.map((person) => (
 									<Row
-										key={person.id}
-										title={person.name}
-										detail={`Joined ${TimeHelper.formatDate(person.joined_at)}`}
+										key={`${person.first_name} ${person.last_name}`}
+										title={`${person.first_name} ${person.last_name}`}
 										pill={person.is_primary ? 'Primary tenant' : undefined}
 									/>
 								))}
