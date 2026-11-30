@@ -14,8 +14,8 @@ Signed-in pages fade in their route content over 320ms; the sidebar stays in pla
 Layout changed 29 November 2026: **no top bar on desktop.** Each page owns one header row (`PageHeader`:
 title and description on the left, the main action on the right). On phones a slim bar remains with the
 menu button, the RentTrace mark and, for landlords, the bell. The sidebar bottom is one account chip that
-opens a menu (email, MFA status, Account settings, Log out); the bell sits next to the brand for landlords.
-Seen in Chrome as an admin (desktop and phone width); the landlord bell and its dropdown were not re-viewed.
+opens a menu (email, MFA status, Account settings, Log out). On desktop the sidebar header holds only the brand and tag; landlords and admins reach notifications through a **Notifications** menu item that shows the unread count (a dot when the sidebar is collapsed). The phone top bar still has the bell dropdown for landlords.
+Seen in Chrome as an admin (desktop and phone width); the landlord Notifications item and its unread badge were not re-viewed in a browser.
 This departs from the Figma frames, which have a top bar with the title, an MFA pill and an avatar.
 
 Restyled to the Figma design on 25 November 2026 (see
