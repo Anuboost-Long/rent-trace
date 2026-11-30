@@ -393,5 +393,31 @@ super admin acting for someone.
 
 ## Not done
 
-The screens for asking for more information, and the landlord and tenant screens for corrections and
-removal (only the admin screens exist). Reviews of providers are not planned. Documents are in [Documents](documents.md).
+Landlord and tenant screens for corrections and removal are built and were walked through on 30 Nov 2026. A super admin acting for a party on corrections, removals or documents is not built. Reviews of providers are not planned. Documents are in [Documents](documents.md).
+
+## Party screens for corrections and removal — built 30 November 2026
+
+Landlord and tenant screens for the two APIs above. Back end: 100 `reviews` tests pass. Admin: typecheck, lint and the production build pass. Seen in Chrome on 30 November 2026 on tenancy 6: as the `+housemate` tenant, a correction on a shared note and a removal of an approved report (both sent, "Waiting for an admin" replaced the buttons, the removal withdrawn, buttons came back) at desktop and 375px wide; as the `+landlord`, the list showing the tenant's waiting correction without Withdraw, and a correction sent on an approved report. **Not tried:** an admin deciding these and the requester seeing the outcome, a STALE request, a failed submit, and 320px.
+
+**Behaviour**
+
+- **Tenant, on a tenancy page.** Each landlord note shown to them has **Ask for a correction**. Each of
+  their own reports has **Ask to remove**. A record with a request already waiting shows "Waiting for an
+  admin" in place of the button (the API allows one waiting request per record).
+- **Landlord, on a tenancy page.** An **approved** tenant report has **Ask for a correction** and **Ask to
+  remove**; a rejected or withdrawn one has **Ask to remove** only, since a correction needs an accepted version. Landlords still edit and
+  delete their own notes directly, so removal is not offered on those.
+- **Requests to an admin** section on both pages lists every request with its status, the admin's reason
+  once decided, and **Withdraw** while it waits. This is where a rejected or approved outcome stays visible.
+  A `STALE` correction reads "The note changed. Ask again."
+- **Correction dialog:** what is incorrect, the corrected wording (starts as the current text), and why.
+  **Removal dialog:** reason, and a checkbox "Also hide related notes and photos" (on by default).
+- Admins viewing a tenancy see neither the buttons nor the list (the landlord endpoints are not open to them); they use the Corrections and Removal requests queues. A super admin acting for a party
+  is not covered by the API for these.
+
+**Back end change:** `EvidenceResource` gains `record_id`, the condition record a report is about. Without
+it neither side could name the record to correct or remove.
+
+**Acceptance:** each button opens a dialog that keeps the submit disabled until required fields are filled,
+shows the server's message on failure and an alert on success; a waiting request replaces the button; withdraw
+works; dialogs scroll inside on a 320px screen; nothing here is reachable from admin-only routes.

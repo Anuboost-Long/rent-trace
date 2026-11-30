@@ -91,7 +91,7 @@ Figma shows things the API can't give yet:
 - **Sign-in:** locked, wrong sign-in method and suspended all get the same "Email or password is
   incorrect." error, by design, so the separate Figma states are not shown.
 - **Overview:** no "Needs you" queue (cases), removal requests or email delivery failures.
-- **Not built at all:** Cases (A3), Removal requests (A6) and Audit log (A7) have no API.
+- **Not built at all:** Audit log (A7): history is written but no endpoint reads it. Cases (A3) and Removal requests (A6) were built later; see [Reviews](reviews.md).
 - **Permission codes** differ from Figma (`reviews.decide` rather than `cases.decide`); the real
   codes are shown.
 

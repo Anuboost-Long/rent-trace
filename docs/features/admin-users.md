@@ -33,7 +33,7 @@ browser yet.** The URLs are unchanged (`/admin/users`).
 
 Built. Seen in a browser on 19 November 2026 as a super admin: the button, the confirm dialog,
 a real reset (the person's page then read "Not set up"), and the resend button. **Not seen:** the
-reset email actually arriving (the Gmail sending token had expired, so every send failed), and the
+reset email actually arriving (the Gmail sending token had expired then; sending now uses SMTP and was confirmed on 30 Nov 2026), and the
 person being asked to enrol again at their next sign-in. 158 back-end tests pass in users and
 accounts; ruff, the migration check, admin typecheck, lint and Prettier pass.
 

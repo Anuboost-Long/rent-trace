@@ -120,6 +120,6 @@ Decided 27 November 2026.
 
 ## Not done
 
-Not done: a tenant adding a version to their own paper; showing a maintenance issue's receipts on the issue
-page; the admin Papers section is read-only (no filter by type). A super admin deciding a document case is the
+Not done: a tenant adding a version to their own paper (the API only lets a landlord); the admin Papers section is
+read-only (no filter by type). Receipts show on the maintenance issue page. A super admin deciding a document case is the
 same as any admin; nobody acts for a party on documents yet.

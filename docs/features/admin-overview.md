@@ -105,6 +105,6 @@ real numbers, and what needs a follow-up.
 
 - Maintenance, landlord verification and disputed rent figures: those modules have
   no data yet, so the old sample counts were removed instead of faked.
-- Activity covers account history only. Property and tenancy changes are not
-  written to a history table yet.
+- Activity covers account history only. Property and tenancy changes are now written to
+  `business_change_history`, but the overview does not read it yet.
 - Month-on-month change and any chart over time.

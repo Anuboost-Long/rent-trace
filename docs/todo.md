@@ -1,40 +1,52 @@
 # To do
 
-Updated 27 November 2026. Kept so a fresh session can pick up on what's left without re-deriving
+Updated 30 November 2026. Kept so a fresh session can pick up on what's left without re-deriving
 context. Older done-item detail lives in `git log` and the feature docs, not here.
 
 ## What's left
 
+Updated 30 November 2026 after checking every back-end route against the code and every route against the
+admin screens. The full back-end suite (930 tests), `manage.py check`, the migration check, the schema
+validation and Ruff all pass.
+
 **Working mode (28 Nov 2026):** everything goes on one branch, `feat/launch-ready`, with one draft PR (#22)
-so CI runs on every push. One final PR into `main` when the whole thing is ready. Plan, in order:
+so CI runs on every push. One final PR into `main` when the whole thing is ready.
 
-1. **Remaining APIs** (back end, with tests and docs):
-   - Maintenance photos on an issue, and receipts for a repair as documents linked to the issue.
-   - Write `business_change_history` for property, unit, rent and bond edits.
-   - Super admin maintenance actions: propose and answer a closing, book a tradesperson, mark a visit
-     done.
-   - Documents: tenants uploading; escalating a flagged document to an admin; expiry of a confirmation.
-2. **Screens that use every API** (admin app, in the new design): condition reports with photos,
-   asking for more information, corrections, removal requests, escalation and the Review cases queues,
-   the super admin acting for someone, documents (publish, versions, confirm, flag), maintenance photos
-   and receipts, and profile pictures next to names. The wireframe pages are the map.
-3. **Back-and-forth testing:** walk every flow as tenant, landlord, admin and super admin in a browser, on
-   phone width too, and fix what breaks. Run the full back-end suite.
-4. **Mobile** (`mobile/`, an Expo app): move on to it once the above is done.
+All the APIs listed in the earlier plan are built: maintenance photos and receipts, `business_change_history`
+for property, unit, rent and bond edits (`record_business_change`), super admin maintenance actions, tenant
+document upload, escalating a flagged document, and expiry of a confirmation (worked out on read after 14
+days, so no scheduled job). Every list and action endpoint has a screen except the ones under "Missing".
 
-Loose ends to fold in on the way: the authenticator reset email has never been seen arriving (the Gmail
-token has expired); `npm audit` reports 7 moderate vulnerabilities in admin; the dev overlay's
-"Date.now()" warning (dev-only, `next build` is clean); the tab animation and phone-width layouts have
-not been seen. Run `python manage.py migrate` on any other database after pulling.
+**Missing (built nowhere yet)**
 
-(Done items D and E, local-time dates and the landlord overview, are in their feature documents:
-[Date display](features/date-display.md), [Admin overview](features/admin-overview.md).)
+1. A tenant adding a new version to their own paper (API and screen; today only a landlord can).
+2. A super admin acting for a party on corrections, removals and documents (API and screens).
+3. An endpoint to read `business_change_history` (the rent and bond history, and the Audit log in the Figma
+   export have nothing to read from).
+4. Screens that have an API but are never called: single-record `GET`s for contact requests (admin, landlord,
+   tenant), documents (admin, landlord, tenant) and landlord properties and tenancies. The lists already show
+   what they need, so build these only if a detail page is wanted.
+
+**Built, not yet seen in a browser:** admin design alignment (8 phases), date display, the landlord overview,
+super admin maintenance status moves, the authenticator-code step, alert stacking and timing, and phone
+layouts for most screens (320px for nearly all). Walk these as tenant, landlord, admin and super admin.
+
+**Email:** sending now goes over SMTP with a Google app password (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`
+in `config/.env`; see the back-end README). A test message and the app's forgot-password email both arrived on 30 November 2026, including at a different
+address from the sender. Invitations and the authenticator reset notice use the same backend but were not
+re-sent after the switch.
+Gmail caps sending at about 500 messages a day, so use a transactional email service before real users.
+
+**Loose ends:** `npm audit` reports 7 moderate vulnerabilities in admin; the dev overlay's "Date.now()" warning
+(dev-only, `next build` is clean); run `python manage.py migrate` on any other database after pulling.
+
+**Then:** mobile (`mobile/`, an Expo app), not started.
 
 ## Context a new session needs
 
 - Work happens on short branches off `main`, one pull request each, straight into `main` (stacked PRs
   were merged into the wrong base once). Back end on :8000, admin on :3000, Postgres and Redis in Docker.
-- The back end sends **real email through the Gmail API** (`config/.env`). Never trigger a send to
+- The back end sends **real email over Gmail SMTP** (`config/.env`). Never trigger a send to
   a made-up address from the screens. For automated tests, `mock.patch` the email function (e.g.
   `tenancies.integrations.emails.send_invitation`, `communications.integrations.emails._send`).
 - Local test accounts (same throwaway password, recorded outside the repo in the session
