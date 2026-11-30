@@ -76,6 +76,9 @@ class DocumentVersionResource(serializers.ModelSerializer):
 
 class DocumentResource(serializers.ModelSerializer):
     unit_id = serializers.IntegerField(source="property_unit_id")
+    created_by_id = serializers.IntegerField(
+        help_text="Who first uploaded it. Only that tenant can add versions to a tenant's paper."
+    )
     versions = DocumentVersionResource(many=True)
 
     class Meta:
@@ -86,6 +89,7 @@ class DocumentResource(serializers.ModelSerializer):
             "unit_id",
             "tenancy_id",
             "maintenance_issue_id",
+            "created_by_id",
             "current_version_id",
             "versions",
         ]

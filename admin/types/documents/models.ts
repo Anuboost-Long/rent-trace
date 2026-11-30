@@ -30,6 +30,7 @@ export type PaperDocument = {
   unit_id: number;
   tenancy_id: number | null;
   maintenance_issue_id: number | null;
+  created_by_id: number;
   current_version_id: number | null;
   versions: DocumentVersion[];
 };

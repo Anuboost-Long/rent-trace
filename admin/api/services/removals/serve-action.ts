@@ -78,11 +78,13 @@ export const handleGetMyRemovals = async (
 export const handleAskRemoval = async (
   body: RemovalBody,
   tenancyId?: number,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<Removal>({
-      url:
-        tenancyId === undefined
+      url: asAdmin
+        ? EndPoints.removals.admin_ask
+        : tenancyId === undefined
           ? EndPoints.removals.landlord
           : EndPoints.removals.tenant(tenancyId),
       method: "POST",
@@ -94,11 +96,16 @@ export const handleAskRemoval = async (
   }
 };
 
-export const handleWithdrawRemoval = async (id: number, tenancyId?: number) => {
+export const handleWithdrawRemoval = async (
+  id: number,
+  tenancyId?: number,
+  asAdmin = false,
+) => {
   try {
     const data = await ApiServiceServer<Removal>({
-      url:
-        tenancyId === undefined
+      url: asAdmin
+        ? EndPoints.removals.admin_withdraw(id)
+        : tenancyId === undefined
           ? EndPoints.removals.landlord_withdraw(id)
           : EndPoints.removals.tenant_withdraw(tenancyId, id),
       method: "POST",

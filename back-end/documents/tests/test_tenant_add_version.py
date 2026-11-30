@@ -29,6 +29,7 @@ class TenantAddVersionTests(DocumentApiTestCase):
         self.assertEqual([v["version_no"] for v in response.data["versions"]], [1, 2])
         newest = max(response.data["versions"], key=lambda v: v["version_no"])
         self.assertEqual(response.data["current_version_id"], newest["id"])
+        self.assertEqual(response.data["created_by_id"], self.tina.pk)
         self.assertEqual(newest["title"], "Corrected receipt")
 
     def test_the_landlord_is_told_about_the_new_version(self):

@@ -78,11 +78,12 @@ export default function LandlordEvidence({
             <ItemRow
               actions={
                 <>
-                  {!asAdmin && canAskToRemove(report) && (
+                  {canAct && canAskToRemove(report) && (
                     <AskAdminButtons
                       recordId={report.record_id}
                       title={report.title}
                       description={report.description}
+                      asAdmin={asAdmin}
                       canCorrect={report.status === "APPROVED"}
                       canRemove
                       waiting={waitingIds.includes(report.record_id)}

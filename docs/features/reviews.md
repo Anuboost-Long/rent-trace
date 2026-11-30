@@ -424,7 +424,7 @@ works; dialogs scroll inside on a 320px screen; nothing here is reachable from a
 
 ## A super admin acting for a party on corrections and removals — API built 30 November 2026
 
-Back end done (10 tests in `test_super_admin_requests.py`); the buttons on the admin tenancy page are not built yet.
+Back end done (10 tests in `test_super_admin_requests.py`); the buttons are built (30 Nov 2026): a super admin sees **Ask for a correction as the landlord** and **Ask to remove as the landlord** on approved reports on the admin tenancy page, and **Withdraw for <name>** on the correction and removal detail pages. Typecheck and lint pass; **not yet seen in a browser**. The admin tenancy page cannot show which records already have a waiting request (the admin endpoints list queues, not a unit), so asking twice shows the server's message in the dialog.
 
 - **Ask for the landlord.** `POST /api/admin/condition-corrections/ask/` and `POST /api/admin/removal-requests/ask/`
   (super admin only) take the same body as the landlord's endpoints. The request is the property's **primary

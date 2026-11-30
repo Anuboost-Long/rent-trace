@@ -4,6 +4,7 @@ import LoadError from "@/components/common/load-error";
 import LocalTime from "@/components/common/local-time";
 import StatusBadge from "@/components/common/status-badge";
 import DecisionPanel from "@/components/corrections/decision-panel";
+import WithdrawForRequester from "@/components/requests/withdraw-for-requester";
 import { DetailSkeleton } from "@/components/layout/page-skeletons";
 import { CorrectionStatusLabel } from "@/constants/corrections";
 import { CorrectionStatusTone, toneFor } from "@/constants/status-tones";
@@ -110,7 +111,15 @@ async function Correction({
             )}
           </Card>
         </div>
-        <DecisionPanel correction={correction} />
+        <div className="space-y-3 self-start">
+          <DecisionPanel correction={correction} />
+          <WithdrawForRequester
+            kind="correction"
+            id={correction.id}
+            requesterName={correction.requested_by_name}
+            waiting={correction.status === "PENDING_REVIEW"}
+          />
+        </div>
       </div>
     </>
   );

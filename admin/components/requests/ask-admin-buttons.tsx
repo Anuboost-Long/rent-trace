@@ -11,6 +11,7 @@ type AskAdminButtonsProp = Readonly<{
   title: string;
   description: string | null;
   tenancyId?: number;
+  asAdmin?: boolean;
   canCorrect: boolean;
   canRemove: boolean;
   waiting: boolean;
@@ -23,12 +24,13 @@ export default function AskAdminButtons({
   title,
   description,
   tenancyId,
+  asAdmin = false,
   canCorrect,
   canRemove,
   waiting,
 }: AskAdminButtonsProp) {
   const { pending, error, clearError, askCorrection, askRemoval } =
-    useRequestActions(tenancyId);
+    useRequestActions(tenancyId, asAdmin);
   const [asking, setAsking] = useState<Asking>(null);
 
   const close = () => {
@@ -52,12 +54,14 @@ export default function AskAdminButtons({
           size="sm"
           onClick={() => setAsking("correction")}
         >
-          Ask for a correction
+          {asAdmin
+            ? "Ask for a correction as the landlord"
+            : "Ask for a correction"}
         </Button>
       )}
       {canRemove && (
         <Button variant="quiet" size="sm" onClick={() => setAsking("removal")}>
-          Ask to remove
+          {asAdmin ? "Ask to remove as the landlord" : "Ask to remove"}
         </Button>
       )}
 

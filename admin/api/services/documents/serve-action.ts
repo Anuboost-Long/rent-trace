@@ -80,16 +80,35 @@ export const handleAddDocumentVersion = async (
   }
 };
 
+export const handleAddTenantDocumentVersion = async (
+  tenancyId: number,
+  documentId: number,
+  formData: FormData,
+) => {
+  try {
+    const data = await ApiUploadServer<PaperDocument>({
+      url: EndPoints.documents.tenant.versions(tenancyId, documentId),
+      formData,
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleAnswerDocumentVersion = async (
   tenancyId: number,
   versionId: number,
   action: "confirm" | "flag" | "escalate",
   idempotencyKey: string,
   reason?: string,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<PaperDocument>({
-      url: EndPoints.documents.tenant.answer(tenancyId, versionId, action),
+      url: asAdmin
+        ? EndPoints.documents.admin.answer(versionId, action)
+        : EndPoints.documents.tenant.answer(tenancyId, versionId, action),
       method: "POST",
       data:
         action === "escalate"

@@ -2,7 +2,7 @@
 
 ## Status — 30 November 2026
 
-API built (6 tests in `history/tests/test_list_change_history.py`). The admin screen is not built yet.
+API built (6 tests in `history/tests/test_list_change_history.py`). The admin **Audit log** page is built at `/admin/audit-log` (nav item, permission `history.view`) with a filter by kind and paging; typecheck and lint pass, **not yet seen in a browser**. A history section on each tenancy page is not built.
 
 ## Goal
 

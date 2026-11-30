@@ -78,11 +78,13 @@ export const handleGetMyCorrections = async (
 export const handleAskCorrection = async (
   body: CorrectionBody,
   tenancyId?: number,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<Correction>({
-      url:
-        tenancyId === undefined
+      url: asAdmin
+        ? EndPoints.corrections.admin_ask
+        : tenancyId === undefined
           ? EndPoints.corrections.landlord
           : EndPoints.corrections.tenant(tenancyId),
       method: "POST",
@@ -97,11 +99,13 @@ export const handleAskCorrection = async (
 export const handleWithdrawCorrection = async (
   id: number,
   tenancyId?: number,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<Correction>({
-      url:
-        tenancyId === undefined
+      url: asAdmin
+        ? EndPoints.corrections.admin_withdraw(id)
+        : tenancyId === undefined
           ? EndPoints.corrections.landlord_withdraw(id)
           : EndPoints.corrections.tenant_withdraw(tenancyId, id),
       method: "POST",

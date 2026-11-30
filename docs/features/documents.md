@@ -126,7 +126,7 @@ same as any admin; nobody acts for a party on documents yet.
 
 ## A super admin answering for a tenant, and a tenant's own new versions — API built 30 November 2026
 
-Back end done (6 tests in `test_super_admin_answers.py`, 6 in `test_tenant_add_version.py`); the screens are not built yet.
+Back end done (6 tests in `test_super_admin_answers.py`, 6 in `test_tenant_add_version.py`); the screens are built (30 Nov 2026): a tenant sees **New version** on papers they uploaded, and a super admin sees **Confirm for the tenant**, **Flag for the tenant** and **Ask an admin to decide for the tenant** on the admin tenancy page. `created_by_id` was added to the document resource so the screen knows whose paper it is. Typecheck and lint pass; **not yet seen in a browser** except the tenant button.
 
 - **Super admin for the tenant.** `POST /api/admin/documents/versions/<version_id>/confirm/`,
   `.../flag/` and `.../escalate/` (super admin only) answer a version waiting for confirmation as the

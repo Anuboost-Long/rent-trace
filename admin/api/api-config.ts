@@ -147,6 +147,10 @@ export const EndPoints = {
         byEndpoint(
           `tenant/tenancies/${tenancyId}/documents/versions/${versionId}/${action}/`,
         ),
+      versions: (tenancyId: number | string, documentId: number) =>
+        byEndpoint(
+          `tenant/tenancies/${tenancyId}/documents/${documentId}/versions/`,
+        ),
       file: (tenancyId: number | string, fileId: number | string) =>
         byEndpoint(`tenant/tenancies/${tenancyId}/documents/files/${fileId}/`),
     },
@@ -165,6 +169,8 @@ export const EndPoints = {
       list: byEndpoint("admin/documents/"),
       file: (_tenancyId: number | string, fileId: number | string) =>
         byEndpoint(`admin/documents/files/${fileId}/`),
+      answer: (versionId: number, action: "confirm" | "flag" | "escalate") =>
+        byEndpoint(`admin/documents/versions/${versionId}/${action}/`),
       cases: byEndpoint("admin/documents/cases/"),
       decide: (id: number, action: "approve" | "reject") =>
         byEndpoint(`admin/documents/cases/${id}/${action}/`),
@@ -182,6 +188,9 @@ export const EndPoints = {
       byEndpoint(
         `tenant/tenancies/${tenancyId}/condition-corrections/${id}/cancel/`,
       ),
+    admin_ask: byEndpoint("admin/condition-corrections/ask/"),
+    admin_withdraw: (id: number) =>
+      byEndpoint(`admin/condition-corrections/${id}/cancel/`),
     landlord: byEndpoint("landlord/condition-corrections/"),
     landlord_withdraw: (id: number) =>
       byEndpoint(`landlord/condition-corrections/${id}/cancel/`),
@@ -198,6 +207,9 @@ export const EndPoints = {
       byEndpoint(
         `tenant/tenancies/${tenancyId}/removal-requests/${id}/cancel/`,
       ),
+    admin_ask: byEndpoint("admin/removal-requests/ask/"),
+    admin_withdraw: (id: number) =>
+      byEndpoint(`admin/removal-requests/${id}/cancel/`),
     landlord: byEndpoint("landlord/removal-requests/"),
     landlord_withdraw: (id: number) =>
       byEndpoint(`landlord/removal-requests/${id}/cancel/`),
@@ -261,6 +273,9 @@ export const EndPoints = {
   bans: {
     list: byEndpoint("bans/"),
     lift: (id: number) => byEndpoint(`bans/${id}/lift/`),
+  },
+  history: {
+    list: byEndpoint("admin/change-history/"),
   },
   tokens: {
     list: byEndpoint("tokens/"),
