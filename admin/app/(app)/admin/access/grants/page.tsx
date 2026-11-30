@@ -31,7 +31,10 @@ export default function GrantsPage({
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-section">Individual grants</h2>
-          <p className="mt-1 max-w-[60ch] text-body-sm text-fg-secondary">Review permissions granted directly to a person, outside their roles.</p>
+          <p className="mt-1 max-w-[60ch] text-body-sm text-fg-secondary">
+            Review permissions granted directly to a person, outside their
+            roles.
+          </p>
         </div>
         <Can permission="access.manage">
           <ButtonLink href={Route.admin.grant_new} className="gap-2">
@@ -58,15 +61,18 @@ const columns: Column<GrantListItem>[] = [
     header: "Person",
     cell: (grant) => (
       <div className="flex min-w-0 items-center gap-3">
-        <Avatar firstName={grant.user.first_name} lastName={grant.user.last_name} />
+        <Avatar
+          firstName={grant.user.first_name}
+          lastName={grant.user.last_name}
+        />
         <div className="min-w-0">
-        <Link
-          href={Route.admin.user(grant.user.id)}
-          className="font-medium underline-offset-2 hover:underline"
-        >
-          {personName(grant)}
-        </Link>
-        <p className="text-xs text-fg-tertiary">{grant.user.email}</p>
+          <Link
+            href={Route.admin.user(grant.user.id)}
+            className="font-medium underline-offset-2 hover:underline"
+          >
+            {personName(grant)}
+          </Link>
+          <p className="text-xs text-fg-tertiary">{grant.user.email}</p>
         </div>
       </div>
     ),
@@ -110,7 +116,11 @@ const columns: Column<GrantListItem>[] = [
 async function Grants({
   searchParams,
   workspace,
-}: Readonly<Pick<PageProps<"/admin/access/grants">, "searchParams"> & { workspace: boolean }>) {
+}: Readonly<
+  Pick<PageProps<"/admin/access/grants">, "searchParams"> & {
+    workspace: boolean;
+  }
+>) {
   const query = await searchParams;
   const filters = { q: first(query.q), permission: first(query.permission) };
   const page = Number(first(query.page)) || 1;
@@ -131,7 +141,11 @@ async function Grants({
 
   return (
     <>
-      <GrantsFilter {...filters} workspace={workspace} permissions={permissions.data ?? []} />
+      <GrantsFilter
+        {...filters}
+        workspace={workspace}
+        permissions={permissions.data ?? []}
+      />
       {error ? (
         <LoadError error={error} />
       ) : (
@@ -140,7 +154,15 @@ async function Grants({
             caption="Individual grants"
             columns={columns}
             rows={data.results}
-            footer={<Pagination embedded page={data.page} totalPages={data.total_pages} count={data.count} hrefForPage={hrefForPage} />}
+            footer={
+              <Pagination
+                embedded
+                page={data.page}
+                totalPages={data.total_pages}
+                count={data.count}
+                hrefForPage={hrefForPage}
+              />
+            }
             rowKey={(grant) => `${grant.user.id}-${grant.permission_code}`}
             empty={
               <>
@@ -151,7 +173,6 @@ async function Grants({
               </>
             }
           />
-
         </>
       )}
     </>
