@@ -46,7 +46,7 @@ export default function ListingSection({
   const isPublic = PUBLIC_LISTING_STATUSES.includes(status);
 
   return (
-    <section aria-labelledby="listing-heading" className="mt-10">
+    <section aria-labelledby="listing-heading">
       <h2 id="listing-heading" className="text-section">
         Public listing
       </h2>
