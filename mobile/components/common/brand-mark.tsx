@@ -1,33 +1,26 @@
-import { Radius } from '@/constants/dimension';
-import { Font } from '@/constants/font';
-import { ThemeColors } from '@/core/theme/theme-types';
-import useThemeStyle from '@/hooks/useThemeStyle';
-import { StyleSheet, Text, View } from 'react-native';
-import { ms } from 'react-native-size-matters';
+import useTheme from '@/core/theme/theme-context';
+import { Image, StyleSheet } from 'react-native';
+
+const WORDMARK_RATIO = 512 / 136;
+const HEIGHT = 40;
 
 export default function BrandMark() {
-	const { themeStyle } = useThemeStyle(styles);
+	const { isDark } = useTheme();
 	return (
-		<View style={themeStyle.row} accessibilityRole="header" accessibilityLabel="RentTrace">
-			<View style={themeStyle.badge}>
-				<Text style={themeStyle.letter}>R</Text>
-			</View>
-			<Text style={themeStyle.name}>RentTrace</Text>
-		</View>
+		<Image
+			accessibilityRole="image"
+			accessibilityLabel="RentTrace"
+			source={
+				isDark
+					? require('@/assets/images/logo-white.png')
+					: require('@/assets/images/logo-light.png')
+			}
+			resizeMode="contain"
+			style={styles.logo}
+		/>
 	);
 }
 
-const styles = (color: ThemeColors, font: Font) =>
-	StyleSheet.create({
-		row: { flexDirection: 'row', alignItems: 'center', gap: ms(10) },
-		badge: {
-			width: ms(32),
-			height: ms(32),
-			borderRadius: Radius.control - 4,
-			backgroundColor: color.Primary,
-			alignItems: 'center',
-			justifyContent: 'center'
-		},
-		letter: { ...font.bold, color: color.OnPrimary, fontSize: ms(17) },
-		name: { ...font.semibold, color: color.Text, fontSize: ms(18) }
-	});
+const styles = StyleSheet.create({
+	logo: { width: HEIGHT * WORDMARK_RATIO, height: HEIGHT, alignSelf: 'flex-start', marginLeft: -4 }
+});

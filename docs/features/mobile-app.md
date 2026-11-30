@@ -3,8 +3,8 @@
 ## Status — 30 November 2026
 
 First slice built 30 November 2026: foundation, sign-in, forgot password and the four tenant tabs. Typecheck, lint and an iOS
-bundle export all pass. **Not yet run on a device or simulator**, so no screen has been seen and the API calls from the app
-have not been exercised.
+bundle export all pass. The sign-in and forgot-password screens were seen in Chrome (Expo web build, dark theme) with the brand
+logo and the empty-form errors; the tabs and every API call were **not** exercised, and nothing has run on a simulator or phone.
 
 ## Goal
 
@@ -31,7 +31,9 @@ reference is the RentTrace design export (tenant screens T1 to T10, landlord scr
 - **Config:** `EXPO_PUBLIC_API_BASE_URL` and `EXPO_PUBLIC_API_KEY` in `mobile/.env.local` (git-ignored, see `.env.example`). The
   key is the back end's `API_CLIENT_KEYS` entry for `mobile`.
 
-**Design.** The reference is kept where it works: navy accent, grey surface, white bordered cards, four tabs (Home, Tenancy,
+**Design.** Colours, logo and icons come from the RentTrace brand pack (`RentTrace-Brand-Assets`): primary `#0B4298`, navy text
+`#102749`, background `#F3F7FC`, and for dark mode `#80B4FF` on `#102039`. The wordmark (light and white versions), app icon, Android
+adaptive icon and light and dark splash are in `mobile/assets/images/`. The reference is kept where it works: blue accent, grey surface, white bordered cards, four tabs (Home, Tenancy,
 Alerts, Profile), plain status pills. Changes made on purpose:
 
 - Home leads with what is new for the tenant; the tenancy card is a single tap target, so the duplicate "Open tenancy" button and the
@@ -59,7 +61,7 @@ Alerts, Profile), plain status pills. Changes made on purpose:
 - `mobile/app/`: routes (`(auth)`, `(tabs)`; a `(main)` group for detail screens comes with the first one).
 - `mobile/api/`: client, store and per-area services.
 - `mobile/core/theme/`, `mobile/components/`, `mobile/constants/`, `mobile/utils/`.
-- `mobile/.env.example`.
+- `mobile/.env.example`, `mobile/assets/images/` (brand icons and logo).
 - Typed routes are off (`experiments.typedRoutes` in `app.json`) because the generated route types did not pick up the new screens;
   `NavigationHelper` takes plain paths, as in Infinity.
 
@@ -70,6 +72,8 @@ Alerts, Profile), plain status pills. Changes made on purpose:
   contact requests, landlord screens.
 - Opening email links in the app (needs the web app hosted and link settings on both sides).
 - Push notifications; the alerts list is fetched when the screen opens.
+- Running on a simulator or phone. Note: the Expo starter's `reset-project` script is removed; it wrote a blank `src/app` that Expo Router
+  picks over `app/`.
 - Running on a simulator or phone. The Expo web build cannot reach the API from a browser (the back end has no CORS headers),
   and the phone needs the back end started with `python manage.py runserver 0.0.0.0:8000`.
 - Sign in is for tenant accounts only; a landlord or admin account sees "This app is for tenants for now".

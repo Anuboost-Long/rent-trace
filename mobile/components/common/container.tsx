@@ -50,12 +50,18 @@ const styles = (color: ThemeColors) =>
 	StyleSheet.create({
 		screen: { flex: 1, backgroundColor: color.Background },
 		content: {
+			width: '100%',
+			maxWidth: 560,
+			alignSelf: 'center',
 			paddingHorizontal: Space.screen,
 			paddingTop: ms(12),
 			paddingBottom: ms(32),
 			gap: Space.section
 		},
 		footer: {
+			width: '100%',
+			maxWidth: 560,
+			alignSelf: 'center',
 			paddingHorizontal: Space.screen,
 			paddingTop: ms(12),
 			paddingBottom: ms(12),
