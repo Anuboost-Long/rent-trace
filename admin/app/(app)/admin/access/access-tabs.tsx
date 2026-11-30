@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { label: "Admins", href: Route.admin.access, exact: true },
-  { label: "Roles", href: `${Route.admin.access}?tab=roles`, match: Route.admin.roles },
-  { label: "Permissions", href: `${Route.admin.access}?tab=permissions`, match: Route.admin.permissions },
-  { label: "Grants", href: `${Route.admin.access}?tab=grants`, match: Route.admin.grants },
+  { label: "Roles", href: Route.admin.roles_tab, match: Route.admin.roles },
+  { label: "Permissions", href: Route.admin.permissions_tab, match: Route.admin.permissions },
+  { label: "Grants", href: Route.admin.grants_tab, match: Route.admin.grants },
 ];
 
 const isActive = (tab: (typeof TABS)[number], pathname: string) =>

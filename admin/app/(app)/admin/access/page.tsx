@@ -22,8 +22,8 @@ export default function TeamPage({ searchParams }: PageProps<"/admin/access">) {
   return (
     <AccessWorkspace
       admins={<Suspense fallback={<ListSkeleton />}><Team /></Suspense>}
-      roles={<RolesPage />}
-      permissions={<PermissionsPage />}
+      roles={<RolesPage searchParams={searchParams} workspace />}
+      permissions={<PermissionsPage searchParams={searchParams} workspace />}
       grants={<GrantsPage workspace params={Promise.resolve({})} searchParams={searchParams} />}
     />
   );

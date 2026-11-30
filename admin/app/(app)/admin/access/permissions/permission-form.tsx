@@ -24,8 +24,12 @@ export default function PermissionForm({
           is_active: form.get("is_active") === "on",
         });
       }}
-      className="grid max-w-xl gap-4"
+      className="flex flex-col gap-6"
     >
+      <section className="rounded-xl border border-default bg-background p-5 sm:p-6">
+        <h2 className="text-section">Permission details</h2>
+        <p className="mt-1 text-body-sm text-fg-secondary">Choose a clear name and a unique code for this permission.</p>
+        <div className="mt-5 grid max-w-2xl gap-4 sm:grid-cols-2">
       <TextInput
         label="Code"
         name="code"
@@ -35,12 +39,6 @@ export default function PermissionForm({
         required={permission === null}
         error={error?.fields.code}
       />
-      {permission === null && (
-        <p className="-mt-2 text-sm text-fg-secondary">
-          Lower case, like reports.export. The code can&apos;t be changed later,
-          because the code that checks it uses this exact text.
-        </p>
-      )}
       <TextInput
         label="Name"
         name="name"
@@ -48,6 +46,13 @@ export default function PermissionForm({
         required
         error={error?.fields.name}
       />
+        </div>
+        {permission === null && <p className="mt-3 text-sm text-fg-secondary">Use lowercase, like reports.export. The code cannot be changed later.</p>}
+      </section>
+      <section className="rounded-xl border border-default bg-background p-5 sm:p-6">
+        <h2 className="text-section">Access settings</h2>
+        <p className="mt-1 mb-5 text-body-sm text-fg-secondary">Control who can receive this permission and whether it is available.</p>
+        <div className="flex flex-col gap-4">
       <CheckInput
         name="is_admin_only"
         label="Only admins can hold it"
@@ -63,6 +68,8 @@ export default function PermissionForm({
           defaultChecked={permission.is_active}
         />
       )}
+        </div>
+      </section>
       {error && Object.keys(error.fields).length === 0 && (
         <p role="alert" className="text-sm text-error">
           {error.message}
@@ -76,7 +83,7 @@ export default function PermissionForm({
               ? "Save changes"
               : "Create permission"}
         </Button>
-        <ButtonLink href={Route.admin.permissions} variant="quiet">
+        <ButtonLink href={Route.admin.permissions_tab} variant="quiet">
           Cancel
         </ButtonLink>
       </div>

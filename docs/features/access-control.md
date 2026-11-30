@@ -1,8 +1,16 @@
 # Access control: permissions, roles and grants
 
+## Status — 30 November 2026 (permission and grant flow)
+
+The permission editor groups identity and access settings. Permissions and Grants return links lead to their tabs in the shared workspace. The permission detail layout and Back link were checked in a desktop browser; grant navigation and saving changes have not been walked through. Admin typecheck and lint pass.
+
+## Status — 30 November 2026 (role editor and pagination)
+
+Role detail and creation screens return to the Roles tab in the shared workspace via Back, breadcrumbs, Cancel, and successful saves. The role editor separates role details from permissions and groups permissions into animated, expandable areas. The Roles and Permissions tables use bounded server-side pages while full catalogues remain available to editing forms. All 55 access tests, the admin typecheck and lint pass; the role page and its expand/collapse controls were checked in a desktop browser. Saving changes and pagination through the browser have not been verified.
+
 ## Status — 29 November 2026 (team page redesign)
 
-The four top-level access sections now share one workspace and switch in place without a page navigation, with a sliding active indicator and directional panel transitions (disabled for reduced motion). Direct links to existing section and detail URLs remain available. All four access sections now have clearer section headings and context. Roles and Permissions use linked rows; Grants has a grouped filter and integrated pagination. The admin permission editor groups switches by area, and permission details list role assignments separately. Existing actions and access rules remain unchanged. The admin team list now emphasizes identity, access scope and two-step sign-in without long permission chips. Each person still links to their existing permission editor; inaccessible permission data is shown as unavailable. All four lists and the grouped editor were seen in a desktop browser; narrow screens, creation forms, role and permission detail flows, and saving or revoking changes have not been walked through. Typecheck and lint pass.
+The four top-level access sections now share one workspace and switch in place without a page navigation, with a sliding active indicator and directional panel transitions (disabled for reduced motion). Direct links to existing section and detail URLs remain available. Roles and Permissions tables are being changed to use database-backed pagination, while existing full-catalogue APIs remain available for editors. Acceptance: page controls retrieve bounded, stable pages and existing catalogue consumers continue working. All four access sections now have clearer section headings and context. Roles and Permissions use linked rows; Grants has a grouped filter and integrated pagination. The admin permission editor groups switches by area, and permission details list role assignments separately. Existing actions and access rules remain unchanged. The admin team list now emphasizes identity, access scope and two-step sign-in without long permission chips. Each person still links to their existing permission editor; inaccessible permission data is shown as unavailable. All four lists and the grouped editor were seen in a desktop browser; narrow screens, creation forms, role and permission detail flows, and saving or revoking changes have not been walked through. Typecheck and lint pass.
 
 ## Status — 25 November 2026 (Team and permissions, Figma look)
 

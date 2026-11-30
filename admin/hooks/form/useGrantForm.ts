@@ -19,7 +19,7 @@ const useGrantForm = () => {
     setError(error);
     if (!error) {
       toast.success("Permission granted");
-      router.push(Route.admin.grants);
+      router.push(Route.admin.grants_tab);
       router.refresh();
     }
   };

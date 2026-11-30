@@ -250,6 +250,7 @@ export const EndPoints = {
   },
   access: {
     permissions: byEndpoint("access/permissions/"),
+    permission_pages: byEndpoint("access/permissions/page/"),
     permission: (code: string) => byEndpoint(`access/permissions/${code}/`),
     holders: (code: string) =>
       byEndpoint(`access/permissions/${code}/holders/`),
@@ -259,6 +260,7 @@ export const EndPoints = {
     member: (roleCode: string, userId: number) =>
       byEndpoint(`access/roles/${roleCode}/members/${userId}/`),
     roles: byEndpoint("access/roles/"),
+    role_pages: byEndpoint("access/roles/page/"),
     role: (code: string) => byEndpoint(`access/roles/${code}/`),
     user_permissions: (id: number | string) =>
       byEndpoint(`access/users/${id}/permissions/`),

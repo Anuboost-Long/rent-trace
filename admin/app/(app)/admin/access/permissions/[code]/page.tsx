@@ -43,7 +43,7 @@ async function PermissionDetail({
       <Breadcrumbs
         trail={[
           { label: "Team and permissions", href: Route.admin.access },
-          { label: "Permissions", href: Route.admin.permissions },
+          { label: "Permissions", href: Route.admin.permissions_tab },
           { label: data.permission.name },
         ]}
       />

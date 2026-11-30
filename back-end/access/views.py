@@ -4,8 +4,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from access import dtos, resources, services
+from accounts.models import Permission, Role
 from accounts.security.mfa_permission import MfaCompleted
 from accounts.security.permission_required import HasRequiredPermission
+from accounts.services.shared.roles import role_effective_codes
 from common.pagination import PagePagination
 
 MANAGE = "access.manage"
@@ -20,6 +22,37 @@ def _validated(dto_class, data):
     serializer = dto_class(data=data)
     serializer.is_valid(raise_exception=True)
     return serializer.validated_data
+
+
+class PermissionPagesView(AccessView):
+    required_permissions = {"GET": MANAGE}
+
+    @extend_schema(
+        operation_id="access_permissions_page", responses=resources.PermissionPageResource
+    )
+    def get(self, request):
+        rows = Permission.objects.with_active_roles().order_by("module", "code")
+        paginator = PagePagination()
+        page = paginator.paginate_queryset(rows, request, view=self)
+        return paginator.get_paginated_response(resources.PermissionResource(page, many=True).data)
+
+
+class RolePagesView(AccessView):
+    required_permissions = {"GET": MANAGE}
+
+    @extend_schema(operation_id="access_roles_page", responses=resources.RolePageResource)
+    def get(self, request):
+        rows = (
+            Role.objects.with_active_permissions()
+            .with_holder_counts()
+            .select_related("parent")
+            .order_by("kind", "code")
+        )
+        paginator = PagePagination()
+        page = paginator.paginate_queryset(rows, request, view=self)
+        for role in page:
+            role.inherited_codes = role_effective_codes(role.parent) if role.parent else set()
+        return paginator.get_paginated_response(resources.RoleResource(page, many=True).data)
 
 
 class PermissionsView(AccessView):

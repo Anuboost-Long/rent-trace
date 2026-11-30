@@ -58,7 +58,7 @@ async function EditRole({
     <>
       <Breadcrumbs
         trail={[
-          { label: "Roles", href: Route.admin.roles },
+          { label: "Roles", href: Route.admin.roles_tab },
           { label: role.name },
         ]}
       />

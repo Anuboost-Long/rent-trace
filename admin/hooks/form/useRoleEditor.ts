@@ -50,7 +50,7 @@ const useRoleEditor = (role: RoleItem | null, allRoles: RoleItem[]) => {
     setError(error);
     if (error) return;
     toast.success("Role saved");
-    router.push(Route.admin.roles);
+    router.push(Route.admin.roles_tab);
     router.refresh();
   };
 

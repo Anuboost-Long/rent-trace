@@ -9,6 +9,8 @@ import { Route } from "@/constants/web-routes";
 import useRoleEditor from "@/hooks/form/useRoleEditor";
 import type { PermissionItem, RoleItem } from "@/types/access/models";
 import { useAtomValue } from "jotai";
+import { ChevronDown, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 
 type RoleEditorProp = Readonly<{
   role: RoleItem | null;
@@ -24,6 +26,7 @@ export default function RoleEditor({
   permissions,
 }: RoleEditorProp) {
   const me = useAtomValue(UserAtom);
+  const [openModules, setOpenModules] = useState<string[]>([]);
   const { direct, inherited, parent, setParent, toggle, save, pending, error } =
     useRoleEditor(role, roles);
   const kind = role?.kind ?? "ADMIN";
@@ -79,7 +82,12 @@ export default function RoleEditor({
       }}
       className="flex flex-col gap-6"
     >
-      <div className="grid max-w-xl gap-4">
+      <section className="rounded-xl border border-default bg-background p-5 sm:p-6">
+        <div className="mb-5 flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand"><SlidersHorizontal aria-hidden className="size-5" /></span>
+          <div><h2 className="text-section">Role details</h2><p className="mt-1 text-body-sm text-fg-secondary">Name this role and choose whether it inherits access from another role.</p></div>
+        </div>
+        <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
         <TextInput
           label="Name"
           name="name"
@@ -112,10 +120,11 @@ export default function RoleEditor({
         {error?.fields.is_active && (
           <p className="text-sm text-error">{error.fields.is_active}</p>
         )}
-      </div>
+        </div>
+      </section>
 
-      <section>
-        <h2 className="text-section">Permissions</h2>
+      <section className="rounded-xl border border-default bg-background p-5 sm:p-6">
+        <div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand"><ShieldCheck aria-hidden className="size-5" /></span><h2 className="text-section">Permissions</h2></div>
         <p className="mt-1 mb-3 text-sm text-fg-secondary">
           Greyed out: inherited from {parentName ?? "the parent role"}, not
           available to this kind of role, or not held by you, so you can&apos;t
@@ -132,11 +141,15 @@ export default function RoleEditor({
                 </p>
                 <div className="divide-y divide-default rounded-xl border border-default">
                   {side.modules.map(([module, items]) => (
-                    <fieldset key={module} className="p-4">
-                      <legend className="px-1 text-sm font-medium capitalize">
-                        {module}
-                      </legend>
-                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    <div key={module}>
+                      <button type="button" aria-expanded={openModules.includes(`${side.label}:${module}`)} onClick={() => setOpenModules((open) => open.includes(module) ? open.filter((item) => item !== `${side.label}:${module}`) : [...open, `${side.label}:${module}`])} className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border">
+                        <span className="font-medium capitalize">{module}</span>
+                        <span className="flex items-center gap-3 text-body-sm text-fg-secondary">{items.length} {items.length === 1 ? "permission" : "permissions"} <ChevronDown aria-hidden className={`size-4 transition-transform motion-reduce:transition-none ${openModules.includes(`${side.label}:${module}`) ? "rotate-180" : ""}`} /></span>
+                      </button>
+                      <div inert={!openModules.includes(`${side.label}:${module}`)} className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${openModules.includes(`${side.label}:${module}`) ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}><div className="min-h-0 overflow-hidden">
+                      <fieldset className="border-t border-default bg-subtle p-4">
+                      <legend className="sr-only">{module} permissions</legend>
+                      <div className="grid gap-3 sm:grid-cols-2">
                         {items.map((permission) => {
                           const isInherited = inherited.has(permission.code);
                           const unavailable =
@@ -163,7 +176,9 @@ export default function RoleEditor({
                           );
                         })}
                       </div>
-                    </fieldset>
+                      </fieldset>
+                      </div></div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -183,7 +198,7 @@ export default function RoleEditor({
         <Button type="submit" pending={pending}>
           {pending ? "Saving…" : role ? "Save changes" : "Create role"}
         </Button>
-        <ButtonLink href={Route.admin.roles} variant="secondary">
+        <ButtonLink href={Route.admin.roles_tab} variant="secondary">
           Cancel
         </ButtonLink>
       </div>

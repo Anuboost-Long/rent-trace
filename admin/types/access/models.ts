@@ -15,6 +15,7 @@ export type RoleItem = {
   is_system: boolean;
   is_active: boolean;
   parent: string | null;
+  parent_name?: string | null;
   holder_count: number;
   permissions: string[];
   inherited_permissions: string[];

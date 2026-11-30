@@ -1,5 +1,10 @@
 # Properties, units, photos and files
 
+
+## Status — 30 November 2026 (property directory)
+
+The shared property directory has a grouped filter area, linked rows and integrated pagination, preserving audience-specific links and existing filters. The admin list and a property link were checked in a desktop browser. Landlord view and filtered pagination have not been walked through. Admin typecheck and lint pass.
+
 ## Status — 15 November 2026
 
 Shipped 11 November 2026 (back end and admin screens). Unit rent and listing

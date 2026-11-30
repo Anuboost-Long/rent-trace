@@ -18,7 +18,7 @@ export default function NewRolePage() {
     <>
       <Breadcrumbs
         trail={[
-          { label: "Roles", href: Route.admin.roles },
+          { label: "Roles", href: Route.admin.roles_tab },
           { label: "New role" },
         ]}
       />
