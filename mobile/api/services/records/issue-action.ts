@@ -52,3 +52,17 @@ export const handleRemoveIssuePhoto = async (id: number, fileId: number) => {
 	});
 	return isException(result) ? result : null;
 };
+
+export const handleIssueStep = (
+	id: number,
+	step: 'acknowledge' | 'start' | 'assignment/complete'
+) => act(EndPoints.maintenance_step(id, step));
+
+export const handleBookProvider = (id: number, providerId: number, scheduledAt?: string) =>
+	act(EndPoints.maintenance_step(id, 'assignment'), {
+		service_provider_id: providerId,
+		...(scheduledAt && { scheduled_at: scheduledAt })
+	});
+
+export const handleCloseVacant = (id: number, outcome: ClosureOutcome, reason: string) =>
+	act(EndPoints.maintenance_step(id, 'close'), { outcome, reason });

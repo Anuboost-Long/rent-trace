@@ -43,7 +43,7 @@ Browsing rentals needs no account. The checklist of what the web app does is
 ### Navigation
 
 - Explore is the base and works for guests. **Guests** see Explore and Me, and Tenancy and Records show a "Log in to continue" screen
-  (`LoginGate`) while the tab bar stays. **Tenants** get all four tabs. Tenancy is a list of tenancies that opens a detail screen. **Landlords** get Explore, Records (repairs only for now) and Me.
+  (`LoginGate`) while the tab bar stays. **Tenants** get all four tabs. Tenancy is a list of tenancies that opens a detail screen. **Landlords** get Explore, Properties, Records (repairs and tenant reports) and Me; see [Mobile landlord](mobile-landlord.md).
 - **Notifications are not a tab.** A bell with an unread badge sits at the right of every tab header (`NotificationBell`) and opens the
   Notifications screen (a guest is asked to log in first and brought back).
 - **The tab bar floats**: a rounded pill above the content (`components/tab/tab-bar.tsx`). Dark mode uses an opaque graphite surface,
@@ -97,8 +97,8 @@ This replaces the earlier approach of following the reference PDFs.
 | 1     | Foundation, design system, explore, listing, contact request, log in, sign up with role, forgot password, Tenancy, Notifications, Account, Settings                | Built        |
 | 2     | Tenant core: tenancies list and detail, accept an invitation, housemates, rent and bond change approval, tradespeople, my contact requests                         | Mostly built |
 | 3     | Tenant records: maintenance (list, report, detail, photos, closing), papers (confirm, flag, escalate, upload, versions), condition evidence, corrections, removals | Mostly built |
-| 4     | Landlord core: overview, properties and units (create, edit, rent, occupancy, listing, photos), tenancies (create, edit, invite, lifecycle)                        | Not started  |
-| 5     | Landlord workflows: maintenance actions, papers, condition notes and evidence review, corrections, removals, contact requests, tradespeople                        | Not started  |
+| 4     | Landlord core: overview, properties and units (create, edit, rent, occupancy, listing, photos), tenancies (create, edit, invite, lifecycle)                        | Mostly built |
+| 5     | Landlord workflows: maintenance actions, papers, condition notes and evidence review, corrections, removals, contact requests, tradespeople                        | Mostly built |
 | 6     | Account extras and platform: change password, Google sign-in, links from emails, push notifications, release testing                                               | Not started  |
 
 ## Source locations

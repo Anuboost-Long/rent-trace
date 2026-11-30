@@ -1,5 +1,9 @@
 import { isException } from '@/api/api-helper';
-import { handleAddPaperVersion, handleUploadPaper } from '@/api/services/tenancy/file-action';
+import {
+	PaperFields,
+	handleAddPaperVersion,
+	handleUploadPaper
+} from '@/api/services/tenancy/file-action';
 import BottomSheet from '@/components/bottomsheet/bottom-sheet';
 import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
@@ -25,6 +29,9 @@ type PaperFormSheetProp = {
 	initialTitle?: string;
 	/** Adds the paper as a receipt for this repair. */
 	issueId?: number;
+	/** Landlords publish papers through their own endpoints and may choose more kinds. */
+	submitter?: (fields: PaperFields, file: PickedFile) => Promise<unknown>;
+	typeOptions?: { value: string; label: string }[];
 	onClose: () => void;
 };
 
@@ -33,6 +40,8 @@ export default function PaperFormSheet({
 	documentId,
 	initialTitle = '',
 	issueId,
+	submitter,
+	typeOptions = TYPES,
 	onClose
 }: Readonly<PaperFormSheetProp>) {
 	const isVersion = documentId !== undefined;
@@ -55,17 +64,19 @@ export default function PaperFormSheet({
 			description: description.trim() || undefined,
 			document_date: date || undefined
 		};
-		const result = isVersion
-			? await handleAddPaperVersion(tenancyId, documentId, fields, file)
-			: await handleUploadPaper(
-					tenancyId,
-					{
-						...fields,
-						document_type: issueId ? 'RECEIPT' : type,
-						maintenance_issue_id: issueId ? String(issueId) : undefined
-					},
-					file
-				);
+		const result = submitter
+			? await submitter({ ...fields, document_type: type }, file)
+			: isVersion
+				? await handleAddPaperVersion(tenancyId, documentId, fields, file)
+				: await handleUploadPaper(
+						tenancyId,
+						{
+							...fields,
+							document_type: issueId ? 'RECEIPT' : type,
+							maintenance_issue_id: issueId ? String(issueId) : undefined
+						},
+						file
+					);
 		if (result && isException(result)) {
 			return setErrors({
 				...FieldErrors(result),
@@ -86,7 +97,7 @@ export default function PaperFormSheet({
 			{isVersion || issueId ? null : (
 				<View>
 					<FadingScroll>
-						{TYPES.map((item) => (
+						{typeOptions.map((item) => (
 							<Chip
 								key={item.value}
 								label={item.label}

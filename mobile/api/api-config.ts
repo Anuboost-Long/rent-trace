@@ -60,6 +60,10 @@ export const EndPoints = {
 	evidence_photos: (id: number, requestId: number) =>
 		byEndpoint(`tenant/tenancies/${id}/condition-evidence/${requestId}/photos/`),
 	maintenance_detail: (id: number) => byEndpoint(`maintenance/${id}/`),
+	maintenance_step: (
+		id: number,
+		step: 'acknowledge' | 'start' | 'assignment' | 'assignment/complete' | 'close'
+	) => byEndpoint(`maintenance/${id}/${step}/`),
 	maintenance_closure: (id: number) => byEndpoint(`maintenance/${id}/closure/`),
 	maintenance_closure_withdraw: (id: number) => byEndpoint(`maintenance/${id}/closure/withdraw/`),
 	maintenance_closure_answer: (id: number, proposalId: number, answer: 'approve' | 'reject') =>
@@ -75,6 +79,59 @@ export const EndPoints = {
 
 	maintenance_list: byEndpoint('maintenance/'),
 	tenancy_documents: (id: number) => byEndpoint(`tenant/tenancies/${id}/documents/`),
+
+	landlord_overview: byEndpoint('landlord/overview/'),
+	landlord_properties: byEndpoint('landlord/properties/'),
+	landlord_property: (id: number) => byEndpoint(`landlord/properties/${id}/`),
+	landlord_property_listing: (id: number) => byEndpoint(`landlord/properties/${id}/listing/`),
+	landlord_units: (id: number) => byEndpoint(`landlord/properties/${id}/units/`),
+	landlord_unit: (id: number, unitId: number) =>
+		byEndpoint(`landlord/properties/${id}/units/${unitId}/`),
+	landlord_unit_occupancy: (id: number, unitId: number) =>
+		byEndpoint(`landlord/properties/${id}/units/${unitId}/occupancy/`),
+	landlord_property_files: (id: number) => byEndpoint(`landlord/properties/${id}/files/`),
+	landlord_property_file: (id: number, fileId: number) =>
+		byEndpoint(`landlord/properties/${id}/files/${fileId}/`),
+	landlord_property_file_content: (id: number, fileId: number) =>
+		`${BaseUrl}/landlord/properties/${id}/files/${fileId}/content/`,
+	landlord_unit_files: (id: number, unitId: number) =>
+		byEndpoint(`landlord/properties/${id}/units/${unitId}/files/`),
+	landlord_unit_file: (id: number, unitId: number, fileId: number) =>
+		byEndpoint(`landlord/properties/${id}/units/${unitId}/files/${fileId}/`),
+	landlord_unit_file_content: (id: number, unitId: number, fileId: number) =>
+		`${BaseUrl}/landlord/properties/${id}/units/${unitId}/files/${fileId}/content/`,
+	landlord_tenancies: byEndpoint('landlord/tenancies/'),
+	landlord_tenancy: (id: number) => byEndpoint(`landlord/tenancies/${id}/`),
+	landlord_tenancy_action: (id: number, action: 'activate' | 'end' | 'cancel') =>
+		byEndpoint(`landlord/tenancies/${id}/${action}/`),
+	landlord_tenancy_invite: (id: number) => byEndpoint(`landlord/tenancies/${id}/invitations/`),
+	landlord_invitation_action: (
+		id: number,
+		invitationId: number,
+		action: 'approve' | 'decline' | 'resend' | 'revoke'
+	) => byEndpoint(`landlord/tenancies/${id}/invitations/${invitationId}/${action}/`),
+	landlord_change_withdraw: (id: number, changeId: number) =>
+		byEndpoint(`landlord/tenancies/${id}/changes/${changeId}/withdraw/`),
+	landlord_providers: byEndpoint('landlord/providers/'),
+	landlord_provider: (id: number) => byEndpoint(`landlord/providers/${id}/`),
+	landlord_provider_categories: byEndpoint('landlord/providers/categories/'),
+	landlord_evidence: byEndpoint('landlord/condition-evidence/'),
+	landlord_evidence_action: (
+		id: number,
+		action: 'approve' | 'reject' | 'request-information' | 'escalate'
+	) => byEndpoint(`landlord/condition-evidence/${id}/${action}/`),
+	landlord_evidence_photo: (fileId: number) =>
+		`${BaseUrl}/landlord/condition-evidence/photos/${fileId}/`,
+	landlord_conditions: byEndpoint('landlord/conditions/'),
+	landlord_condition: (id: number) => byEndpoint(`landlord/conditions/${id}/`),
+	landlord_documents: byEndpoint('landlord/documents/'),
+	landlord_document_versions: (id: number) => byEndpoint(`landlord/documents/${id}/versions/`),
+	landlord_document_escalate: (id: number, versionId: number) =>
+		byEndpoint(`landlord/documents/${id}/versions/${versionId}/escalate/`),
+	landlord_document_file: (fileId: number) => `${BaseUrl}/landlord/documents/files/${fileId}/`,
+	landlord_requests: byEndpoint('landlord/contact-requests/'),
+	landlord_request_action: (id: number, action: 'accept' | 'decline' | 'revoke') =>
+		byEndpoint(`landlord/contact-requests/${id}/${action}/`),
 
 	notification_list: byEndpoint('notifications/'),
 	notification_read: (id: number) => byEndpoint(`notifications/${id}/read/`),

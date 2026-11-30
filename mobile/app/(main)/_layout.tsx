@@ -40,6 +40,32 @@ export default function MainLayout() {
 				name={ScreenName.Main.requests_screen}
 				options={{ title: 'Contact requests' }}
 			/>
+			<Stack.Screen name={ScreenName.Main.property_screen} options={{ title: 'Property' }} />
+			<Stack.Screen
+				name={ScreenName.Main.property_new_screen}
+				options={{ title: 'New property' }}
+			/>
+			<Stack.Screen
+				name={ScreenName.Main.property_edit_screen}
+				options={{ title: 'Edit property' }}
+			/>
+			<Stack.Screen name={ScreenName.Main.tenancy_new_screen} options={{ title: 'New tenancy' }} />
+			<Stack.Screen
+				name={ScreenName.Main.tenancy_edit_screen}
+				options={{ title: 'Edit tenancy' }}
+			/>
+			<Stack.Screen name={ScreenName.Main.tenancies_screen} options={{ title: 'Tenancies' }} />
+			<Stack.Screen name={ScreenName.Main.landlord_tenancy_screen} options={{ title: 'Tenancy' }} />
+			<Stack.Screen
+				name={ScreenName.Main.landlord_requests_screen}
+				options={{ title: 'Contact requests' }}
+			/>
+			<Stack.Screen
+				name={ScreenName.Main.provider_new_screen}
+				options={{ title: 'New tradesperson' }}
+			/>
+			<Stack.Screen name={ScreenName.Main.provider_screen} options={{ title: 'Tradesperson' }} />
+			<Stack.Screen name={ScreenName.Main.providers_screen} options={{ title: 'Tradespeople' }} />
 		</Stack>
 	);
 }

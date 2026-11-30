@@ -1,0 +1,521 @@
+import { LandlordUnit, PropertyFile } from "@/@types/landlord/type";
+import { isException } from "@/api/api-helper";
+import { handleGetLandlordProperty } from "@/api/services/landlord/action";
+import { LandlordPropertyAtom } from "@/api/services/landlord/jotai";
+import {
+  handleDeleteUnit,
+  handleSetListingStatus,
+  handleSetOccupancy,
+  handleUploadPropertyFile,
+  propertyFileUrl,
+} from "@/api/services/landlord/property-action";
+import Button from "@/components/button/button";
+import Touchable from "@/components/button/touchable";
+import Banner from "@/components/common/banner";
+import Card from "@/components/common/card";
+import { Confirm } from "@/components/common/confirm";
+import Container from "@/components/common/container";
+import EmptyState from "@/components/common/empty-state";
+import FileThumb from "@/components/common/file-thumb";
+import ListGroup from "@/components/common/list-group";
+import ListRow from "@/components/common/list-row";
+import RemoteImage from "@/components/common/remote-image";
+import SectionTitle from "@/components/common/section-title";
+import StatusPill from "@/components/common/status-pill";
+import TabSwitcher, { TabItem } from "@/components/common/tab-switcher";
+import ChipField from "@/components/input/chip-field";
+import PropertyFileSheet from "@/components/landlord/property-file-sheet";
+import UnitSheet from "@/components/landlord/unit-sheet";
+import SkeletonBlock from "@/components/skeleton/skeleton-block";
+import { Dimension, Radius, Space } from "@/constants/dimension";
+import {
+  ListingStatusHint,
+  ListingStatusLabel,
+  ListingTone,
+  MANUAL_OCCUPANCY_STATUSES,
+  OccupancyLabel,
+  OccupancyTone,
+  PUBLIC_LISTING_STATUSES,
+  PropertyStatusLabel,
+  PropertyTypeLabel,
+  RentFrequencyLabel,
+  UnitTypeLabel,
+} from "@/constants/resources/landlord-resource";
+import { ScreenRoutes } from "@/constants/screen";
+import { Type } from "@/constants/typography";
+import { ThemeColors } from "@/core/theme/theme-types";
+import useThemeStyle from "@/hooks/useThemeStyle";
+import { ErrorMessage } from "@/utils/error-message-helper";
+import { pickPaper, pickPhotos } from "@/utils/file-helper";
+import { NavigationHelper } from "@/utils/navigation-helper";
+import { TimeHelper } from "@/utils/time-helper";
+import { useLocalSearchParams } from "expo-router";
+import { useAtomValue } from "jotai";
+import {
+  MagnifyingGlassIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+} from "phosphor-react-native";
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+
+type TabKey = "overview" | "units" | "files";
+const TABS: TabItem<TabKey>[] = [
+  { value: "overview", label: "Overview" },
+  { value: "units", label: "Units" },
+  { value: "files", label: "Files" },
+];
+
+const LANDLORD_LISTING = [
+  "DRAFT",
+  "AVAILABLE",
+  "PARTIALLY_AVAILABLE",
+  "FULLY_OCCUPIED",
+  "UNLISTED",
+].map((value) => ({ value, label: ListingStatusLabel[value] }));
+const ADMIN_ONLY = ["SUSPENDED", "ARCHIVED"];
+const GRID = 3;
+const GAP = 8;
+
+export default function PropertyDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const propertyId = Number(id);
+  const { themeStyle } = useThemeStyle(styles);
+  const {
+    detail,
+    loading,
+    error: loadError,
+  } = useAtomValue(LandlordPropertyAtom);
+  const property = detail?.id === propertyId ? detail : null;
+  const [tab, setTab] = useState<TabKey>("overview");
+  const [error, setError] = useState("");
+  const [listing, setListing] = useState<string>("");
+  const [unitSheet, setUnitSheet] = useState<LandlordUnit | "new" | null>(null);
+  const [openFile, setOpenFile] = useState<PropertyFile | null>(null);
+  const [target, setTarget] = useState("property");
+
+  useEffect(() => {
+    void handleGetLandlordProperty(propertyId);
+  }, [propertyId]);
+
+  if (!property) {
+    return (
+      <Container edges={["bottom"]}>
+        {loadError ? (
+          <Banner
+            title={loadError}
+            actionLabel="Try again"
+            onAction={() => handleGetLandlordProperty(propertyId)}
+          />
+        ) : null}
+        {loading || !loadError ? (
+          <SkeletonBlock height={220} radius={Radius.card} />
+        ) : null}
+      </Container>
+    );
+  }
+
+  const name = property.property_name ?? property.address_line_1;
+  const locked = ADMIN_ONLY.includes(property.listing_status);
+  const chosenListing = listing || property.listing_status;
+  const cell =
+    (Dimension.ScreenWidth - Space.screen * 2 - GAP * (GRID - 1)) / GRID;
+  const photos = property.files.filter((file) => file.kind === "PHOTO");
+  const documents = property.files.filter((file) => file.kind === "DOCUMENT");
+
+  const run = async (action: Promise<unknown>) => {
+    setError("");
+    const result = await action;
+    if (result && isException(result as never)) {
+      setError(ErrorMessage(result as never).title);
+      return false;
+    }
+    return true;
+  };
+
+  const removeUnit = (unit: LandlordUnit) =>
+    Confirm.show({
+      title: `Remove ${unit.name}?`,
+      message: "Units with tenancies cannot be removed.",
+      confirmLabel: "Remove unit",
+      tone: "danger",
+      onConfirm: async () =>
+        void (await run(handleDeleteUnit(propertyId, unit.id))),
+    });
+
+  const upload = async (kind: "PHOTO" | "DOCUMENT") => {
+    const picked =
+      kind === "PHOTO"
+        ? await pickPhotos()
+        : [await pickPaper()].filter((file) => file !== null);
+    const unitId = target === "property" ? null : Number(target);
+    for (const file of picked) {
+      if (
+        !(await run(handleUploadPropertyFile(propertyId, unitId, file, kind)))
+      )
+        break;
+    }
+  };
+
+  const unitTargets = [
+    { value: "property", label: "Whole property" },
+    ...property.units.map((unit) => ({
+      value: String(unit.id),
+      label: unit.name,
+    })),
+  ];
+
+  return (
+    <Container
+      edges={["bottom"]}
+      onRefresh={() => handleGetLandlordProperty(propertyId)}
+      refreshing={loading}
+    >
+      <View style={themeStyle.hero}>
+        <View style={themeStyle.pills}>
+          <StatusPill
+            label={
+              PropertyTypeLabel[property.property_type] ??
+              property.property_type
+            }
+          />
+          <StatusPill
+            label={PropertyStatusLabel[property.property_status]}
+            tone={property.property_status === "ACTIVE" ? "success" : "neutral"}
+          />
+          <StatusPill
+            label={ListingStatusLabel[property.listing_status]}
+            tone={ListingTone[property.listing_status]}
+          />
+        </View>
+        <Text accessibilityRole="header" style={themeStyle.title}>
+          {name}
+        </Text>
+        <Text style={themeStyle.meta}>
+          {[
+            property.address_line_1,
+            property.address_line_2,
+            `${property.suburb} ${property.state} ${property.postcode}`,
+          ]
+            .filter(Boolean)
+            .join("\n")}
+        </Text>
+        <View style={themeStyle.actions}>
+          <Button
+            label="Edit"
+            variant="tonal"
+            icon={PencilSimpleIcon}
+            buttonStyle={themeStyle.action}
+            onPress={() =>
+              NavigationHelper.push({
+                pathname: ScreenRoutes.Main.property_edit(propertyId),
+              })
+            }
+          />
+          <Button
+            label="New tenancy"
+            variant="quiet"
+            buttonStyle={themeStyle.action}
+            onPress={() =>
+              NavigationHelper.push({
+                pathname: ScreenRoutes.Main.tenancy_new_screen,
+              })
+            }
+          />
+        </View>
+      </View>
+
+      {error ? <Banner title={error} /> : null}
+      <TabSwitcher
+        label="Property sections"
+        tabs={TABS}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === "overview" ? (
+        <View style={themeStyle.stack}>
+          <Card>
+            <Text style={themeStyle.cardTitle}>Public listing</Text>
+            <Text style={themeStyle.strong}>
+              {ListingStatusLabel[property.listing_status]}
+            </Text>
+            <Text style={themeStyle.meta}>
+              {ListingStatusHint[property.listing_status]}
+            </Text>
+            {PUBLIC_LISTING_STATUSES.includes(property.listing_status) ? (
+              <Button
+                label="View public listing"
+                variant="quiet"
+                onPress={() =>
+                  NavigationHelper.push({
+                    pathname: ScreenRoutes.Main.listing(propertyId),
+                  })
+                }
+              />
+            ) : null}
+            {locked ? (
+              <Text style={themeStyle.meta}>
+                An admin has locked this listing. Contact support to change it.
+              </Text>
+            ) : (
+              <>
+                <ChipField
+                  label="Listing status"
+                  options={LANDLORD_LISTING}
+                  value={chosenListing}
+                  onChange={setListing}
+                />
+                <Button
+                  label="Update listing"
+                  disable={chosenListing === property.listing_status}
+                  onPress={async () => {
+                    if (
+                      await run(
+                        handleSetListingStatus(propertyId, chosenListing),
+                      )
+                    )
+                      setListing("");
+                  }}
+                />
+              </>
+            )}
+          </Card>
+          {property.public_description ? (
+            <ListGroup title="Shown to the public">
+              <ListRow title={property.public_description} titleLines={0} />
+            </ListGroup>
+          ) : null}
+          {property.private_notes ? (
+            <ListGroup title="Private notes" footer="Only you can see these.">
+              <ListRow title={property.private_notes} titleLines={0} />
+            </ListGroup>
+          ) : null}
+          <ListGroup title="Owners">
+            {property.owners.map((entry) => (
+              <ListRow
+                key={`${entry.owner.id}-${entry.valid_from}`}
+                title={`${entry.owner.first_name} ${entry.owner.last_name}`}
+                subtitle={`Since ${TimeHelper.formatDate(entry.valid_from)}${entry.ownership_percentage ? ` · ${entry.ownership_percentage}%` : ""}`}
+                trailing={
+                  entry.is_primary_owner ? (
+                    <StatusPill label="Primary owner" tone="primary" />
+                  ) : undefined
+                }
+              />
+            ))}
+          </ListGroup>
+          <ListGroup>
+            <ListRow
+              title="Added"
+              value={TimeHelper.formatDate(property.created_at)}
+            />
+            <ListRow
+              title="Last changed"
+              value={TimeHelper.formatDate(property.updated_at)}
+            />
+          </ListGroup>
+        </View>
+      ) : null}
+
+      {tab === "units" ? (
+        <View style={themeStyle.stack}>
+          <SectionTitle
+            title={`${property.units.length} unit${property.units.length === 1 ? "" : "s"}`}
+            actionLabel="Add a unit"
+            onAction={() => setUnitSheet("new")}
+          />
+          {property.units.length === 0 ? (
+            <EmptyState
+              icon={PlusIcon}
+              title="No units yet"
+              message="Add the unit people can rent, for example the whole house or a room."
+              actionLabel="Add a unit"
+              onAction={() => setUnitSheet("new")}
+            />
+          ) : null}
+          {property.units.map((unit) => (
+            <Card key={unit.id}>
+              <View style={themeStyle.unitHead}>
+                <View style={themeStyle.unitText}>
+                  <Text style={themeStyle.cardTitle}>{unit.name}</Text>
+                  <Text style={themeStyle.meta}>
+                    {`${UnitTypeLabel[unit.unit_type] ?? unit.unit_type}${unit.max_occupants ? ` · up to ${unit.max_occupants} people` : ""}`}
+                  </Text>
+                </View>
+                <StatusPill
+                  label={OccupancyLabel[unit.occupancy_status]}
+                  tone={OccupancyTone[unit.occupancy_status]}
+                />
+              </View>
+              <Text style={themeStyle.rent}>
+                {unit.rent_amount
+                  ? `$${Number(unit.rent_amount).toLocaleString("en-AU")} ${RentFrequencyLabel[unit.rent_frequency ?? "WEEKLY"].toLowerCase()}`
+                  : "Rent not set"}
+              </Text>
+              {unit.description ? (
+                <Text style={themeStyle.meta}>{unit.description}</Text>
+              ) : null}
+              <StatusPill
+                label={
+                  unit.is_public
+                    ? "Shown in the listing"
+                    : "Hidden from the listing"
+                }
+                tone={unit.is_public ? "success" : "neutral"}
+              />
+              {unit.occupancy_status !== "OCCUPIED" ? (
+                <ChipField
+                  label="Occupancy"
+                  options={MANUAL_OCCUPANCY_STATUSES.map((value) => ({
+                    value,
+                    label: OccupancyLabel[value],
+                  }))}
+                  value={unit.occupancy_status}
+                  onChange={(value) =>
+                    void run(handleSetOccupancy(propertyId, unit.id, value))
+                  }
+                />
+              ) : null}
+              <View style={themeStyle.row}>
+                <Button
+                  label="Edit"
+                  variant="tonal"
+                  buttonStyle={themeStyle.action}
+                  onPress={() => setUnitSheet(unit)}
+                />
+                <Button
+                  label="Remove"
+                  variant="quiet"
+                  buttonStyle={themeStyle.action}
+                  onPress={() => removeUnit(unit)}
+                />
+              </View>
+            </Card>
+          ))}
+        </View>
+      ) : null}
+
+      {tab === "files" ? (
+        <View style={themeStyle.stack}>
+          <ChipField
+            label="Add files to"
+            options={unitTargets}
+            value={target}
+            onChange={setTarget}
+          />
+          <View style={themeStyle.row}>
+            <Button
+              label="Add photos"
+              variant="tonal"
+              buttonStyle={themeStyle.action}
+              onPress={() => upload("PHOTO")}
+            />
+            <Button
+              label="Add a document"
+              variant="tonal"
+              buttonStyle={themeStyle.action}
+              onPress={() => upload("DOCUMENT")}
+            />
+          </View>
+          <SectionTitle title={`Photos (${photos.length})`} />
+          {photos.length === 0 ? (
+            <EmptyState
+              icon={MagnifyingGlassIcon}
+              title="No photos yet"
+              message="Photos appear in the public listing. The cover photo is shown first."
+            />
+          ) : (
+            <View style={themeStyle.grid}>
+              {photos.map((file) => (
+                <Touchable
+                  key={file.id}
+                  accessibilityLabel={file.caption ?? file.original_name}
+                  feedback="scale"
+                  onPress={() => setOpenFile(file)}
+                  style={{ width: cell, height: cell }}
+                >
+                  <RemoteImage
+                    uri={propertyFileUrl(propertyId, file)}
+                    authorized
+                    style={{ width: cell, height: cell, borderRadius: 14 }}
+                  />
+                  {file.is_cover ? (
+                    <View style={themeStyle.cover}>
+                      <Text style={themeStyle.coverText}>Cover</Text>
+                    </View>
+                  ) : null}
+                </Touchable>
+              ))}
+            </View>
+          )}
+          <ListGroup title={`Documents (${documents.length})`}>
+            {documents.map((file) => (
+              <ListRow
+                key={file.id}
+                leading={
+                  <FileThumb
+                    mimeType={file.mime_type}
+                    remoteUrl={propertyFileUrl(propertyId, file)}
+                  />
+                }
+                title={file.original_name}
+                titleLines={1}
+                subtitle={file.caption ?? undefined}
+                onPress={() => setOpenFile(file)}
+              />
+            ))}
+          </ListGroup>
+        </View>
+      ) : null}
+
+      {unitSheet ? (
+        <UnitSheet
+          propertyId={propertyId}
+          unit={unitSheet === "new" ? undefined : unitSheet}
+          onClose={() => setUnitSheet(null)}
+        />
+      ) : null}
+      {openFile ? (
+        <PropertyFileSheet
+          propertyId={propertyId}
+          file={openFile}
+          onClose={() => setOpenFile(null)}
+        />
+      ) : null}
+    </Container>
+  );
+}
+
+const styles = (color: ThemeColors) =>
+  StyleSheet.create({
+    hero: { gap: 8 },
+    pills: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+    title: { ...Type.largeTitle, color: color.Text },
+    meta: { ...Type.callout, color: color.TextSecondary },
+    strong: { ...Type.bodyStrong, color: color.Text },
+    cardTitle: { ...Type.headline, color: color.Text },
+    rent: { ...Type.title, color: color.Primary },
+    stack: { gap: 16 },
+    actions: { flexDirection: "row", gap: 8 },
+    row: { flexDirection: "row", gap: 8 },
+    action: { height: 44, paddingHorizontal: 18 },
+    unitHead: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
+      gap: 12,
+    },
+    unitText: { flex: 1, gap: 2 },
+    grid: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
+    cover: {
+      position: "absolute",
+      left: 6,
+      bottom: 6,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 10,
+      backgroundColor: "rgba(0,0,0,0.65)",
+    },
+    coverText: { ...Type.caption, color: "#FFFFFF" },
+  });

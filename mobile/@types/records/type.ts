@@ -90,4 +90,10 @@ export type IssueDetail = MaintenanceIssue & {
 	actions: string[];
 	assignment: IssueAssignment | null;
 	photos: IssuePhoto[];
+	provider_options?: {
+		id: number;
+		business_name: string;
+		is_recommended: boolean;
+		matches_category: boolean;
+	}[];
 };

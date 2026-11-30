@@ -1,0 +1,43 @@
+# Mobile landlord
+
+## Status — 1 December 2026
+
+Landlord screens built for phases 4 and 5. Seen in Chrome against the real back end as the test landlord: the Properties tab with its overview tiles, the property detail (overview, units, files), the tenancies list, a tenancy's overview, papers and condition reports, contact requests, tradespeople, and a repair with its landlord actions. **Not exercised** (each changes real data or emails people): creating or editing a property, unit, tenancy or tradesperson, inviting tenants, accepting or declining a contact request, publishing a paper, deciding a condition report, booking a tradesperson, and uploading property files.
+
+## Goal
+
+Landlords run their properties from the phone with the same actions as the web app's landlord area: see what needs them, manage properties and units, run tenancies, answer contact requests, handle repairs and reports, and keep their tradespeople.
+
+## How it works
+
+- **Tabs for a landlord:** Explore, Properties, Records, Me. Properties replaces the tenant's Tenancy tab.
+- **Properties tab:** overview tiles (properties, units, current tenancies, invitations waiting, tenancies ending in 60 days, open repairs; a tile glows when something is waiting and opens its list), a Manage group (Tenancies, Contact requests, Tradespeople), then the property list with search, status chips and Show more.
+- **Property** (`/property/[id]`): header with type, status and listing pills, Edit and New tenancy, then tabs.
+  - **Overview:** the public listing card (status, hint, change it with chips and Update listing, View public listing, locked when an admin suspended it), public description, private notes, owners, dates.
+  - **Units:** a card per unit with type, rent, occupancy and listing visibility; change occupancy (vacant, partly occupied, unavailable), Edit (sheet), Remove, Add a unit.
+  - **Files:** choose the property or a unit, Add photos or Add a document; photos in a grid with a Cover badge; tap a file to edit its caption, make it the cover photo, open or share it, or remove it.
+- **New and edit property** (`/property/new`, `/property-edit/[id]`): address, state, postcode, type, status when editing, public description, private notes.
+- **Tenancies** (`/tenancies`): count, search, status chips, cards with status, dates, tenants and waiting invitations, New tenancy.
+- **New and edit tenancy:** choose a property and unit (rent and frequency are filled from the unit), dates, rent, bond, notes. A higher rent or bond on a running tenancy needs the tenants' approval.
+- **Tenancy** (`/landlord-tenancy/[id]`): status and reference, then tabs.
+  - **Overview:** a waiting rent or bond change with each tenant's answer and Withdraw, terms, private notes, Edit terms, and the lifecycle buttons (Start tenancy for a draft, Cancel tenancy before it starts, End tenancy while active), each confirmed first. Rent and bond history.
+  - **People:** tenants, invitations with status and who they wait on, Approve or Decline a tenant's housemate request, Resend, Revoke, and Invite a tenant (email and primary tenant switch).
+  - **Papers:** every paper for the unit with its confirmation status; Publish a paper (agreement, condition report, notice, receipt or other), add a new version, open files, and Ask an admin to decide a flagged or expired one.
+  - **Condition:** tenant reports to review (approve, reject with a reason, ask for more information, escalate; photos and the question and answer thread) and the landlord's condition notes for the unit with a Show to tenants switch.
+- **Contact requests** (`/landlord-requests`): status chips, each request with the tenant, the rental, the message, Accept, Decline and Revoke (each explains what the tenant sees), and the tenant's email and phone once accepted.
+- **Tradespeople** (`/providers`, `/provider/new`, `/provider/[id]`): search and kind-of-work chips, cards with contact details and kinds of work, a form with categories and the properties they work on, and Remove.
+- **Records tab for landlords:** Maintenance (every repair) and Reports (all tenant condition reports waiting on or decided by the landlord).
+- **Repair** (`/issue/[id]`): the landlord sees the actions the API allows right now: Acknowledge, Start work, Book a tradesperson (from the ones linked to the property, with an optional visit date), Mark the visit done, Close this issue when nobody lives there, and propose, approve or reject a closing. Receipts come from the landlord's papers for the unit.
+- **Notifications** open their destination: contact requests, repairs and tenancies.
+
+## Source locations
+
+- `mobile/app/(tabs)/properties.tsx`, `mobile/app/(main)/{property,property-edit,tenancies,tenancy-new,tenancy-edit,landlord-tenancy,landlord-requests,providers,provider}/`, `mobile/app/(main)/issue/[id].tsx`
+- `mobile/components/landlord/` (stat tile, property card and form, unit and file sheets, tenancy form and cards, invite sheet, papers, evidence review, unit conditions, provider form), `mobile/components/app/issue-landlord-actions.tsx`
+- `mobile/api/services/landlord/` (`action`, `jotai`, `paged`, `property-action`, `tenancy-action`, `paper-action`, `review-action`, `provider-action`), `mobile/@types/landlord/type.ts`, `mobile/constants/resources/landlord-resource.ts`
+
+## Not done
+
+- Dates are typed as year-month-day (for example 2026-12-31); there is no date picker yet.
+- A landlord asking an admin for a correction or removal of a condition note, linked tradespeople on the property screen, deleting a property, and changing a property's owners.
+- Admin screens, and push notifications.

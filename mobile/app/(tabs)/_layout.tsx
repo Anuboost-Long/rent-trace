@@ -7,7 +7,7 @@ import useTheme from '@/core/theme/theme-context';
 import { refreshAppData } from '@/hooks/useAppData';
 import useSession from '@/hooks/useSession';
 import { BottomTabHeaderProps, Tabs } from 'expo-router/js-tabs';
-import { ClipboardText, Compass, Key, UserCircle } from 'phosphor-react-native';
+import { Buildings, ClipboardText, Compass, Key, UserCircle } from 'phosphor-react-native';
 import { useEffect } from 'react';
 
 const ICON = 26;
@@ -65,6 +65,15 @@ export default function TabLayout() {
 					headerTitle: 'Your tenancies',
 					href: isLandlord ? null : undefined,
 					tabBarIcon: iconFor(Key)
+				}}
+			/>
+			<Tabs.Screen
+				name={ScreenName.Tab.properties_screen}
+				options={{
+					title: 'Properties',
+					headerTitle: 'Your properties',
+					href: isLandlord ? undefined : null,
+					tabBarIcon: iconFor(Buildings)
 				}}
 			/>
 			<Tabs.Screen
