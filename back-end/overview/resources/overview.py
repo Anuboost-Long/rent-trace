@@ -16,5 +16,8 @@ class OverviewResource(serializers.Serializer):
     tenancies = TenancyFiguresResource(allow_null=True)
     active_bans = serializers.IntegerField(allow_null=True)
     maintenance = MaintenanceFiguresResource(allow_null=True)
+    contact_requests = serializers.IntegerField(
+        allow_null=True, help_text="Landlords only: requests waiting for an answer."
+    )
     weekly = WeeklyFiguresResource(allow_null=True)
     activity = ActivityEntryResource(many=True, allow_null=True)

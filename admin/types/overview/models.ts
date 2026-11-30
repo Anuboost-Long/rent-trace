@@ -21,6 +21,7 @@ export type Overview = {
   active_bans: number | null;
   activity: ActivityEntry[] | null;
   maintenance: { by_status: Record<IssueStatus, number> } | null;
+  contact_requests: number | null;
   weekly: WeeklyFigures | null;
 };
 

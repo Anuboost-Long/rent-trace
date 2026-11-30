@@ -5,6 +5,8 @@ from django.utils import timezone
 
 from accounts.models import AccountAccessHistory, AccountStatus, Ban, User
 from accounts.services.shared.permissions import granted_codes
+from communications.models import ContactRequestStatus
+from communications.services.shared.queries import landlord_requests
 from maintenance.models import MaintenanceIssue, MaintenanceStatus
 from overview.services.shared import week_starts, weekly_counts
 from properties.models import PropertyUnit
@@ -26,6 +28,7 @@ def get_overview(*, user):
         "active_bans": Ban.objects.active(now).count() if "bans.view" in allowed else None,
         "activity": _recent_activity() if "accounts.view" in allowed else None,
         "maintenance": _maintenance() if "maintenance.admin_view" in allowed else None,
+        "contact_requests": None,
         "weekly": _weekly(allowed, now.date()),
     }
 
@@ -39,7 +42,12 @@ def get_landlord_overview(*, user):
         "tenancies": _tenancies(now, user) if "tenancies.view" in allowed else None,
         "active_bans": None,
         "activity": None,
-        "maintenance": None,
+        "maintenance": _maintenance(live_properties(user))
+        if "maintenance.view" in allowed
+        else None,
+        "contact_requests": _waiting_contact_requests(user)
+        if "contact_requests.respond" in allowed
+        else None,
         "weekly": None,
     }
 
@@ -91,13 +99,15 @@ def _recent_activity():
     ]
 
 
-def _maintenance():
-    counts = dict(
-        MaintenanceIssue.objects.filter(deleted_at__isnull=True)
-        .order_by()
-        .values_list("status")
-        .annotate(total=Count("id"))
-    )
+def _waiting_contact_requests(landlord):
+    return landlord_requests(landlord).with_status(ContactRequestStatus.PENDING).count()
+
+
+def _maintenance(on_properties=None):
+    issues = MaintenanceIssue.objects.filter(deleted_at__isnull=True)
+    if on_properties is not None:
+        issues = issues.on_properties(on_properties)
+    counts = dict(issues.order_by().values_list("status").annotate(total=Count("id")))
     return {"by_status": {status: counts.get(status, 0) for status in MaintenanceStatus.values}}
 
 

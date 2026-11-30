@@ -1,14 +1,19 @@
 import { DashboardSkeleton } from "@/components/layout/page-skeletons";
-import Dashboard from "@/components/overview/dashboard";
 import Greeting from "@/components/overview/greeting";
+import LandlordOverview from "@/components/overview/landlord-overview";
+import LandlordSummary from "@/components/overview/landlord-summary";
 import { Suspense } from "react";
 
 export default function Page() {
   return (
     <>
-      <Greeting />
+      <Greeting>
+        <Suspense fallback={<p className="mt-1 h-6" />}>
+          <LandlordSummary />
+        </Suspense>
+      </Greeting>
       <Suspense fallback={<DashboardSkeleton />}>
-        <Dashboard audience="landlord" />
+        <LandlordOverview />
       </Suspense>
     </>
   );
