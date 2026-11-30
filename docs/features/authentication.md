@@ -6,7 +6,11 @@ The sign-in, MFA and other auth cards were restyled to the Figma screens (see
 [Admin design alignment](admin-design-alignment.md)). Type-checked and linted; **not seen in a
 browser yet.** What changed for the person signing in:
 
-- The page says **Log in** (was "Sign in"). If the URL has `?reason=session_ended`, a "Your session
+- The page says **Log in** (was "Sign in"). After a successful email/password log in, the form
+  fields are cleared before navigation by remounting the form (including the
+  password visibility toggle) (`admin/app/auth/sign-in/sign-in-form.tsx`,
+  `admin/hooks/form/useAuth.ts`). If the URL has
+  `?reason=session_ended`, a "Your session
   ended" notice shows above the form. The proxy (`admin/proxy.ts`) adds that reason when the API
   refuses to refresh a session the person had, but not when the API can't be reached. A 401 from a
   server action that redirects to log in adds it too.

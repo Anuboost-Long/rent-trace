@@ -7,12 +7,14 @@ type SidebarToggleProp = Readonly<{
   collapsed: boolean;
   tone: SidebarTone;
   onToggle: () => void;
+  className?: string;
 }>;
 
 export default function SidebarToggle({
   collapsed,
   tone,
   onToggle,
+  className,
 }: SidebarToggleProp) {
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
   const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
@@ -31,6 +33,7 @@ export default function SidebarToggle({
         tone === "admin"
           ? "text-on-brand/85 hover:bg-admin-active/60 focus-visible:outline-on-brand"
           : "text-fg-secondary hover:bg-subtle focus-visible:outline-brand-border",
+        className,
       )}
     >
       <Icon aria-hidden className="size-4" />

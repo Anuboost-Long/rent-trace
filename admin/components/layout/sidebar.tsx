@@ -10,6 +10,7 @@ import { memo } from "react";
 
 import AccountMenu from "./account-menu";
 import NavLink, { type SidebarTone } from "./nav-link";
+import SidebarProfile from "./sidebar-profile";
 
 type SidebarProp = Readonly<{
   label: string;
@@ -19,7 +20,7 @@ type SidebarProp = Readonly<{
   onNavigate?: () => void;
   onSignOut: () => void;
   headerAction?: React.ReactNode;
-  profileAction?: React.ReactNode;
+  collapseToggle?: React.ReactNode;
 }>;
 
 function SidebarContent({
@@ -30,7 +31,7 @@ function SidebarContent({
   onNavigate,
   onSignOut,
   headerAction,
-  profileAction,
+  collapseToggle,
 }: SidebarProp) {
   const isAdmin = tone === "admin";
   const audience = audienceFor(user);
@@ -49,7 +50,7 @@ function SidebarContent({
         </p>
         <span
           className={clsx(
-            "rounded px-1.5 py-0.5 text-caption uppercase",
+            "rounded px-1.5 py-0.5 font-semibold text-[10px] uppercase",
             headerAction ? "hidden" : "group-data-collapsed:hidden",
             isAdmin
               ? "bg-admin-active text-on-brand"
@@ -107,15 +108,13 @@ function SidebarContent({
           ))}
         </ul>
       </nav>
-      <div className="flex shrink-0 items-center gap-1 group-data-collapsed:flex-col">
-        <AccountMenu
-          user={user}
-          label={label}
-          tone={tone}
-          onSignOut={onSignOut}
-        />
-        {profileAction}
-      </div>
+      <SidebarProfile
+        user={user}
+        tone={tone}
+        onSignOut={onSignOut}
+        onNavigate={onNavigate}
+        collapseToggle={collapseToggle}
+      />
     </div>
   );
 }

@@ -27,10 +27,16 @@ const useAuth = () => {
     return data;
   };
 
-  const signIn = async (body: SignInBody, redirectTo?: string) => {
+  const signIn = async (
+    body: SignInBody,
+    redirectTo?: string,
+    onSuccess?: () => void,
+  ) => {
     const user = await run(handleSignIn(body));
-    if (!user) return;
+    if (!user) return false;
+    onSuccess?.();
     router.replace(redirectTo ?? homePathFor(user));
+    return true;
   };
 
   const signUp = async (body: SignUpBody) => {

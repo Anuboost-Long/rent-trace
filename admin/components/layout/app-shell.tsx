@@ -86,7 +86,7 @@ export default function AppShell({
           id="sidebar"
           data-collapsed={collapsed || undefined}
           className={clsx(
-            "group hidden shrink-0 md:flex md:flex-col",
+            "group relative z-20 hidden shrink-0 overflow-visible md:flex md:flex-col",
             "sticky top-0 h-screen",
             "w-60 data-collapsed:w-16",
             "transition-[width] duration-150 motion-reduce:transition-none",
@@ -101,7 +101,7 @@ export default function AppShell({
             user={user}
             items={items}
             onSignOut={openSignOut}
-            profileAction={
+            collapseToggle={
               <SidebarToggle
                 collapsed={collapsed}
                 tone={tone}
