@@ -12,8 +12,18 @@ export const EndPoints = {
 	auth_sign_out: byEndpoint('auth/sign-out/'),
 	auth_refresh: byEndpoint('auth/refresh/'),
 	auth_forgot_password: byEndpoint('auth/forgot-password/'),
+	auth_sign_up: byEndpoint('auth/sign-up/'),
+	auth_resend_verification: byEndpoint('auth/resend-verification/'),
 	auth_me: byEndpoint('auth/me/'),
 	auth_profile: byEndpoint('auth/profile/'),
+
+	listing_list: byEndpoint('public/listings/'),
+	listing_detail: (id: number) => byId('public/listings', id),
+	listing_photo: (id: number, fileId: number) =>
+		`${BaseUrl}/public/listings/${id}/photos/${fileId}/`,
+
+	contact_list: byEndpoint('tenant/contact-requests/'),
+	contact_cancel: (id: number) => byEndpoint(`tenant/contact-requests/${id}/cancel/`),
 
 	tenancy_list: byEndpoint('tenant/tenancies/'),
 	tenancy_detail: (id: number) => byId('tenant/tenancies', id),

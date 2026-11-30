@@ -1,5 +1,6 @@
 import { PersistAtom } from '@/api/services/persist/jotai';
 import store from '@/api/store';
+import ActivityBar from '@/components/common/activity-bar';
 import AlertModal, { AlertRef } from '@/components/common/alert';
 import LoadingModal, { loadingRef } from '@/components/common/loading';
 import { DarkTheme, LightTheme } from '@/core/theme/colors';
@@ -22,6 +23,7 @@ function Themed() {
 		<ThemeProvider value={isDark ? DarkTheme : LightTheme}>
 			<StatusBar style={isDark ? 'light' : 'dark'} />
 			<RootNavigation />
+			<ActivityBar />
 			<AlertModal ref={AlertRef} />
 			<LoadingModal ref={loadingRef} />
 		</ThemeProvider>

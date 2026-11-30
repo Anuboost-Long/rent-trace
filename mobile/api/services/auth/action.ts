@@ -1,4 +1,4 @@
-import { ProfileBody, SignedIn, SignInBody, User } from '@/@types/auth/type';
+import { ProfileBody, SignedIn, SignInBody, SignUpBody, User } from '@/@types/auth/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, Exception, isException } from '@/api/api-helper';
 import store from '@/api/store';
@@ -11,10 +11,10 @@ import {
 } from '../persist/action';
 import { AuthAtom } from './jotai';
 
-export const NOT_A_TENANT = 'not_a_tenant';
+export const ADMIN_ACCOUNT = 'admin_account';
 
-const notATenant = (): Exception => ({
-	error: { status: 400, code: NOT_A_TENANT, message: NOT_A_TENANT, data: null }
+const adminAccount = (): Exception => ({
+	error: { status: 400, code: ADMIN_ACCOUNT, message: ADMIN_ACCOUNT, data: null }
 });
 
 export const handleAuthSignIn = async (body: SignInBody) => {
@@ -27,14 +27,14 @@ export const handleAuthSignIn = async (body: SignInBody) => {
 	if (isException(result)) return result;
 
 	const signedIn: SignedIn = result.data;
-	if (!signedIn.user.roles.includes('TENANT')) {
+	if (signedIn.user.is_admin) {
 		await ApiService({
 			url: EndPoints.auth_sign_out,
 			method: 'POST',
 			header: { Authorization: `Bearer ${signedIn.access_token}` },
 			authorized: false
 		});
-		return notATenant();
+		return adminAccount();
 	}
 
 	await handleSetPersistStorage({ profile: signedIn.user });
@@ -71,4 +71,26 @@ export const handleAuthSignOut = async () => {
 	await ApiService({ url: EndPoints.auth_sign_out, method: 'POST' });
 	await handleClearPersistStorage();
 	Loading.hide();
+};
+
+export const handleAuthSignUp = async (body: SignUpBody) => {
+	const result = await ApiService({
+		url: EndPoints.auth_sign_up,
+		method: 'POST',
+		data: body,
+		authorized: false
+	});
+	if (isException(result)) return result;
+	store.set(AuthAtom, (prev) => ({ ...prev, reset_email: prev.reset_email }));
+	return null;
+};
+
+export const handleAuthResendVerification = async (email: string) => {
+	const result = await ApiService({
+		url: EndPoints.auth_resend_verification,
+		method: 'POST',
+		data: { email },
+		authorized: false
+	});
+	return isException(result) ? result : null;
 };

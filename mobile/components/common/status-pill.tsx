@@ -1,9 +1,8 @@
 import { Radius } from '@/constants/dimension';
-import { Font } from '@/constants/font';
+import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { StyleSheet, Text, View } from 'react-native';
-import { ms } from 'react-native-size-matters';
 
 export type PillTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
 
@@ -21,15 +20,15 @@ export default function StatusPill({
 	);
 }
 
-const styles = (color: ThemeColors, font: Font) =>
+const styles = (color: ThemeColors) =>
 	StyleSheet.create({
 		pill: {
 			alignSelf: 'flex-start',
 			borderRadius: Radius.pill,
-			paddingHorizontal: ms(10),
-			paddingVertical: ms(4)
+			paddingHorizontal: 10,
+			paddingVertical: 4
 		},
-		text: { ...font.medium, fontSize: ms(12) },
+		text: { ...Type.caption },
 		neutral: { backgroundColor: color.SurfaceMuted },
 		neutralText: { color: color.TextSecondary },
 		primary: { backgroundColor: color.PrimarySoft },

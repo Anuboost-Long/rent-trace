@@ -16,6 +16,8 @@ export type ThemeColors = {
 	Danger: string;
 	DangerSoft: string;
 	Backdrop: string;
+	Info: string;
+	InfoSoft: string;
 };
 
 export type Theme = {

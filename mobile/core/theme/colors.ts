@@ -19,7 +19,9 @@ export const LightTheme: Theme = {
 		WarningSoft: '#FDF1DC',
 		Danger: '#B42318',
 		DangerSoft: '#FDECEA',
-		Backdrop: 'rgba(16,39,73,0.45)'
+		Backdrop: 'rgba(16,39,73,0.45)',
+		Info: '#0B4298',
+		InfoSoft: '#E1EBFA'
 	}
 };
 
@@ -42,6 +44,8 @@ export const DarkTheme: Theme = {
 		WarningSoft: '#33270F',
 		Danger: '#F29B93',
 		DangerSoft: '#3A1B18',
-		Backdrop: 'rgba(0,0,0,0.6)'
+		Backdrop: 'rgba(0,0,0,0.6)',
+		Info: '#80B4FF',
+		InfoSoft: '#1F3A66'
 	}
 };

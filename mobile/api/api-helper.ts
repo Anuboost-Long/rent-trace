@@ -1,6 +1,7 @@
 import axios, { isAxiosError } from 'axios';
 
 import { ApiKey, EndPoints, UnauthorizedStatus } from './api-config';
+import { handleActivityEnd, handleActivityStart } from './services/activity/action';
 import { handleClearPersistStorage, handleSetTokens } from './services/persist/action';
 import { PersistAtom } from './services/persist/jotai';
 import store from './store';
@@ -70,20 +71,25 @@ const refreshTokens = () => {
 	return refreshing;
 };
 
-const send = ({ url, params, data, method = 'GET', header, authorized = true }: Config) => {
+const send = async ({ url, params, data, method = 'GET', header, authorized = true }: Config) => {
 	const { token } = store.get(PersistAtom);
-	return axios.request({
-		url,
-		data,
-		params,
-		method,
-		timeout: 15000,
-		headers: {
-			'X-API-Key': ApiKey,
-			...(authorized && token && { Authorization: `Bearer ${token}` }),
-			...header
-		}
-	});
+	handleActivityStart();
+	try {
+		return await axios.request({
+			url,
+			data,
+			params,
+			method,
+			timeout: 15000,
+			headers: {
+				'X-API-Key': ApiKey,
+				...(authorized && token && { Authorization: `Bearer ${token}` }),
+				...header
+			}
+		});
+	} finally {
+		handleActivityEnd();
+	}
 };
 
 export const ApiService = async (config: Config) => {

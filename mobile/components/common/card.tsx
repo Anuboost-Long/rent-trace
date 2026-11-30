@@ -1,28 +1,36 @@
+import Touchable from '@/components/button/touchable';
 import { Radius } from '@/constants/dimension';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { ms } from 'react-native-size-matters';
+import { StyleSheet, View } from 'react-native';
 
 type CardProp = {
 	children: ReactNode;
-	onPress?: () => void;
+	onPress?: () => void | Promise<unknown>;
 	accessibilityLabel?: string;
+	padded?: boolean;
 };
 
-export default function Card({ children, onPress, accessibilityLabel }: Readonly<CardProp>) {
+export default function Card({
+	children,
+	onPress,
+	accessibilityLabel,
+	padded = true
+}: Readonly<CardProp>) {
 	const { themeStyle } = useThemeStyle(styles);
-	if (!onPress) return <View style={themeStyle.card}>{children}</View>;
+	const style = [themeStyle.card, padded && themeStyle.padded];
+	if (!onPress) return <View style={style}>{children}</View>;
 	return (
-		<Pressable
-			accessibilityRole="button"
-			accessibilityLabel={accessibilityLabel}
+		<Touchable
+			feedback="scale"
+			hitSlop={0}
 			onPress={onPress}
-			style={({ pressed }) => [themeStyle.card, pressed && themeStyle.pressed]}
+			accessibilityLabel={accessibilityLabel}
+			style={style}
 		>
 			{children}
-		</Pressable>
+		</Touchable>
 	);
 }
 
@@ -31,10 +39,9 @@ const styles = (color: ThemeColors) =>
 		card: {
 			backgroundColor: color.Surface,
 			borderRadius: Radius.card,
-			borderWidth: 1,
+			borderWidth: StyleSheet.hairlineWidth,
 			borderColor: color.Border,
-			padding: ms(16),
-			gap: ms(12)
+			overflow: 'hidden'
 		},
-		pressed: { opacity: 0.9, transform: [{ scale: 0.99 }] }
+		padded: { padding: 16, gap: 12 }
 	});

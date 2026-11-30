@@ -25,6 +25,10 @@ Document shape:
 
 `docs/features/README.md` lists every feature with its status.
 
+Mobile (`mobile/`) is documented the same way, so an agent can read the context instead of the code: keep `docs/features/mobile-app.md`
+(architecture, design system, phases) and `docs/features/mobile-screens.md` (one row per screen: route, web page, who, API, state) up
+to date, and give each new mobile area its own `mobile-<area>.md` in the same change as the screens.
+
 ## Responsive by construction
 
 Every component and layout in `admin/` is built reusable and fluid from the start, so it fits any

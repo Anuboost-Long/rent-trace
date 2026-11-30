@@ -1,14 +1,12 @@
-import { MinTouch, Radius } from '@/constants/dimension';
-import { Font } from '@/constants/font';
+import Button from '@/components/button/button';
+import { Radius } from '@/constants/dimension';
+import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { createRef, Ref, useImperativeHandle, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ms } from 'react-native-size-matters';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 
-export type AlertHandle = {
-	show: (title: string, message?: string) => void;
-};
+export type AlertHandle = { show: (title: string, message?: string) => void };
 
 export const AlertRef = createRef<AlertHandle>();
 
@@ -20,9 +18,7 @@ export default function AlertModal({ ref }: Readonly<{ ref?: Ref<AlertHandle> }>
 	const { themeStyle } = useThemeStyle(styles);
 	const [content, setContent] = useState<{ title: string; message?: string } | null>(null);
 
-	useImperativeHandle(ref, () => ({
-		show: (title, message) => setContent({ title, message })
-	}));
+	useImperativeHandle(ref, () => ({ show: (title, message) => setContent({ title, message }) }));
 
 	return (
 		<Modal
@@ -35,48 +31,31 @@ export default function AlertModal({ ref }: Readonly<{ ref?: Ref<AlertHandle> }>
 				<View style={themeStyle.card}>
 					<Text style={themeStyle.title}>{content?.title}</Text>
 					{content?.message ? <Text style={themeStyle.message}>{content.message}</Text> : null}
-					<Pressable
-						accessibilityRole="button"
-						onPress={() => setContent(null)}
-						style={({ pressed }) => [themeStyle.button, pressed && themeStyle.pressed]}
-					>
-						<Text style={themeStyle.buttonText}>OK</Text>
-					</Pressable>
+					<Button label="OK" onPress={() => setContent(null)} buttonStyle={themeStyle.button} />
 				</View>
 			</View>
 		</Modal>
 	);
 }
 
-const styles = (color: ThemeColors, font: Font) =>
+const styles = (color: ThemeColors) =>
 	StyleSheet.create({
 		backdrop: {
 			flex: 1,
 			backgroundColor: color.Backdrop,
 			alignItems: 'center',
 			justifyContent: 'center',
-			padding: ms(24)
+			padding: 24
 		},
 		card: {
 			width: '100%',
-			maxWidth: ms(360),
+			maxWidth: 360,
 			backgroundColor: color.Surface,
 			borderRadius: Radius.card,
-			borderWidth: 1,
-			borderColor: color.Border,
-			padding: ms(20),
-			gap: ms(8)
+			padding: 20,
+			gap: 8
 		},
-		title: { ...font.semibold, color: color.Text, fontSize: ms(17) },
-		message: { ...font.regular, color: color.TextSecondary, fontSize: ms(14), lineHeight: ms(20) },
-		button: {
-			marginTop: ms(12),
-			minHeight: MinTouch,
-			borderRadius: Radius.control,
-			backgroundColor: color.Primary,
-			alignItems: 'center',
-			justifyContent: 'center'
-		},
-		pressed: { opacity: 0.85 },
-		buttonText: { ...font.semibold, color: color.OnPrimary, fontSize: ms(15) }
+		title: { ...Type.headline, color: color.Text },
+		message: { ...Type.callout, color: color.TextSecondary },
+		button: { marginTop: 12 }
 	});

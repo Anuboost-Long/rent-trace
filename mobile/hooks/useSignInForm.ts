@@ -1,17 +1,18 @@
 import { isException } from '@/api/api-helper';
-import { NOT_A_TENANT, handleAuthSignIn } from '@/api/services/auth/action';
+import { ADMIN_ACCOUNT, handleAuthSignIn } from '@/api/services/auth/action';
 import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
+import { NavigationHelper } from '@/utils/navigation-helper';
 import { useState } from 'react';
 
 type Banner = { title: string; message: string } | null;
 
-const NOT_A_TENANT_BANNER = {
-	title: 'This app is for tenants for now',
-	message: 'Landlords and admins can use the web app.'
+const ADMIN_BANNER = {
+	title: 'Admins use the web app',
+	message: 'Log in to the admin app in a browser instead.'
 };
 
-export default function useSignInForm() {
+export default function useSignInForm(redirect?: string) {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -32,9 +33,9 @@ export default function useSignInForm() {
 		setPending(true);
 		const failure = await handleAuthSignIn({ email: email.trim(), password });
 		setPending(false);
-		if (!failure) return;
+		if (!failure) return NavigationHelper.afterSignIn(redirect);
 		if (!isException(failure)) return;
-		if (failure.error.code === NOT_A_TENANT) return setBanner(NOT_A_TENANT_BANNER);
+		if (failure.error.code === ADMIN_ACCOUNT) return setBanner(ADMIN_BANNER);
 		setFieldErrors(FieldErrors(failure));
 		const { title, subtitle } = ErrorMessage(failure);
 		setBanner({ title, message: subtitle });

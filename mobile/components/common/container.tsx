@@ -19,7 +19,7 @@ export default function Container({
 	onRefresh,
 	refreshing = false,
 	footer,
-	edges = ['top']
+	edges = []
 }: Readonly<ContainerProp>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
 

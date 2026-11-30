@@ -2,82 +2,101 @@
 
 ## Status — 30 November 2026
 
-First slice built 30 November 2026: foundation, sign-in, forgot password and the four tenant tabs. Typecheck, lint and an iOS
-bundle export all pass. Seen in Chrome (Expo web build, dark theme) through a local CORS proxy, signed in as a tenant against the real back end: log in
-(empty-form errors, unreachable-server error), Home, Tenancy, Alerts and Profile with real data. That walk-through found and fixed
-the People row (it read the wrong field names). **Not exercised:** mark read, mark all read, saving the profile, the theme switch,
-log out, forgot password with a real send, the light theme, and a phone. The iOS simulator showed the light login screen with
-the brand logo.
+Phase 1 is built: foundation, design system, public browsing, listing detail, contact request, log in, sign up (Tenant or
+Landlord), forgot password, and the Tenancy, Alerts and Profile tabs. Typecheck and lint pass and an iOS bundle exports. Seen in
+Chrome (Expo web build, through a local CORS proxy, against the real back end): Browse with real listings and photos, listing
+detail, log in and return to the listing, the guest gates, sign-up role choice and its validation, log out. **Not exercised:** the
+filters sheet, sending a contact request, creating an account and verifying email, forgot password with a real send, marking alerts
+read, saving the profile, the fade transitions and haptics, the light theme, and any phone or simulator beyond the log in screen.
+Phases 2 to 6 below are not started. The screen-by-screen state is in [Mobile screens](mobile-screens.md).
 
 ## Goal
 
-Tenants, then landlords, use RentTrace on iOS and Android with the same records and actions as the web app. The screen
-list to reach parity is in [Mobile tenant and landlord inventory](mobile-tenant-landlord-inventory.md). The visual
-reference is the RentTrace design export (tenant screens T1 to T10, landlord screens L1 to L6).
+Tenants and landlords use RentTrace on iOS and Android with the same records and actions as the web app, without the admin side.
+Browsing rentals needs no account. The checklist of what the web app does is
+[Mobile tenant and landlord inventory](mobile-tenant-landlord-inventory.md); this document says how the app is built and what is done.
 
 ## How it works
 
-**Structure.** `mobile/` follows the layout of the Infinity mobile app: `app/` (Expo Router), `api/`
-(`api-config.ts`, `api-helper.ts`, `store.ts`, `services/<area>/{action,jotai}.ts`), `@types/<area>/type.ts`,
-`components/` (`input`, `button`, `common`, `header`, `skeleton`), `constants/`, `core/theme/`, `hooks/`,
-`navigation/root-navigation.tsx`, `utils/`. The `@/` import alias points at the project root.
+### Structure
 
-**Global setup, as in Infinity.**
+`mobile/` follows the Infinity mobile app. The `@/` alias points at the project root.
 
-- **State:** one Jotai `store`, with an atom per area next to its actions (`api/services/persist/jotai.ts`, `auth/jotai.ts`).
-- **Storage:** `StorageUtil` over AsyncStorage for non-secret settings (`StorageKeys`). Sign-in tokens go in
-  `expo-secure-store` instead of AsyncStorage, which is the one deliberate difference.
-- **API calls:** `ApiService` wraps axios, adds `Authorization: Bearer`, `X-API-Key` and the client name, refreshes an expired
-  access token once, and returns `{ data, meta }` or an `Exception`. Screens call `handleXxx` functions in `api/services`.
-- **Inputs:** `LabelInput` (label above, error below, show/hide for passwords), `Button`, `FieldError`, a shared alert and
-  loading modal.
-- **Config:** `EXPO_PUBLIC_API_BASE_URL` and `EXPO_PUBLIC_API_KEY` in `mobile/.env.local` (git-ignored, see `.env.example`). The
-  key is the back end's `API_CLIENT_KEYS` entry for `mobile`.
+- `app/`: Expo Router routes. `(tabs)` (Browse, Tenancy, Alerts, Profile), `(main)` (pushed screens, today `listing/[id]`),
+  `(auth)` (log in, sign up, forgot password, shown as a modal). `index` redirects to Browse.
+- `navigation/root-navigation.tsx`: the root stack. Loads saved settings and tokens, then hides the splash screen.
+- `api/`: `api-config.ts` (endpoints), `api-helper.ts` (`ApiService`), `store.ts` (the Jotai store), `services/<area>/{action,jotai}.ts`.
+  Areas: `persist`, `auth`, `listing`, `contact`, `tenancy`, `notification`, `activity`.
+- `@types/<area>/type.ts`: API shapes. `components/`: `button`, `common`, `header`, `input`, `bottomsheet`, `skeleton`, `app` (feature
+  pieces). `constants/`, `core/theme/`, `hooks/`, `utils/`.
 
-**Design.** Colours, logo and icons come from the RentTrace brand pack (`RentTrace-Brand-Assets`): primary `#0B4298`, navy text
-`#102749`, background `#F3F7FC`, and for dark mode `#80B4FF` on `#102039`. The wordmark (light and white versions), app icon, Android
-adaptive icon and light and dark splash are in `mobile/assets/images/`. The reference is kept where it works: blue accent, grey surface, white bordered cards, four tabs (Home, Tenancy,
-Alerts, Profile), plain status pills. Changes made on purpose:
+### Global setup
 
-- Home leads with what is new for the tenant; the tenancy card is a single tap target, so the duplicate "Open tenancy" button and the
-  repeated card on the Tenancy tab are gone.
-- The reference's 2 by 2 grid of equal records cards is not copied. When those screens are built it becomes one grouped list with
-  dividers and 48 pt rows. Lists in this slice already use that grouped style.
-- One accent. The reference's purple "needs review" pill becomes the navy tint; green stays for done.
-- Text never drops below 12 pt and secondary text meets 4.5:1 contrast. Touch targets are at least 44 pt.
-- A dark theme (the reference has none). The user's choice (system, light, dark) is saved.
-- Status dots only where they show real state.
+- **State:** one Jotai store, an atom per area next to its actions. Screens read atoms with `useAtomValue`; actions write them.
+- **Storage:** `StorageUtil` over AsyncStorage for settings (theme, profile). Tokens go in `expo-secure-store` (AsyncStorage on web, where
+  there is no secure store).
+- **API calls:** `ApiService` wraps axios. It adds `X-API-Key` and the bearer token, refreshes an expired access token once, and returns
+  `{ data, meta }` or an `Exception` (`isException` tells them apart). Screens call `handleXxx` functions, never axios.
+- **Config:** `EXPO_PUBLIC_API_BASE_URL` and `EXPO_PUBLIC_API_KEY` in `mobile/.env.local` (git-ignored; see `.env.example`). The key is the
+  back end's `API_CLIENT_KEYS` entry for `mobile`.
 
-**This slice.**
+### Navigation
 
-- **Sign in** (email and password, error states from the API), **Forgot password** (request the email), sign-out.
-- **Home:** greeting, tenancy card (with a switcher when there is more than one tenancy), "New for you" (unread alerts, newest
-  three) and "Recent activity" (alerts already read).
-- **Tenancy:** the tenancy card, landlord, reference, join date, people and the condition notes the landlord shares. The records
-  list from the reference (condition evidence, papers, maintenance, history) is left out until those screens exist, so no row
-  leads nowhere.
-- **Alerts:** grouped by day, unread marked, tap to mark read, "Mark all read".
-- **Profile:** name, phone, theme, sign out.
+- Browse is the base and works for guests. **Guests** see Browse, and Tenancy, Alerts and Profile show a "Log in to continue" screen
+  (`LoginGate`) while the tab bar stays. **Tenants** get all four tabs. **Landlords** get Browse, Alerts and Profile for now.
+- Log in and sign up open as a modal over the app and return the person to where they were (a `redirect` parameter, for example the
+  listing). `NavigationHelper.authNavigate` sends a guest to log in and back.
+- **Headers are rendered by the navigators**, not drawn inside screens: `components/header/header.tsx` for stacks (back or close, title
+  from `options.title`), `tab-header.tsx` for Tenancy, Alerts and Profile (large title from `options.headerTitle`), and
+  `browse-header.tsx` for the home screen (greeting, Log in for guests). A screen only renders its content.
+- Every screen change fades (`constants/transition.ts`, spread into each navigator). Bottom sheets slide up, because they are not navigation.
+
+### Design system
+
+Direction: calm, native and trustworthy. Brand colours come from the RentTrace brand pack (primary `#0B4298`, navy text `#102749`,
+background `#F3F7FC`; dark mode `#80B4FF` on `#102039`). Logo, app icon, adaptive icon and splash are in `mobile/assets/images/`.
+This replaces the earlier approach of following the reference PDFs.
+
+- **Tokens:** `constants/typography.ts` (large title 32, title 22, headline 17, body 16, callout 15, footnote 13, caption 12),
+  `constants/dimension.ts` (radii control 14, card 20, sheet 28, pill; touch 48; button 52), `core/theme/colors.ts` (light and dark).
+- **Components:** `Button` (primary, tonal, quiet, danger), `Touchable`, `Card`, `ListGroup` and `ListRow` (inset grouped lists), `Chip`,
+  `SegmentedControl`, `Banner`, `EmptyState`, `IconTile`, `StatusPill`, `SectionTitle`, `LabelInput`, `SearchInput`, `BottomSheet`,
+  `SkeletonBlock`, `FadingScroll`, `RemoteImage`, `ActivityBar`.
+- **Rules for every screen**
+  - Every tappable element is `Touchable`; a lint rule bans raw `Pressable`. A press always shows (fade, scale or row highlight), scale
+    presses give a light haptic, and an async `onPress` shows a spinner and ignores further taps.
+  - Every API call shows loading: a thin bar runs along the top while any request is in flight (after 150 ms, still under reduced
+    motion), and each control shows its own state (buttons and links swap to a spinner, rows show one, lists show skeletons first, then
+    pull to refresh).
+  - A button or chip with an icon pads the icon's side by half the text's side (`paddedForIcon`, for example 10 against 20).
+  - A horizontal row that scrolls fades where more is hidden (`FadingScroll`), not a hard cut or an awkward gap.
+  - A carousel's frame owns the radius and clipping (`PhotoGallery`), so its corners hold still while images slide.
+  - Titles and labels are real text with accessibility roles, touch targets are at least 44 pt, secondary text meets 4.5:1 contrast,
+    and motion respects reduced motion.
+  - Headers come from the navigator; secondary actions go in sheets; one accent per state; status dots only for real state.
+
+### Phases
+
+| Phase | Scope                                                                                                                                                              | Status      |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| 1     | Foundation, design system, browse, listing, contact request, log in, sign up with role, forgot password, Tenancy, Alerts, Profile                                  | Built       |
+| 2     | Tenant core: tenancies list and detail, accept an invitation, housemates, rent and bond change approval, tradespeople, my contact requests                         | Not started |
+| 3     | Tenant records: maintenance (list, report, detail, photos, closing), papers (confirm, flag, escalate, upload, versions), condition evidence, corrections, removals | Not started |
+| 4     | Landlord core: overview, properties and units (create, edit, rent, occupancy, listing, photos), tenancies (create, edit, invite, lifecycle)                        | Not started |
+| 5     | Landlord workflows: maintenance actions, papers, condition notes and evidence review, corrections, removals, contact requests, tradespeople                        | Not started |
+| 6     | Account extras and platform: change password, Google sign-in, links from emails, push notifications, release testing                                               | Not started |
 
 ## Source locations
 
-- `mobile/app/`: routes (`(auth)`, `(tabs)`; a `(main)` group for detail screens comes with the first one).
-- `mobile/api/`: client, store and per-area services.
-- `mobile/core/theme/`, `mobile/components/`, `mobile/constants/`, `mobile/utils/`.
-- `mobile/.env.example`, `mobile/assets/images/` (brand icons and logo).
-- Typed routes are off (`experiments.typedRoutes` in `app.json`) because the generated route types did not pick up the new screens;
-  `NavigationHelper` takes plain paths, as in Infinity.
+- `mobile/app/`, `mobile/navigation/`, `mobile/api/`, `mobile/@types/`, `mobile/components/`, `mobile/constants/`, `mobile/core/theme/`,
+  `mobile/hooks/`, `mobile/utils/`, `mobile/assets/images/`.
+- `mobile/.env.example`, `mobile/eslint.config.js` (the `Touchable` rule), `mobile/app.json` (icons, splash).
 
 ## Not done
 
-- Sign up (with the invite link), email verification and the reset link opening in the app, Google sign-in, two-step sign-in.
-- Maintenance, condition evidence, papers (confirm or flag), corrections, rent change approval, housemates, public browsing,
-  contact requests, landlord screens.
-- Opening email links in the app (needs the web app hosted and link settings on both sides).
-- Push notifications; the alerts list is fetched when the screen opens.
-- Running on a simulator or phone. Note: the Expo starter's `reset-project` script is removed; it wrote a blank `src/app` that Expo Router
-  picks over `app/`.
-- Running on a phone. The simulator uses `http://localhost:8000/api`; a phone needs this computer's address and the back end
-  started with `python manage.py runserver 0.0.0.0:8000`. The Expo web build cannot call the API from a browser on its own (the
-  back end has no CORS headers); it needs a proxy.
-- Sign in is for tenant accounts only; a landlord or admin account sees "This app is for tenants for now".
+- Phases 2 to 6 above. Admin screens are not planned for mobile.
+- Google sign-in, sign up from an invitation, email verification and reset links opening in the app (needs the web app hosted and link
+  settings on both sides), push notifications, and offline use.
+- Running on a phone or simulator. A simulator uses `http://localhost:8000/api`; a phone needs this computer's address and the back end
+  started with `python manage.py runserver 0.0.0.0:8000`. A browser build cannot call the API on its own (no CORS headers).
+- Admin accounts cannot sign in to the app (they see "Admins use the web app").

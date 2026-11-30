@@ -1,74 +1,92 @@
-import { AppNotification } from '@/@types/notification/type';
 import {
 	handleMarkAllNotificationsRead,
 	handleMarkNotificationRead
 } from '@/api/services/notification/action';
-import NotificationRow from '@/components/app/notification-row';
+import LoginGate from '@/components/app/login-gate';
+import Banner from '@/components/common/banner';
 import Container from '@/components/common/container';
 import EmptyState from '@/components/common/empty-state';
-import ErrorBanner from '@/components/common/error-banner';
 import ListGroup from '@/components/common/list-group';
+import ListRow from '@/components/common/list-row';
 import SectionTitle from '@/components/common/section-title';
-import TabHeader from '@/components/header/tab-header';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
+import { Radius } from '@/constants/dimension';
 import useAppData from '@/hooks/useAppData';
+import useSession from '@/hooks/useSession';
 import { TimeHelper } from '@/utils/time-helper';
-import { Fragment } from 'react';
-import { View } from 'react-native';
+import { Bell } from 'phosphor-react-native';
+import { StyleSheet, View } from 'react-native';
 
 const GROUPS = ['Today', 'This week', 'Earlier'];
 
 export default function AlertsScreen() {
-	const { notification, refresh, refreshing } = useAppData();
+	const { isAuthenticated, isTenant } = useSession();
+	const { notification, refresh, refreshing } = useAppData(isTenant);
 	const firstLoad = notification.loading && notification.items.length === 0;
+
+	if (!isAuthenticated) {
+		return (
+			<Container>
+				<LoginGate
+					title="Log in to see your alerts"
+					message="Updates about your tenancy, repairs and papers show up here."
+					icon={Bell}
+				/>
+			</Container>
+		);
+	}
 
 	const grouped = GROUPS.map((group) => ({
 		group,
-		items: notification.items.filter(
-			(item: AppNotification) => TimeHelper.dayGroup(item.created_at) === group
-		)
+		items: notification.items.filter((item) => TimeHelper.dayGroup(item.created_at) === group)
 	})).filter(({ items }) => items.length > 0);
 
 	return (
 		<Container onRefresh={refresh} refreshing={refreshing && !firstLoad}>
-			<TabHeader title="Alerts" />
-
-			{notification.error ? <ErrorBanner title={notification.error} onRetry={refresh} /> : null}
-
+			{notification.error ? (
+				<Banner title={notification.error} actionLabel="Try again" onAction={refresh} />
+			) : null}
 			{firstLoad ? (
-				<View style={{ gap: 12 }}>
-					<SkeletonBlock height={88} radius={16} />
-					<SkeletonBlock height={88} radius={16} />
+				<View style={styles.stack}>
+					<SkeletonBlock height={88} radius={Radius.card} />
+					<SkeletonBlock height={88} radius={Radius.card} />
 				</View>
 			) : null}
-
 			{!firstLoad && notification.items.length === 0 && !notification.error ? (
 				<EmptyState
+					icon={Bell}
 					title="No alerts yet"
 					message="Updates about your tenancy, repairs and papers show up here."
 				/>
 			) : null}
 
 			{grouped.map(({ group, items }, index) => (
-				<Fragment key={group}>
-					<View>
-						<SectionTitle
-							title={group}
-							actionLabel={index === 0 && notification.unread > 0 ? 'Mark all read' : undefined}
-							onAction={handleMarkAllNotificationsRead}
-						/>
-						<ListGroup>
-							{items.map((item) => (
-								<NotificationRow
-									key={item.id}
-									notification={item}
-									onPress={() => handleMarkNotificationRead(item.id)}
-								/>
-							))}
-						</ListGroup>
-					</View>
-				</Fragment>
+				<View key={group}>
+					<SectionTitle
+						title={group}
+						actionLabel={index === 0 && notification.unread > 0 ? 'Mark all read' : undefined}
+						onAction={handleMarkAllNotificationsRead}
+					/>
+					<ListGroup>
+						{items.map((item) => (
+							<ListRow
+								key={item.id}
+								title={item.title}
+								subtitle={[
+									item.body,
+									`${TimeHelper.formatDate(item.created_at)}, ${TimeHelper.formatTime(item.created_at)}`
+								]
+									.filter(Boolean)
+									.join('\n')}
+								unread={item.read_at === null}
+								onPress={() => handleMarkNotificationRead(item.id)}
+							/>
+						))}
+					</ListGroup>
+				</View>
 			))}
 		</Container>
 	);
 }
+
+const styles = StyleSheet.create({ stack: { gap: 12 } });

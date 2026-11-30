@@ -1,16 +1,24 @@
-import { MinTouch, Radius } from '@/constants/dimension';
-import { Font } from '@/constants/font';
+import { ButtonHeight, Radius, paddedForIcon } from '@/constants/dimension';
+import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
-import { StyleProp, StyleSheet, Text, Pressable, ViewStyle, ActivityIndicator } from 'react-native';
-import { ms } from 'react-native-size-matters';
+import { Icon } from 'phosphor-react-native';
+import { ActivityIndicator, StyleProp, StyleSheet, Text, ViewStyle } from 'react-native';
+
+import Touchable from './touchable';
+
+export type ButtonVariant = 'primary' | 'tonal' | 'quiet' | 'danger';
+
+const SIDE_PADDING = 20;
 
 export type ButtonProps = {
 	label: string;
-	onPress?: () => void;
-	variant?: 'primary' | 'secondary' | 'quiet';
+	onPress?: () => void | Promise<unknown>;
+	variant?: ButtonVariant;
 	pending?: boolean;
 	disable?: boolean;
+	icon?: Icon;
+	iconAt?: 'start' | 'end';
 	buttonStyle?: StyleProp<ViewStyle>;
 };
 
@@ -20,55 +28,66 @@ export default function Button({
 	variant = 'primary',
 	pending = false,
 	disable = false,
+	icon: Glyph,
+	iconAt = 'start',
 	buttonStyle
 }: Readonly<ButtonProps>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
-	const inactive = disable || pending;
-	const onFill = variant === 'primary';
+	const labelColor =
+		variant === 'primary'
+			? theme.colors.OnPrimary
+			: variant === 'danger'
+				? theme.colors.Danger
+				: theme.colors.Primary;
+	const icon = Glyph ? <Glyph size={22} color={labelColor} /> : null;
 
 	return (
-		<Pressable
-			accessibilityRole="button"
-			accessibilityState={{ disabled: inactive, busy: pending }}
-			disabled={inactive}
+		<Touchable
+			feedback="scale"
+			hitSlop={0}
 			onPress={onPress}
-			style={({ pressed }) => [
+			pending={pending}
+			disabled={disable}
+			accessibilityLabel={label}
+			style={[
 				themeStyle.base,
+				paddedForIcon(SIDE_PADDING, Boolean(Glyph), iconAt),
 				themeStyle[variant],
 				disable && themeStyle.disabled,
-				pressed && themeStyle.pressed,
 				buttonStyle
 			]}
 		>
-			{pending ? (
-				<ActivityIndicator color={onFill ? theme.colors.OnPrimary : theme.colors.Primary} />
-			) : (
-				<Text
-					style={[themeStyle.text, onFill ? themeStyle.onFill : themeStyle.onSurface]}
-					numberOfLines={1}
-				>
-					{label}
-				</Text>
-			)}
-		</Pressable>
+			{({ busy }) =>
+				busy ? (
+					<ActivityIndicator color={labelColor} />
+				) : (
+					<>
+						{iconAt === 'start' ? icon : null}
+						<Text style={[themeStyle.label, { color: labelColor }]} numberOfLines={1}>
+							{label}
+						</Text>
+						{iconAt === 'end' ? icon : null}
+					</>
+				)
+			}
+		</Touchable>
 	);
 }
 
-const styles = (color: ThemeColors, font: Font) =>
+const styles = (color: ThemeColors) =>
 	StyleSheet.create({
 		base: {
-			minHeight: MinTouch,
+			height: ButtonHeight,
 			borderRadius: Radius.control,
-			paddingHorizontal: ms(16),
+			flexDirection: 'row',
+			gap: 8,
 			alignItems: 'center',
 			justifyContent: 'center'
 		},
 		primary: { backgroundColor: color.Primary },
-		secondary: { backgroundColor: color.Surface, borderWidth: 1, borderColor: color.Border },
+		tonal: { backgroundColor: color.PrimarySoft },
 		quiet: { backgroundColor: 'transparent' },
-		disabled: { opacity: 0.45 },
-		pressed: { transform: [{ scale: 0.98 }], opacity: 0.9 },
-		text: { ...font.semibold, fontSize: ms(15) },
-		onFill: { color: color.OnPrimary },
-		onSurface: { color: color.Primary }
+		danger: { backgroundColor: color.DangerSoft },
+		disabled: { opacity: 0.4 },
+		label: { ...Type.headline }
 	});
