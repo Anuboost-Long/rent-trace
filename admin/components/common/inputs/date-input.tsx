@@ -71,6 +71,7 @@ const navButtonClassName = clsx(
   "hover:bg-muted focus-visible:outline-2 focus-visible:outline-brand-border",
 );
 
+const HIDDEN_STYLE: CSSProperties = { visibility: "hidden" };
 const PICKER_GAP = 4;
 const VIEWPORT_MARGIN = 8;
 
@@ -84,7 +85,9 @@ const pickerStyle = (
   const openUp =
     rect.bottom + PICKER_GAP + height > window.innerHeight &&
     rect.top - PICKER_GAP - height >= VIEWPORT_MARGIN;
-  const top = openUp ? rect.top - height - PICKER_GAP : rect.bottom + PICKER_GAP;
+  const top = openUp
+    ? rect.top - height - PICKER_GAP
+    : rect.bottom + PICKER_GAP;
   const left = Math.min(
     Math.max(VIEWPORT_MARGIN, rect.left),
     Math.max(VIEWPORT_MARGIN, window.innerWidth - width - VIEWPORT_MARGIN),
@@ -113,9 +116,8 @@ export default function DateInput({
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(defaultValue);
   const [view, setView] = useState<View>("days");
-  const [floatingStyle, setFloatingStyle] = useState<CSSProperties>({
-    visibility: "hidden",
-  });
+  const [floatingStyle, setFloatingStyle] =
+    useState<CSSProperties>(HIDDEN_STYLE);
 
   useEffect(() => {
     if (!open) return;
@@ -134,10 +136,7 @@ export default function DateInput({
   }, [open, focused, view]);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setFloatingStyle({ visibility: "hidden" });
-      return;
-    }
+    if (!open) return;
     const place = () => {
       const trigger = triggerRef.current;
       const picker = pickerRef.current;
@@ -284,7 +283,7 @@ export default function DateInput({
         <div
           ref={pickerRef}
           id={`${id}-calendar`}
-          style={floatingStyle}
+          style={open ? floatingStyle : HIDDEN_STYLE}
           className="fixed z-50 w-72 rounded-lg border border-default bg-background p-3 shadow-medium"
         >
           <div className="mb-2 flex items-center justify-between">

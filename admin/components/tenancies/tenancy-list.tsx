@@ -35,7 +35,7 @@ const COPY = {
 const first = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : undefined;
 
-const columnsFor = (audience: TenancyAudience): Column<TenancySummary>[] => [
+const columnsFor = (): Column<TenancySummary>[] => [
   {
     header: "Tenancy",
     cell: (tenancy) => (
@@ -119,7 +119,7 @@ async function TenancyList({ audience, searchParams }: TenancyListProp) {
         <>
           <DataTable
             caption="Tenancies"
-            columns={columnsFor(audience)}
+            columns={columnsFor()}
             rows={data.results}
             rowKey={(tenancy) => tenancy.id}
             rowHref={(tenancy) => TenancyRoutes[audience].detail(tenancy.id)}
