@@ -65,7 +65,7 @@ export default function ConfirmDialog({
       ref={dialogRef}
       onClose={onCancel}
       aria-labelledby="confirm-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-default bg-background p-0 text-left text-foreground shadow-medium backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md overflow-visible rounded-xl border border-default bg-background p-0 text-left text-foreground shadow-medium backdrop:bg-black/40"
     >
       <div className="p-6">
         <h2 id="confirm-title" className="text-section">

@@ -23,7 +23,14 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 import {
   ErrorClassName,
@@ -64,6 +71,27 @@ const navButtonClassName = clsx(
   "hover:bg-muted focus-visible:outline-2 focus-visible:outline-brand-border",
 );
 
+const PICKER_GAP = 4;
+const VIEWPORT_MARGIN = 8;
+
+const pickerStyle = (
+  trigger: HTMLElement,
+  picker: HTMLElement,
+): CSSProperties => {
+  const rect = trigger.getBoundingClientRect();
+  const height = picker.offsetHeight;
+  const width = picker.offsetWidth;
+  const openUp =
+    rect.bottom + PICKER_GAP + height > window.innerHeight &&
+    rect.top - PICKER_GAP - height >= VIEWPORT_MARGIN;
+  const top = openUp ? rect.top - height - PICKER_GAP : rect.bottom + PICKER_GAP;
+  const left = Math.min(
+    Math.max(VIEWPORT_MARGIN, rect.left),
+    Math.max(VIEWPORT_MARGIN, window.innerWidth - width - VIEWPORT_MARGIN),
+  );
+  return { top, left };
+};
+
 export default function DateInput({
   name,
   label,
@@ -78,12 +106,16 @@ export default function DateInput({
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const pickerRef = useRef<HTMLDivElement>(null);
   const focusedDayRef = useRef<HTMLButtonElement>(null);
   const moveFocusToDay = useRef(false);
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(defaultValue);
   const [view, setView] = useState<View>("days");
+  const [floatingStyle, setFloatingStyle] = useState<CSSProperties>({
+    visibility: "hidden",
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -100,6 +132,26 @@ export default function DateInput({
     moveFocusToDay.current = false;
     focusedDayRef.current?.focus();
   }, [open, focused, view]);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setFloatingStyle({ visibility: "hidden" });
+      return;
+    }
+    const place = () => {
+      const trigger = triggerRef.current;
+      const picker = pickerRef.current;
+      if (!trigger || !picker) return;
+      setFloatingStyle(pickerStyle(trigger, picker));
+    };
+    place();
+    window.addEventListener("resize", place);
+    document.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      document.removeEventListener("scroll", place, true);
+    };
+  }, [open, view, focused]);
 
   const isBeforeMin = (iso: string) => min !== undefined && iso < min;
 
@@ -230,8 +282,10 @@ export default function DateInput({
       </button>
       {open && (
         <div
+          ref={pickerRef}
           id={`${id}-calendar`}
-          className="absolute top-full z-20 mt-1 w-72 rounded-lg border border-default bg-background p-3"
+          style={floatingStyle}
+          className="fixed z-50 w-72 rounded-lg border border-default bg-background p-3 shadow-medium"
         >
           <div className="mb-2 flex items-center justify-between">
             <button

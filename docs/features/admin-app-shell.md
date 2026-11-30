@@ -1,5 +1,11 @@
 # Admin app shell
 
+## Status — 1 December 2026 (date picker overlay)
+
+The month calendar on DateInput is `position: fixed`, so it overlays a confirm dialog instead of
+stretching the dialog. Checked on the admin new-tenancy form in Chrome; evidence and condition
+dialogs use the same input.
+
 ## Status — 30 November 2026 (collapsed account menu)
 
 The account dropdown keeps labelled rows (Account settings, Log out) when the sidebar is collapsed;
@@ -68,7 +74,7 @@ navigation and permissions, built from shared components.
 - **Shared components** (`components/common/`): button, text, select, check,
   radio, text-area, combobox and date inputs (the date input is our own month
   calendar, not the browser's; it keeps its value in a hidden field and takes a
-  `min` date), data table with pagination, confirm
+  `min` date; the calendar overlays its field and any dialog behind it), data table with pagination, confirm
   dialog, loading host, modal, spinner and skeletons.
 - **Loading:** a global loading state (`useLoading`, `api/services/loading/`)
   plus route-level `loading.tsx` skeletons.

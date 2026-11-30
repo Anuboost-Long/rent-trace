@@ -128,7 +128,7 @@ export default function SidebarProfile({
                 isAdmin ? "text-on-brand/75" : "text-fg-tertiary",
               )}
             >
-              {user.email}asf
+              {user.email}
             </span>
           </span>
           <ChevronsUpDown
