@@ -70,7 +70,7 @@ async function UserDetailContent({
   const details: [string, ReactNode][] = [
     ["Phone", user.phone_number ?? "—"],
     [
-      "Two-step sign-in",
+      "Two-step verification",
       user.has_authenticator ? "Authenticator set up" : "Not set up",
     ],
     [
@@ -78,9 +78,9 @@ async function UserDetailContent({
       <LocalTime key="Email verified" iso={user.email_verified_at} />,
     ],
     [
-      "Last log in",
+      "Last sign-in",
       user.last_login_at ? (
-        <LocalTime key="Last log in" iso={user.last_login_at} withTime />
+        <LocalTime key="Last sign-in" iso={user.last_login_at} withTime />
       ) : (
         "Never"
       ),
@@ -98,9 +98,16 @@ async function UserDetailContent({
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="flex flex-col gap-5">
           <header className="relative overflow-hidden rounded-xl border border-default bg-background p-5 sm:p-7">
-            <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brand" />
+            <div
+              aria-hidden
+              className="absolute inset-y-0 left-0 w-1 bg-brand"
+            />
             <div className="flex flex-wrap items-start gap-4">
-              <Avatar firstName={user.first_name} lastName={user.last_name} className="size-16 text-section" />
+              <Avatar
+                firstName={user.first_name}
+                lastName={user.last_name}
+                className="size-16 text-section"
+              />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                   <h1 className="text-display break-words">{name}</h1>
@@ -108,7 +115,8 @@ async function UserDetailContent({
                 </div>
                 <p className="mt-1 break-all text-fg-secondary">{user.email}</p>
                 <p className="mt-3 text-body-sm text-fg-secondary">
-                  {role} · {signInMethod(user)} · Joined <LocalTime iso={user.created_at} />
+                  {role} · {signInMethod(user)} · Joined{" "}
+                  <LocalTime iso={user.created_at} />
                 </p>
               </div>
             </div>

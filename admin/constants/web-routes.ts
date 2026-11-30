@@ -6,6 +6,7 @@ export const Route = {
   listing: (id: number) => `/properties/${id}`,
   tenant: {
     index: "/tenant",
+    account: "/tenant/account",
     tenancies: "/tenant/tenancies",
     tenancy: (id: number) => `/tenant/tenancies/${id}`,
     requests: "/tenant/requests",

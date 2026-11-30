@@ -6,20 +6,20 @@ import { Suspense } from "react";
 
 import SignInForm from "./sign-in-form";
 
-export const metadata: Metadata = { title: "Log in · RentTrace" };
+export const metadata: Metadata = { title: "Sign in · RentTrace" };
 
 export default function SignInPage({
   searchParams,
 }: PageProps<"/auth/sign-in">) {
   return (
     <AuthCard
-      heading="Log in"
+      heading="Sign in"
       message="Your tenancy records, agreements and requests in one place."
     >
       <Suspense>
         <RedirectAwareForm searchParams={searchParams} />
       </Suspense>
-      <GoogleSignIn label="Log in with Google" />
+      <GoogleSignIn label="Sign in with Google" />
     </AuthCard>
   );
 }

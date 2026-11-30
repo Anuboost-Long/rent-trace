@@ -26,7 +26,7 @@ export default function TokensPage({
       <div className="mb-6">
         <h1 className="text-heading">Access tokens</h1>
         <p className="mt-1 text-fg-secondary">
-          Every signed-in session. Revoking one signs that device out straight
+          Every signed-in session. Revoking one logs that device out straight
           away.
         </p>
       </div>

@@ -47,7 +47,7 @@ export default function SignInForm({
           <p className="font-semibold">Your session ended</p>
           <p className="mt-1">
             For security, sessions end after a period of inactivity or when your
-            permissions change. Log in again to continue.
+            permissions change. Sign in again to continue.
           </p>
         </div>
       )}
@@ -74,7 +74,7 @@ export default function SignInForm({
       )}
       {notice && <p role="status">{notice}</p>}
       <Button type="submit" pending={pending}>
-        {pending ? "Logging in…" : "Log in"}
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
       {error?.status === EMAIL_UNVERIFIED && (
         <Button

@@ -57,7 +57,7 @@ endpoints covers every profile.
   `services/set_profile_picture.py`, `remove_profile_picture.py`, `open_profile_picture.py`,
   `services/shared/relations.py` and `pictures.py`, `views.py`, `resources/user.py`,
   `tests/test_profile_picture.py`).
-- Admin app: `app/(app)/account/profile-section.tsx`, `hooks/form/useUpdateProfile.ts`,
+- Admin app: `components/account/profile-section.tsx` (on `/account`, and `/tenant/account` for tenants), `hooks/form/useUpdateProfile.ts`,
   `components/common/avatar.tsx`, `components/site/account-menu.tsx`, `app/profile-pictures/`, and the wireframe pages (`admin/app/tools/wireframe/`) have a "Profile picture" form and an
   "avatar" download option.
 
