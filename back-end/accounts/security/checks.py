@@ -20,12 +20,12 @@ def jwt_signing_key_length(app_configs, **kwargs):
 
 @register()
 def api_key_is_set(app_configs, **kwargs):
-    if settings.API_KEY:
+    if settings.API_KEY or settings.API_CLIENT_KEYS:
         return []
     return [
         Warning(
-            "API_KEY is empty, so every /api/ request is rejected.",
-            hint="Set API_KEY in config/.env and give the same value to the admin app.",
+            "API_KEY and API_CLIENT_KEYS are both empty, so every /api/ request is rejected.",
+            hint="Set API_KEY (or API_CLIENT_KEYS) in config/.env and give the web app its key.",
             id="accounts.W002",
         )
     ]

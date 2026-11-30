@@ -145,6 +145,7 @@ These are required: Django won't start if one is missing.
 | `REDIS_URL`                         | Cache and rate-limit store                                                              | `redis://localhost:6379/0`                |
 | `JWT_SIGNING_KEY`                   | Signs our access tokens                                                                 | Generate (section 2)                      |
 | `API_KEY`                           | Required in the `X-API-Key` header on every `/api/` request (the docs pages are exempt) | Empty: every `/api/` request is rejected  |
+| `API_CLIENT_KEYS`                   | Optional named keys, `web:abc,mobile:def`, each accepted in `X-API-Key` and shown as `client=` in the request log. Remove an entry to revoke that client | Empty: only `API_KEY` is accepted         |
 
 Optional, with defaults (see `config/.env.example`):
 

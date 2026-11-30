@@ -15,6 +15,8 @@ from pathlib import Path
 
 import environ
 
+from common.api_keys import parse_client_keys
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -203,6 +205,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 JWT_SIGNING_KEY = env("JWT_SIGNING_KEY")
 API_KEY = env("API_KEY", default="")
+API_CLIENT_KEYS = parse_client_keys(env("API_CLIENT_KEYS", default=""))
 
 WEB_APP_URL = env("WEB_APP_URL", default="http://localhost:3000")
 

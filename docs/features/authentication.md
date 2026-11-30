@@ -96,7 +96,11 @@ safely across devices, and admins get an extra two-step check.
   with a first code (backup codes shown once), then verify each session. A super
   admin skips it. Secrets are encrypted with `MFA_ENCRYPTION_KEY`.
 - **First admin:** `POST bootstrap-admin/` with `ADMIN_BOOTSTRAP_SECRET`, once.
-- **API key:** every `/api/` request needs `X-API-Key`; the docs pages are exempt.
+- **API key:** every `/api/` request needs `X-API-Key`; the docs pages are exempt. Besides `API_KEY`, the back end accepts
+  any key in `API_CLIENT_KEYS` (`web:abc,mobile:def`), one per client (added 30 Nov 2026, 12 tests in
+  `common/tests/test_api_key.py`). Removing an entry revokes just that client. The request log shows `client=<name>`, never the
+  key. A key shipped inside a mobile app can be extracted, so it limits casual misuse and lets you cut off one client; sign-in,
+  throttles and permissions still protect the data.
 - **Sign out, change password** (optionally signing out other devices), and
   `GET me/` returning roles, join date, last sign-in and effective permissions.
   In the sidebar shell, **Log out** opens a confirm dialog before the session is
