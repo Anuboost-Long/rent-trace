@@ -176,6 +176,15 @@ export const EndPoints = {
       byEndpoint(`admin/condition-corrections/${id}/`),
     decide: (id: number, action: "approve" | "reject") =>
       byEndpoint(`admin/condition-corrections/${id}/${action}/`),
+    tenant: (tenancyId: number | string) =>
+      byEndpoint(`tenant/tenancies/${tenancyId}/condition-corrections/`),
+    tenant_withdraw: (tenancyId: number | string, id: number) =>
+      byEndpoint(
+        `tenant/tenancies/${tenancyId}/condition-corrections/${id}/cancel/`,
+      ),
+    landlord: byEndpoint("landlord/condition-corrections/"),
+    landlord_withdraw: (id: number) =>
+      byEndpoint(`landlord/condition-corrections/${id}/cancel/`),
   },
   removals: {
     list: byEndpoint("admin/removal-requests/"),
@@ -183,6 +192,15 @@ export const EndPoints = {
       byEndpoint(`admin/removal-requests/${id}/`),
     decide: (id: number, action: "approve" | "reject") =>
       byEndpoint(`admin/removal-requests/${id}/${action}/`),
+    tenant: (tenancyId: number | string) =>
+      byEndpoint(`tenant/tenancies/${tenancyId}/removal-requests/`),
+    tenant_withdraw: (tenancyId: number | string, id: number) =>
+      byEndpoint(
+        `tenant/tenancies/${tenancyId}/removal-requests/${id}/cancel/`,
+      ),
+    landlord: byEndpoint("landlord/removal-requests/"),
+    landlord_withdraw: (id: number) =>
+      byEndpoint(`landlord/removal-requests/${id}/cancel/`),
   },
   reviewCases: {
     list: byEndpoint("admin/review-cases/"),

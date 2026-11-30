@@ -1,7 +1,11 @@
 "use server";
 import { EndPoints } from "@/api/api-config";
 import { ApiServiceServer } from "@/api/api-helper";
-import type { Removal, RemovalPage } from "@/types/removals/models";
+import type {
+  Removal,
+  RemovalBody,
+  RemovalPage,
+} from "@/types/removals/models";
 import { handleSSRActionError } from "@/utils/server-side-error-handler";
 
 const redirectOnUnauth = { redirectOnUnauth: true };
@@ -45,6 +49,60 @@ export const handleDecideRemoval = async (
       url: EndPoints.removals.decide(id, action),
       method: "POST",
       data: { idempotency_key: idempotencyKey, reason },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleGetMyRemovals = async (
+  tenancyId: number | string | null,
+  unitId?: number,
+) => {
+  try {
+    const data = await ApiServiceServer<Removal[]>({
+      url:
+        tenancyId === null
+          ? EndPoints.removals.landlord
+          : EndPoints.removals.tenant(tenancyId),
+      method: "GET",
+      params: tenancyId === null ? { unit_id: unitId } : undefined,
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleAskRemoval = async (
+  body: RemovalBody,
+  tenancyId?: number,
+) => {
+  try {
+    const data = await ApiServiceServer<Removal>({
+      url:
+        tenancyId === undefined
+          ? EndPoints.removals.landlord
+          : EndPoints.removals.tenant(tenancyId),
+      method: "POST",
+      data: body,
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleWithdrawRemoval = async (id: number, tenancyId?: number) => {
+  try {
+    const data = await ApiServiceServer<Removal>({
+      url:
+        tenancyId === undefined
+          ? EndPoints.removals.landlord_withdraw(id)
+          : EndPoints.removals.tenant_withdraw(tenancyId, id),
+      method: "POST",
+      data: {},
     });
     return { data, error: null };
   } catch (error) {

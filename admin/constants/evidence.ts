@@ -7,6 +7,11 @@ export const canEscalate = (report: ConditionEvidence) =>
   report.status === "EXPIRED" ||
   (report.status === "DISPUTED" && report.escalated_at === null);
 
+export const canAskToRemove = (report: ConditionEvidence) =>
+  report.status === "APPROVED" ||
+  report.status === "REJECTED" ||
+  report.status === "CANCELLED";
+
 export const evidenceLabel = (
   report: ConditionEvidence,
   audience: EvidenceAudience | "admin",

@@ -7,7 +7,12 @@ import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import Section from "@/components/common/section";
 import SurfaceList from "@/components/common/surface-list";
-import { canEscalate, evidenceLabel } from "@/constants/evidence";
+import AskAdminButtons from "@/components/requests/ask-admin-buttons";
+import {
+  canAskToRemove,
+  canEscalate,
+  evidenceLabel,
+} from "@/constants/evidence";
 import useEvidenceActions from "@/hooks/form/useEvidenceActions";
 import type { ConditionEvidence } from "@/types/evidence/models";
 import { useAtomValue } from "jotai";
@@ -22,11 +27,13 @@ import ReplyDialog from "./reply-dialog";
 type LandlordEvidenceProp = Readonly<{
   reports: ConditionEvidence[];
   audience?: "landlord" | "admin";
+  waitingIds?: number[];
 }>;
 
 export default function LandlordEvidence({
   reports,
   audience = "landlord",
+  waitingIds = [],
 }: LandlordEvidenceProp) {
   const asAdmin = audience === "admin";
   const me = useAtomValue(UserAtom);
@@ -71,6 +78,16 @@ export default function LandlordEvidence({
             <ItemRow
               actions={
                 <>
+                  {!asAdmin && canAskToRemove(report) && (
+                    <AskAdminButtons
+                      recordId={report.record_id}
+                      title={report.title}
+                      description={report.description}
+                      canCorrect={report.status === "APPROVED"}
+                      canRemove
+                      waiting={waitingIds.includes(report.record_id)}
+                    />
+                  )}
                   {!asAdmin && canEscalate(report) && (
                     <Button
                       variant="quiet"

@@ -22,6 +22,7 @@ export type ConditionEvidence = {
   title: string;
   description: string | null;
   observed_at: string;
+  record_id: number;
   unit_id: number;
   tenancy_id: number;
   author: string;

@@ -1,5 +1,7 @@
+import { handleGetMyCorrections } from "@/api/services/corrections/serve-action";
 import { handleGetTenantDocuments } from "@/api/services/documents/serve-action";
 import { handleGetMyEvidence } from "@/api/services/evidence/serve-action";
+import { handleGetMyRemovals } from "@/api/services/removals/serve-action";
 import { handleGetMyTenancy } from "@/api/services/tenancies/serve-action";
 import TenantConditions from "@/components/conditions/tenant-conditions";
 import TenantEvidence from "@/components/conditions/tenant-evidence";
@@ -7,6 +9,8 @@ import DocumentsSection from "@/components/documents/documents-section";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
 import { DetailSkeleton } from "@/components/layout/page-skeletons";
 import TenantProviders from "@/components/providers/tenant-providers";
+import RequestsSection from "@/components/requests/requests-section";
+import { waitingRecordIds } from "@/components/requests/waiting-records";
 import { UnitTypeLabel } from "@/constants/properties";
 import { TenantTenancyStatusLabel } from "@/constants/tenancies";
 import { Route } from "@/constants/web-routes";
@@ -44,6 +48,9 @@ async function MyTenancyDetail({ params }: MyTenancyDetailProp) {
 
   const { data: reports } = await handleGetMyEvidence(tenancy.id);
   const { data: documents } = await handleGetTenantDocuments(tenancy.id);
+  const corrections = (await handleGetMyCorrections(tenancy.id)).data ?? [];
+  const removals = (await handleGetMyRemovals(tenancy.id)).data ?? [];
+  const waitingIds = waitingRecordIds(corrections, removals);
 
   const details: [string, string][] = [
     ["Status", TenantTenancyStatusLabel[tenancy.status]],
@@ -122,12 +129,25 @@ async function MyTenancyDetail({ params }: MyTenancyDetailProp) {
         />
       )}
 
-      <TenantConditions notes={tenancy.unit_conditions} />
+      <TenantConditions
+        notes={tenancy.unit_conditions}
+        tenancyId={tenancy.id}
+        canAsk={tenancy.is_current}
+        waitingIds={waitingIds}
+      />
 
       <TenantEvidence
         tenancyId={tenancy.id}
         reports={reports ?? []}
         canReport={tenancy.is_current}
+        waitingIds={waitingIds}
+      />
+
+      <RequestsSection
+        corrections={corrections}
+        removals={removals}
+        mySide="TENANT"
+        tenancyId={tenancy.id}
       />
 
       <TermHistory changes={tenancy.term_history} />
