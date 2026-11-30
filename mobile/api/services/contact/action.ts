@@ -18,7 +18,21 @@ export const handleGetContactRequests = async () => {
 };
 
 export const handleSendContactRequest = async (body: SendContactBody) => {
-	const result = await ApiService({ url: EndPoints.contact_list, method: 'POST', data: body });
+	const result = await ApiService({
+		url: EndPoints.contact_list,
+		method: 'POST',
+		data: body
+	});
+	if (isException(result)) return result;
+	await handleGetContactRequests();
+	return null;
+};
+
+export const handleCancelContactRequest = async (id: number) => {
+	const result = await ApiService({
+		url: EndPoints.contact_cancel(id),
+		method: 'POST'
+	});
 	if (isException(result)) return result;
 	await handleGetContactRequests();
 	return null;

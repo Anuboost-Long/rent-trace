@@ -10,6 +10,7 @@ export type PersistProp = {
 	refresh_token: string | null;
 	profile: User | null;
 	theme: ThemeChoice;
+	notifications_enabled: boolean;
 };
 
 export const PersistAtom = atom<PersistProp>({
@@ -18,5 +19,6 @@ export const PersistAtom = atom<PersistProp>({
 	token: null,
 	refresh_token: null,
 	profile: null,
-	theme: 'system'
+	theme: 'system',
+	notifications_enabled: true
 });

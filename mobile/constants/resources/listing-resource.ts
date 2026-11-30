@@ -19,7 +19,7 @@ export const UnitTypeLabel: Record<string, string> = {
 };
 
 export const OccupancyLabel: Record<string, string> = {
-	VACANT: 'Available',
+	VACANT: 'Available now',
 	PARTIALLY_OCCUPIED: 'Partly occupied',
 	OCCUPIED: 'Occupied',
 	UNAVAILABLE: 'Unavailable'

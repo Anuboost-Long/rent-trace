@@ -1,9 +1,9 @@
-import { Space } from '@/constants/dimension';
+import { Space, TabBarGap, TabBarHeight } from '@/constants/dimension';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ms } from 'react-native-size-matters';
 
 type ContainerProp = {
@@ -12,6 +12,8 @@ type ContainerProp = {
 	refreshing?: boolean;
 	footer?: ReactNode;
 	edges?: ('top' | 'bottom')[];
+	/** Leaves room at the bottom for the floating tab bar. */
+	underTabBar?: boolean;
 };
 
 export default function Container({
@@ -19,14 +21,17 @@ export default function Container({
 	onRefresh,
 	refreshing = false,
 	footer,
-	edges = []
+	edges = [],
+	underTabBar = false
 }: Readonly<ContainerProp>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
+	const { bottom } = useSafeAreaInsets();
+	const tabBarSpace = TabBarHeight + TabBarGap + bottom + 24;
 
 	return (
 		<SafeAreaView style={themeStyle.screen} edges={edges}>
 			<ScrollView
-				contentContainerStyle={themeStyle.content}
+				contentContainerStyle={[themeStyle.content, underTabBar && { paddingBottom: tabBarSpace }]}
 				keyboardShouldPersistTaps="handled"
 				showsVerticalScrollIndicator={false}
 				refreshControl={

@@ -35,3 +35,7 @@ export const paddedForIcon = (base: number, icon: boolean, iconAt: 'start' | 'en
 	paddingStart: icon && iconAt === 'start' ? base / 2 : base,
 	paddingEnd: icon && iconAt === 'end' ? base / 2 : base
 });
+
+/** The floating tab bar: its height and the gap between it and the screen's bottom edge. */
+export const TabBarHeight = 68;
+export const TabBarGap = 8;

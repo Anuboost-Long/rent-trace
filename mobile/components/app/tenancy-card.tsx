@@ -17,58 +17,59 @@ type TenancyCardProp = { tenancy: MyTenancy; onPress?: () => void };
 
 const placeName = (tenancy: MyTenancy) => tenancy.property.name ?? tenancy.property.address_line_1;
 
-function Fact({ label, value }: Readonly<{ label: string; value: string }>) {
-	const { themeStyle } = useThemeStyle(styles);
-	return (
-		<View style={themeStyle.fact}>
-			<Text style={themeStyle.factLabel}>{label}</Text>
-			<Text style={themeStyle.factValue}>{value}</Text>
-		</View>
-	);
-}
-
 export default function TenancyCard({ tenancy, onPress }: Readonly<TenancyCardProp>) {
 	const { themeStyle } = useThemeStyle(styles);
 	const { current, total } = TimeHelper.monthsBetween(tenancy.start_date, tenancy.end_date);
 	const fraction = TimeHelper.progress(tenancy.start_date, tenancy.end_date);
+	const month = total ? `Month ${Math.min(current, total)} of ${total}` : null;
 
 	return (
-		<Card onPress={onPress} accessibilityLabel={`Tenancy at ${placeName(tenancy)}`}>
-			<View style={themeStyle.top}>
-				<StatusPill
-					label={TenancyStatusLabel[tenancy.status]}
-					tone={TenancyStatusTone[tenancy.status]}
-				/>
-				{tenancy.is_current && total ? (
-					<Text style={themeStyle.month}>{`Month ${Math.min(current, total)} of ${total}`}</Text>
-				) : null}
-			</View>
-			<View>
+		<Card padded={false} onPress={onPress} accessibilityLabel={`Tenancy at ${placeName(tenancy)}`}>
+			<View style={themeStyle.home}>
+				<View style={themeStyle.meta}>
+					<StatusPill
+						label={TenancyStatusLabel[tenancy.status]}
+						tone={TenancyStatusTone[tenancy.status]}
+					/>
+					{tenancy.is_current && month ? <Text style={themeStyle.month}>{month}</Text> : null}
+				</View>
 				<Text style={themeStyle.name}>{placeName(tenancy)}</Text>
 				<Text
 					style={themeStyle.address}
-				>{`${tenancy.unit.name}, ${tenancy.property.suburb} ${tenancy.property.state} ${tenancy.property.postcode}`}</Text>
+				>{`${tenancy.unit.name} · ${tenancy.property.suburb} ${tenancy.property.state} ${tenancy.property.postcode}`}</Text>
 			</View>
-			{tenancy.end_date ? (
-				<View>
-					<View
-						accessibilityRole="progressbar"
-						accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
-						style={themeStyle.track}
-					>
-						<View style={[themeStyle.fill, { width: `${fraction * 100}%` }]} />
-					</View>
-					<View style={themeStyle.dates}>
-						<Text style={themeStyle.date}>{TimeHelper.formatDate(tenancy.start_date)}</Text>
-						<Text style={themeStyle.date}>{TimeHelper.formatDate(tenancy.end_date)}</Text>
-					</View>
+
+			<View style={themeStyle.financials}>
+				<View style={themeStyle.rent}>
+					<Text style={themeStyle.label}>RENT</Text>
+					<Text style={themeStyle.rentValue}>
+						{formatRent(tenancy.rent_amount, tenancy.rent_frequency)}
+					</Text>
 				</View>
-			) : (
-				<Text style={themeStyle.date}>{`From ${TimeHelper.formatDate(tenancy.start_date)}`}</Text>
-			)}
-			<View style={themeStyle.facts}>
-				<Fact label="Rent" value={formatRent(tenancy.rent_amount, tenancy.rent_frequency)} />
-				<Fact label="Bond" value={formatMoney(tenancy.bond_amount)} />
+				<View style={themeStyle.bond}>
+					<Text style={themeStyle.label}>BOND</Text>
+					<Text style={themeStyle.bondValue}>{formatMoney(tenancy.bond_amount)}</Text>
+				</View>
+			</View>
+
+			<View style={themeStyle.term}>
+				{tenancy.end_date ? (
+					<>
+						<View
+							accessibilityRole="progressbar"
+							accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
+							style={themeStyle.track}
+						>
+							<View style={[themeStyle.fill, { width: `${fraction * 100}%` }]} />
+						</View>
+						<View style={themeStyle.dates}>
+							<Text style={themeStyle.date}>{TimeHelper.formatDate(tenancy.start_date)}</Text>
+							<Text style={themeStyle.date}>{TimeHelper.formatDate(tenancy.end_date)}</Text>
+						</View>
+					</>
+				) : (
+					<Text style={themeStyle.date}>{`From ${TimeHelper.formatDate(tenancy.start_date)}`}</Text>
+				)}
 			</View>
 		</Card>
 	);
@@ -76,22 +77,39 @@ export default function TenancyCard({ tenancy, onPress }: Readonly<TenancyCardPr
 
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
-		top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+		home: { padding: 18, gap: 4 },
+		meta: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'space-between',
+			marginBottom: 6
+		},
 		month: { ...Type.footnote, color: color.TextSecondary },
 		name: { ...Type.title, color: color.Text },
-		address: { ...Type.callout, color: color.TextSecondary, marginTop: 2 },
-		track: { height: 6, borderRadius: 3, backgroundColor: color.SurfaceMuted, overflow: 'hidden' },
-		fill: { height: '100%', backgroundColor: color.Primary },
-		dates: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-		date: { ...Type.footnote, color: color.TextSecondary },
-		facts: {
+		address: { ...Type.callout, color: color.TextSecondary },
+		financials: {
 			flexDirection: 'row',
-			gap: 16,
-			paddingTop: 12,
+			paddingHorizontal: 18,
+			paddingVertical: 14,
+			backgroundColor: color.SurfaceMuted,
 			borderTopWidth: StyleSheet.hairlineWidth,
-			borderTopColor: color.Border
+			borderBottomWidth: StyleSheet.hairlineWidth,
+			borderColor: color.Border
 		},
-		fact: { flex: 1, gap: 2 },
-		factLabel: { ...Type.footnote, color: color.TextSecondary },
-		factValue: { ...Type.bodyStrong, color: color.Text }
+		rent: { flex: 1, gap: 3 },
+		bond: {
+			flex: 1,
+			gap: 3,
+			paddingLeft: 16,
+			borderLeftWidth: StyleSheet.hairlineWidth,
+			borderLeftColor: color.Border
+		},
+		label: { ...Type.caption, color: color.TextTertiary, fontWeight: '600', letterSpacing: 0.8 },
+		rentValue: { ...Type.headline, color: color.Primary },
+		bondValue: { ...Type.bodyStrong, color: color.Text },
+		term: { paddingHorizontal: 18, paddingVertical: 14, gap: 8 },
+		track: { height: 5, borderRadius: 3, backgroundColor: color.SurfaceMuted, overflow: 'hidden' },
+		fill: { height: '100%', backgroundColor: color.Primary },
+		dates: { flexDirection: 'row', justifyContent: 'space-between' },
+		date: { ...Type.footnote, color: color.TextSecondary }
 	});

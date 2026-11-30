@@ -21,7 +21,7 @@ const back = () => {
 	if (router.canGoBack()) {
 		router.back();
 	} else {
-		replace({ pathname: ScreenRoutes.Tab.browse_screen });
+		replace({ pathname: ScreenRoutes.Tab.explore_screen });
 	}
 };
 
@@ -42,7 +42,7 @@ const authNavigate = ({ pathname, params }: Navigation) => {
 /** After signing in: back to where the person was, or the Browse tab. */
 const afterSignIn = (redirect?: string) => {
 	if (redirect) router.dismissTo(redirect as never);
-	else router.dismissTo(ScreenRoutes.Tab.browse_screen as never);
+	else router.dismissTo(ScreenRoutes.Tab.explore_screen as never);
 };
 
 export const NavigationHelper = {

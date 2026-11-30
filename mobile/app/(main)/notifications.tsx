@@ -11,15 +11,17 @@ import ListRow from '@/components/common/list-row';
 import SectionTitle from '@/components/common/section-title';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Radius } from '@/constants/dimension';
+import { tenantNotificationRoute } from '@/constants/resources/notification-resource';
 import useAppData from '@/hooks/useAppData';
 import useSession from '@/hooks/useSession';
+import { NavigationHelper } from '@/utils/navigation-helper';
 import { TimeHelper } from '@/utils/time-helper';
 import { Bell } from 'phosphor-react-native';
 import { StyleSheet, View } from 'react-native';
 
 const GROUPS = ['Today', 'This week', 'Earlier'];
 
-export default function AlertsScreen() {
+export default function NotificationsScreen() {
 	const { isAuthenticated, isTenant } = useSession();
 	const { notification, refresh, refreshing } = useAppData(isTenant);
 	const firstLoad = notification.loading && notification.items.length === 0;
@@ -28,7 +30,7 @@ export default function AlertsScreen() {
 		return (
 			<Container>
 				<LoginGate
-					title="Log in to see your alerts"
+					title="Log in to see your notifications"
 					message="Updates about your tenancy, repairs and papers show up here."
 					icon={Bell}
 				/>
@@ -42,7 +44,7 @@ export default function AlertsScreen() {
 	})).filter(({ items }) => items.length > 0);
 
 	return (
-		<Container onRefresh={refresh} refreshing={refreshing && !firstLoad}>
+		<Container edges={['bottom']} onRefresh={refresh} refreshing={refreshing && !firstLoad}>
 			{notification.error ? (
 				<Banner title={notification.error} actionLabel="Try again" onAction={refresh} />
 			) : null}
@@ -55,7 +57,7 @@ export default function AlertsScreen() {
 			{!firstLoad && notification.items.length === 0 && !notification.error ? (
 				<EmptyState
 					icon={Bell}
-					title="No alerts yet"
+					title="No notifications yet"
 					message="Updates about your tenancy, repairs and papers show up here."
 				/>
 			) : null}
@@ -79,7 +81,13 @@ export default function AlertsScreen() {
 									.filter(Boolean)
 									.join('\n')}
 								unread={item.read_at === null}
-								onPress={() => handleMarkNotificationRead(item.id)}
+								onPress={async () => {
+									await handleMarkNotificationRead(item.id);
+									const route = isTenant
+										? tenantNotificationRoute(item.kind, item.subject_id)
+										: null;
+									if (route) NavigationHelper.push({ pathname: route });
+								}}
 							/>
 						))}
 					</ListGroup>

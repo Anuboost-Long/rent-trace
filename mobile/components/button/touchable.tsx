@@ -11,7 +11,7 @@ import {
 	ViewStyle
 } from 'react-native';
 
-export type TouchableFeedback = 'fade' | 'scale' | 'row';
+export type TouchableFeedback = 'fade' | 'dim' | 'scale' | 'row';
 
 type RenderState = { pressed: boolean; busy: boolean };
 
@@ -80,6 +80,7 @@ export default function Touchable({
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
 		fade: { opacity: 0.55 },
+		dim: { opacity: 0.85 },
 		scale: { opacity: 0.92, transform: [{ scale: 0.97 }] },
 		row: { backgroundColor: color.SurfaceMuted }
 	});

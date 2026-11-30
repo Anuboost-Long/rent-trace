@@ -13,6 +13,8 @@ type ListRowProp = {
 	subtitle?: string;
 	value?: string;
 	icon?: Icon;
+	/** Replaces the icon tile, for a thumbnail or avatar. */
+	leading?: ReactNode;
 	unread?: boolean;
 	trailing?: ReactNode;
 	onPress?: () => void | Promise<unknown>;
@@ -24,6 +26,7 @@ export default function ListRow({
 	subtitle,
 	value,
 	icon,
+	leading,
 	unread,
 	trailing,
 	onPress,
@@ -41,7 +44,7 @@ export default function ListRow({
 		>
 			{({ busy }) => (
 				<>
-					{icon ? <IconTile icon={icon} /> : null}
+					{leading ?? (icon ? <IconTile icon={icon} /> : null)}
 					<View style={themeStyle.text}>
 						<Text
 							style={[themeStyle.title, unread && themeStyle.titleUnread]}
@@ -79,5 +82,10 @@ const styles = (color: ThemeColors) =>
 		titleUnread: { fontWeight: '600' },
 		subtitle: { ...Type.footnote, color: color.TextSecondary },
 		value: { ...Type.callout, color: color.TextSecondary },
-		unread: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.Primary }
+		unread: {
+			width: 10,
+			height: 10,
+			borderRadius: 5,
+			backgroundColor: color.Primary
+		}
 	});

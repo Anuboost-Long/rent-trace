@@ -15,31 +15,38 @@ type FadingScrollProp = {
 	children: ReactNode;
 	gap?: number;
 	edgeWidth?: number;
+	/** How far the row bleeds past its parent on each side; match the parent's padding. */
+	inset?: number;
+	/** The colour the row sits on, so the fade blends in. */
+	fadeColor?: string;
 };
 
 const THRESHOLD = 4;
 
 /**
- * A horizontal row that runs to the edges of the screen and fades out where more is hidden: the
+ * A horizontal row that runs to the edges of its container and fades out where more is hidden: the
  * trailing edge while there is more to the right, the leading edge once it has been scrolled.
  */
 export default function FadingScroll({
 	children,
 	gap = 8,
-	edgeWidth = 36
+	edgeWidth = 36,
+	inset = Space.screen,
+	fadeColor
 }: Readonly<FadingScrollProp>) {
 	const { colors } = useTheme();
+	const base = fadeColor ?? colors.Background;
 	const [viewport, setViewport] = useState(0);
 	const [content, setContent] = useState(0);
 	const [offset, setOffset] = useState(0);
 
 	const hiddenAtStart = offset > THRESHOLD;
 	const hiddenAtEnd = content - viewport - offset > THRESHOLD;
-	const clear = `${colors.Background}00`;
+	const clear = `${base}00`;
 
 	return (
 		<View
-			style={styles.wrap}
+			style={{ marginHorizontal: -inset }}
 			onLayout={(event: LayoutChangeEvent) => setViewport(event.nativeEvent.layout.width)}
 		>
 			<ScrollView
@@ -50,14 +57,14 @@ export default function FadingScroll({
 				onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) =>
 					setOffset(event.nativeEvent.contentOffset.x)
 				}
-				contentContainerStyle={{ gap, paddingHorizontal: Space.screen }}
+				contentContainerStyle={{ gap, paddingHorizontal: inset }}
 			>
 				{children}
 			</ScrollView>
 			{hiddenAtStart ? (
 				<LinearGradient
 					pointerEvents="none"
-					colors={[colors.Background, clear]}
+					colors={[base, clear]}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 1, y: 0 }}
 					style={[styles.edge, styles.start, { width: edgeWidth }]}
@@ -66,7 +73,7 @@ export default function FadingScroll({
 			{hiddenAtEnd ? (
 				<LinearGradient
 					pointerEvents="none"
-					colors={[clear, colors.Background]}
+					colors={[clear, base]}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 1, y: 0 }}
 					style={[styles.edge, styles.end, { width: edgeWidth }]}
@@ -77,7 +84,6 @@ export default function FadingScroll({
 }
 
 const styles = StyleSheet.create({
-	wrap: { marginHorizontal: -Space.screen },
 	edge: { position: 'absolute', top: 0, bottom: 0 },
 	start: { left: 0 },
 	end: { right: 0 }

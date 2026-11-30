@@ -2,7 +2,7 @@
 
 ## Status — 27 November 2026
 
-API built, plus the Account page. Back end: 9 tests pass in `accounts/tests/test_profile_picture.py`, and the accounts,
+API built, plus the Account page. The mobile profile editor is being refined to use a compact avatar camera control and text-only removal action. Back end: 9 tests pass in `accounts/tests/test_profile_picture.py`, and the accounts,
 users and access suites still pass (219); ruff, migration check and OpenAPI validation are clean. In
 Chrome on a production build, as a tenant: the wireframe form uploaded a picture, the profile then
 showed `picture_id`, and the image downloaded as a PNG of the right size. **Not seen:** as a landlord or
@@ -60,6 +60,8 @@ endpoints covers every profile.
 - Admin app: `app/(app)/account/profile-section.tsx`, `hooks/form/useUpdateProfile.ts`,
   `components/common/avatar.tsx`, `components/site/account-menu.tsx`, `app/profile-pictures/`, and the wireframe pages (`admin/app/tools/wireframe/`) have a "Profile picture" form and an
   "avatar" download option.
+- Mobile app: `mobile/app/(main)/edit-profile.tsx`, `mobile/components/common/avatar.tsx`,
+  `mobile/api/services/auth/action.ts`.
 
 ## Not done
 

@@ -1,31 +1,36 @@
 # Mobile tenancy
 
-## Status — 30 November 2026
+## Status — 1 December 2026
 
-Built for tenants. The data and the first version were seen in Chrome against the real back end; the screen was then restyled in the new
-design and has not been looked at again. **Not exercised:** switching between several tenancies and the empty state.
+Tenancy detail has four tabs and the tenant actions the web page has, apart from the ones listed under Not done. Seen in Chrome against the real back end: the tabs, the people and tradespeople, the paper detail sheet with its version history and file icons, and a condition report sheet with its photo preview and question and answer thread. **Not exercised:** answering a rent or bond change, confirming or flagging a paper, uploading a paper or version, sending a housemate request, reporting a condition, replying, withdrawing, asking an admin, correction and removal requests, and accepting an invitation (each changes real data or sends email).
 
 ## Goal
 
-A tenant sees their tenancy at a glance: where, how long, rent and bond, who is on it and what the landlord shared about the condition.
+A tenant sees every tenancy they are in, and opens one to see: where, how long, rent and bond, who is on it and what the landlord shared about the condition.
 
 ## How it works
 
-- **Tenancy** (`/tenancy`, tenants only; guests see the log in gate, landlords do not get the tab). Header "Your tenancy" from the navigator.
-- A fading row of chips switches tenancy when there is more than one. The card shows the status, month of the term, place, a progress bar
-  from start to end, and rent and bond. Under it: Details (landlord, reference, joined), People (names, primary tenant marked) and
-  Condition of the unit (the notes the landlord chose to share, or an empty state).
-- States: skeletons on first load, an error banner with Try again, "No tenancy yet" with a Browse rentals button, pull to refresh. People and
-  condition notes show a skeleton until the detail loads.
-- Browse also shows a card to this tab for a tenant with a tenancy.
+- **Tenancy tab** (`/tenancy`, tenants only; guests see the log in gate, landlords do not get the tab). Header "Your tenancies". It groups
+  current homes separately from earlier tenancies. Each card uses one home-summary surface: place and status, then rent and bond, then
+  term progress. Tapping a card
+  pushes the detail screen.
+- **Tenancy detail** (`/tenancy/[id]`, pushed over the tabs, header "Tenancy") opens on four tabs (`TabSwitcher`, the web app's underline tab bar: text tabs on a thin line, a count badge beside a tab that needs you, and one underline that slides and resizes to the selected tab in about 300 ms). Switching tabs slides the content sideways (about 280 ms): the old tab leaves the way the new one comes from, following the tab order, clipped to the screen, and it respects reduced motion. A waiting rent or bond change always shows above them. It loads the tenancy list itself, so a notification or link opens it directly.
+  - **Overview:** Report an issue (active tenancies), your home (unit, type, address, landlord), the agreement (rent, bond, start, end, reference, joined) and the rent and bond history.
+  - **People:** current tenants, the housemate requests you made (Withdraw), **Invite a housemate**, and the landlord's **Tradespeople**.
+  - **Papers:** each with its first file as a preview (images show a thumbnail, other files a file icon). Tap a paper for its versions and files (tap a file to open or share it). **Upload a paper** (notice, receipt or other, with a file, title, optional date and note), **Add a new version** to a paper you uploaded, **Confirm** or **Flag a problem** when it waits on you, and **Ask an admin to decide** when it was flagged or expired.
+  - **Condition:** the landlord's shared notes with **Correct** (ask for a correction), **Conditions you reported** with **Report a condition** (title, detail, date, photos), and **Your requests** (corrections and removals) with **Withdraw**. Tap a report for its photos, the questions and answers, and **Reply**, **Withdraw report**, **Ask an admin to decide** and **Ask to remove**.
+- **Invitations waiting for you** show at the top of the Tenancy tab with **Accept invitation**. The tab also lists Current and Earlier tenancies and links to [Mobile contact requests](mobile-contact-requests.md).
+- States on the list: skeletons on first load, an error banner with Try again, "No tenancy yet" with a Browse rentals button, pull to refresh.
+- Opening a detail also marks that tenancy as the selected one, which Records uses for its Papers list.
+- Explore shows a card to this tab for a tenant with a tenancy.
 
 ## Source locations
 
-- `mobile/app/(tabs)/tenancy.tsx`, `mobile/components/app/tenancy-card.tsx`.
-- `mobile/api/services/tenancy/`, `mobile/hooks/useAppData.ts`, `mobile/constants/resources/tenancy-resource.ts`, `mobile/@types/tenancy/`.
+- `mobile/app/(tabs)/tenancy.tsx`, `mobile/app/(main)/tenancy/[id].tsx`, `mobile/components/app/tenancy-card.tsx`.
+- `mobile/api/services/tenancy/` (`action`, `extra-action`, `extra-jotai`), `mobile/components/app/{term-change-panel,housemates-section,paper-list}.tsx`, `mobile/constants/resources/tenancy-detail-resource.ts`, `mobile/hooks/useAppData.ts`, `mobile/constants/resources/tenancy-resource.ts`, `mobile/@types/tenancy/`.
 - Web equivalents: [Tenant tenancies](tenant-tenancies.md), [Tenant area](tenant-area.md).
 
 ## Not done
 
-- Everything else on the web tenancy page: rent and bond change approval, housemates and invitations, tradespeople, papers, condition
-  evidence, corrections and removals (phases 2 and 3). Accepting an invitation.
+- Opening an invitation from an email link (needs link configuration), and declining an invitation (the API only accepts).
+- A landlord's view of any of this (phases 4 and 5).

@@ -1,11 +1,11 @@
 import useTheme from '@/core/theme/theme-context';
-import { Image, StyleSheet } from 'react-native';
+import { Image } from 'react-native';
 
 const WORDMARK_RATIO = 512 / 136;
-const HEIGHT = 40;
-
-export default function BrandMark() {
+const DEFAULT_HEIGHT = 40;
+export default function BrandMark({ height = DEFAULT_HEIGHT }: Readonly<{ height?: number }>) {
 	const { isDark } = useTheme();
+
 	return (
 		<Image
 			accessibilityRole="image"
@@ -16,11 +16,7 @@ export default function BrandMark() {
 					: require('@/assets/images/logo-light.png')
 			}
 			resizeMode="contain"
-			style={styles.logo}
+			style={{ width: height * WORDMARK_RATIO, height, alignSelf: 'flex-start' }}
 		/>
 	);
 }
-
-const styles = StyleSheet.create({
-	logo: { width: HEIGHT * WORDMARK_RATIO, height: HEIGHT, alignSelf: 'flex-start', marginLeft: -4 }
-});

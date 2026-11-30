@@ -4,7 +4,7 @@ import { StorageUtil } from '@/utils/storage-helper';
 
 import { PersistAtom, PersistProp } from './jotai';
 
-type Settings = Pick<PersistProp, 'theme' | 'profile'>;
+type Settings = Pick<PersistProp, 'theme' | 'profile' | 'notifications_enabled'>;
 type Tokens = { token: string; refresh_token: string };
 
 export const handleGetPersistStorage = async () => {
@@ -22,11 +22,11 @@ export const handleGetPersistStorage = async () => {
 };
 
 export const handleSetPersistStorage = async (settings: Partial<Settings>) => {
-	const { theme, profile } = { ...store.get(PersistAtom), ...settings };
+	const { theme, profile, notifications_enabled } = { ...store.get(PersistAtom), ...settings };
 	store.set(PersistAtom, (prev) => ({ ...prev, ...settings }));
 	await StorageUtil.setData({
 		key: StorageKeys.persist,
-		value: JSON.stringify({ theme, profile })
+		value: JSON.stringify({ theme, profile, notifications_enabled })
 	});
 };
 

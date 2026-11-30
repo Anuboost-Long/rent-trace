@@ -1,8 +1,16 @@
-import { ProfileBody, SignedIn, SignInBody, SignUpBody, User } from '@/@types/auth/type';
+import {
+	ChangePasswordBody,
+	ProfileBody,
+	SignedIn,
+	SignInBody,
+	SignUpBody,
+	User
+} from '@/@types/auth/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, Exception, isException } from '@/api/api-helper';
 import store from '@/api/store';
 import { Loading } from '@/components/common/loading';
+import { Platform } from 'react-native';
 
 import {
 	handleClearPersistStorage,
@@ -14,7 +22,12 @@ import { AuthAtom } from './jotai';
 export const ADMIN_ACCOUNT = 'admin_account';
 
 const adminAccount = (): Exception => ({
-	error: { status: 400, code: ADMIN_ACCOUNT, message: ADMIN_ACCOUNT, data: null }
+	error: {
+		status: 400,
+		code: ADMIN_ACCOUNT,
+		message: ADMIN_ACCOUNT,
+		data: null
+	}
 });
 
 export const handleAuthSignIn = async (body: SignInBody) => {
@@ -38,7 +51,10 @@ export const handleAuthSignIn = async (body: SignInBody) => {
 	}
 
 	await handleSetPersistStorage({ profile: signedIn.user });
-	await handleSetTokens({ token: signedIn.access_token, refresh_token: signedIn.refresh_token });
+	await handleSetTokens({
+		token: signedIn.access_token,
+		refresh_token: signedIn.refresh_token
+	});
 	return null;
 };
 
@@ -64,6 +80,55 @@ export const handleAuthUpdateProfile = async (body: ProfileBody) => {
 	const profile: User = result.data;
 	await handleSetPersistStorage({ profile });
 	return null;
+};
+
+export type PickedPicture = {
+	uri: string;
+	mimeType?: string | null;
+	fileName?: string | null;
+};
+
+const pictureForm = async ({ uri, mimeType, fileName }: PickedPicture) => {
+	const type = mimeType ?? 'image/jpeg';
+	const name = fileName ?? `profile.${type.includes('png') ? 'png' : 'jpg'}`;
+	const form = new FormData();
+	if (Platform.OS === 'web') {
+		form.append('file', await (await fetch(uri)).blob(), name);
+	} else {
+		form.append('file', { uri, name, type } as unknown as Blob);
+	}
+	return form;
+};
+
+const saveProfileFrom = async (result: Awaited<ReturnType<typeof ApiService>>) => {
+	if (isException(result)) return result;
+	await handleSetPersistStorage({ profile: result.data as User });
+	return null;
+};
+
+export const handleAuthSetPicture = async (picked: PickedPicture) =>
+	saveProfileFrom(
+		await ApiService({
+			url: EndPoints.auth_picture,
+			method: 'POST',
+			data: await pictureForm(picked),
+			header: { 'Content-Type': 'multipart/form-data' }
+		})
+	);
+
+export const handleAuthRemovePicture = async () =>
+	saveProfileFrom(await ApiService({ url: EndPoints.auth_picture, method: 'DELETE' }));
+
+export const handleAuthRefreshProfile = async () =>
+	saveProfileFrom(await ApiService({ url: EndPoints.auth_me }));
+
+export const handleAuthChangePassword = async (body: ChangePasswordBody) => {
+	const result = await ApiService({
+		url: EndPoints.auth_change_password,
+		method: 'POST',
+		data: body
+	});
+	return isException(result) ? result : null;
 };
 
 export const handleAuthSignOut = async () => {

@@ -8,6 +8,7 @@ export type User = {
 	roles: string[];
 	is_admin: boolean;
 	picture_id: number | null;
+	mfa_status?: string;
 };
 
 export type SignedIn = {
@@ -36,3 +37,10 @@ export type ProfileBody = {
 };
 
 export type Message = { detail: string };
+
+export type ChangePasswordBody = {
+	current_password: string;
+	new_password: string;
+	sign_out_other_devices: boolean;
+	code?: string;
+};

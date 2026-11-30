@@ -21,7 +21,11 @@ export default function ListingCard({ listing }: Readonly<{ listing: ListingSumm
 		<Card
 			padded={false}
 			accessibilityLabel={`${listing.title}, ${formatListingRent(listing.from_rent)}`}
-			onPress={() => NavigationHelper.push({ pathname: ScreenRoutes.Main.listing(listing.id) })}
+			onPress={() =>
+				NavigationHelper.push({
+					pathname: ScreenRoutes.Main.listing(listing.id)
+				})
+			}
 		>
 			<RemoteImage
 				uri={
@@ -48,10 +52,10 @@ export default function ListingCard({ listing }: Readonly<{ listing: ListingSumm
 
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
-		photo: { width: '100%', aspectRatio: 4 / 3 },
-		body: { padding: 16, gap: 2 },
+		photo: { width: '100%', aspectRatio: 16 / 10 },
+		body: { padding: 18, gap: 2 },
 		rent: { ...Type.title, color: color.Text },
-		title: { ...Type.bodyStrong, color: color.Text, marginTop: 4 },
+		title: { ...Type.bodyStrong, color: color.Text, marginTop: 6 },
 		place: { ...Type.callout, color: color.TextSecondary },
 		meta: { ...Type.footnote, color: color.TextSecondary, marginTop: 4 }
 	});

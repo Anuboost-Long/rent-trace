@@ -1,4 +1,4 @@
-import { MyTenancy, MyTenancyDetail } from '@/@types/tenancy/type';
+import { Invitation, MyTenancy, MyTenancyDetail } from '@/@types/tenancy/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, isException } from '@/api/api-helper';
 import store from '@/api/store';
@@ -11,7 +11,10 @@ const CURRENT_FIRST = (a: MyTenancy, b: MyTenancy) => Number(b.is_current) - Num
 export const handleGetTenancyDetail = async (id: number) => {
 	const result = await ApiService({ url: EndPoints.tenancy_detail(id) });
 	if (isException(result)) {
-		store.set(TenancyAtom, (prev) => ({ ...prev, error: ErrorMessage(result).title }));
+		store.set(TenancyAtom, (prev) => ({
+			...prev,
+			error: ErrorMessage(result).title
+		}));
 		return;
 	}
 	const detail: MyTenancyDetail = result.data;
@@ -25,6 +28,7 @@ export const handleGetTenancies = async () => {
 		store.set(TenancyAtom, (prev) => ({
 			...prev,
 			loading: false,
+			loaded: true,
 			error: ErrorMessage(result).title
 		}));
 		return;
@@ -36,6 +40,7 @@ export const handleGetTenancies = async () => {
 	store.set(TenancyAtom, (prev) => ({
 		...prev,
 		list,
+		loaded: true,
 		loading: false,
 		selected_id: selected?.id ?? null
 	}));
@@ -43,6 +48,29 @@ export const handleGetTenancies = async () => {
 };
 
 export const handleSelectTenancy = async (id: number) => {
-	store.set(TenancyAtom, (prev) => ({ ...prev, selected_id: id, detail: null }));
+	store.set(TenancyAtom, (prev) => ({
+		...prev,
+		selected_id: id,
+		detail: null
+	}));
 	await handleGetTenancyDetail(id);
+};
+
+export const handleGetInvitations = async () => {
+	const result = await ApiService({ url: EndPoints.tenancy_invitations });
+	if (isException(result)) return;
+	store.set(TenancyAtom, (prev) => ({
+		...prev,
+		invitations: result.data as Invitation[]
+	}));
+};
+
+export const handleAcceptInvitation = async (id: number) => {
+	const result = await ApiService({
+		url: EndPoints.invitation_accept(id),
+		method: 'POST'
+	});
+	if (isException(result)) return result;
+	await Promise.all([handleGetInvitations(), handleGetTenancies()]);
+	return null;
 };

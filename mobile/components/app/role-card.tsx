@@ -56,7 +56,10 @@ const styles = (color: ThemeColors) =>
 			borderWidth: 1.5,
 			borderColor: color.Border
 		},
-		selected: { borderColor: color.Primary, backgroundColor: color.PrimarySoft },
+		selected: {
+			borderColor: color.Primary,
+			backgroundColor: color.PrimarySoft
+		},
 		text: { flex: 1, gap: 2 },
 		title: { ...Type.headline, color: color.Text },
 		description: { ...Type.callout, color: color.TextSecondary },

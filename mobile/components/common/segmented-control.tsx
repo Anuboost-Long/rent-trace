@@ -3,9 +3,10 @@ import { Radius } from '@/constants/dimension';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
+import { Icon } from 'phosphor-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-type Option<T extends string> = { value: T; label: string };
+type Option<T extends string> = { value: T; label: string; icon?: Icon };
 
 type SegmentedControlProp<T extends string> = {
 	options: Option<T>[];
@@ -20,11 +21,12 @@ export default function SegmentedControl<T extends string>({
 	onChange,
 	label
 }: Readonly<SegmentedControlProp<T>>) {
-	const { themeStyle } = useThemeStyle(styles);
+	const { themeStyle, theme } = useThemeStyle(styles);
 	return (
 		<View accessibilityRole="radiogroup" accessibilityLabel={label} style={themeStyle.track}>
 			{options.map((option) => {
 				const active = option.value === value;
+				const Glyph = option.icon;
 				return (
 					<Touchable
 						key={option.value}
@@ -33,6 +35,9 @@ export default function SegmentedControl<T extends string>({
 						onPress={() => onChange(option.value)}
 						style={[themeStyle.option, active && themeStyle.active]}
 					>
+						{Glyph ? (
+							<Glyph size={16} color={active ? theme.colors.Text : theme.colors.TextSecondary} />
+						) : null}
 						<Text style={[themeStyle.label, active && themeStyle.labelActive]}>{option.label}</Text>
 					</Touchable>
 				);
@@ -52,8 +57,10 @@ const styles = (color: ThemeColors) =>
 		option: {
 			flex: 1,
 			minHeight: 44,
+			flexDirection: 'row',
 			alignItems: 'center',
 			justifyContent: 'center',
+			gap: 6,
 			borderRadius: Radius.control - 4
 		},
 		active: { backgroundColor: color.Surface },

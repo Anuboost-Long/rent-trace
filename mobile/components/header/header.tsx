@@ -13,32 +13,54 @@ type HeaderProp = {
 	/** Shows a close button instead of a back arrow when this is the first screen of a modal flow. */
 	closeAtRoot?: boolean;
 	hasBack?: boolean;
+	/** Floats a round back button over the screen's content, for screens that start with a photo. */
+	overlay?: boolean;
 };
 
-/** The header every stack navigator renders. Screens only set `options.title`. */
+/** The header every stack navigator renders. Screens only set `options.title` (and `headerTransparent`). */
 export default function Header({
 	title,
 	closeAtRoot = false,
-	hasBack = true
+	hasBack = true,
+	overlay = false
 }: Readonly<HeaderProp>) {
 	const { top } = useSafeAreaInsets();
 	const { themeStyle, theme } = useThemeStyle(styles);
 	const Glyph = closeAtRoot && !hasBack ? X : CaretLeft;
+	const label = closeAtRoot && !hasBack ? 'Close' : 'Back';
+
+	if (overlay) {
+		return (
+			<View pointerEvents="box-none" style={[themeStyle.overlay, { paddingTop: top + 8 }]}>
+				<View pointerEvents="box-none" style={themeStyle.overlayInner}>
+					<Touchable
+						accessibilityLabel={label}
+						feedback="scale"
+						onPress={NavigationHelper.back}
+						style={themeStyle.round}
+					>
+						<Glyph size={22} color={theme.colors.Text} />
+					</Touchable>
+				</View>
+			</View>
+		);
+	}
 
 	return (
 		<View style={[themeStyle.container, { paddingTop: top }]}>
 			<View style={themeStyle.row}>
 				<Touchable
-					accessibilityLabel={closeAtRoot && !hasBack ? 'Close' : 'Back'}
+					accessibilityLabel={label}
 					onPress={NavigationHelper.back}
-					style={themeStyle.button}
+					style={themeStyle.backAction}
 				>
-					<Glyph size={24} color={theme.colors.Text} />
+					<View style={themeStyle.button}>
+						<Glyph size={18} color={theme.colors.Text} weight="bold" />
+					</View>
+					<Text accessibilityRole="header" numberOfLines={1} style={themeStyle.title}>
+						{title}
+					</Text>
 				</Touchable>
-				<Text accessibilityRole="header" numberOfLines={1} style={themeStyle.title}>
-					{title}
-				</Text>
-				<View style={themeStyle.button} />
 			</View>
 		</View>
 	);
@@ -54,8 +76,36 @@ const styles = (color: ThemeColors) =>
 			flexDirection: 'row',
 			alignItems: 'center',
 			minHeight: 48,
-			paddingHorizontal: 8
+			paddingHorizontal: 14
 		},
-		button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-		title: { ...Type.headline, color: color.Text, flex: 1, textAlign: 'center' }
+		backAction: { minHeight: 44, flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+		button: {
+			width: 36,
+			height: 36,
+			borderRadius: 12,
+			alignItems: 'center',
+			justifyContent: 'center',
+			backgroundColor: color.SurfaceMuted,
+			borderWidth: StyleSheet.hairlineWidth,
+			borderColor: color.Border
+		},
+		title: { ...Type.headline, color: color.Text, flexShrink: 1, marginLeft: 12 },
+		overlay: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 },
+		overlayInner: {
+			width: '100%',
+			maxWidth: Dimension.ContentMaxWidth,
+			alignSelf: 'center',
+			paddingHorizontal: 16,
+			alignItems: 'flex-start'
+		},
+		round: {
+			width: 44,
+			height: 44,
+			borderRadius: 22,
+			alignItems: 'center',
+			justifyContent: 'center',
+			backgroundColor: `${color.Surface}EB`,
+			borderWidth: StyleSheet.hairlineWidth,
+			borderColor: color.Border
+		}
 	});

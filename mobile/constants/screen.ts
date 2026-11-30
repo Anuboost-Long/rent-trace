@@ -8,14 +8,23 @@ export const ScreenName = {
 	},
 	Tab: {
 		index: '(tabs)',
-		browse_screen: 'browse',
+		explore_screen: 'explore',
 		tenancy_screen: 'tenancy',
-		alerts_screen: 'alerts',
-		profile_screen: 'profile'
+		records_screen: 'records',
+		me_screen: 'me'
 	},
 	Main: {
 		index: '(main)',
-		listing_screen: 'listing/[id]'
+		listing_screen: 'listing/[id]',
+		tenancy_screen: 'tenancy/[id]',
+		issue_screen: 'issue/[id]',
+		notifications_screen: 'notifications',
+		requests_screen: 'requests',
+		edit_profile_screen: 'edit-profile',
+		change_password_screen: 'change-password',
+		settings_screen: 'settings',
+		about_screen: 'about',
+		legal_screen: 'legal'
 	}
 };
 
@@ -27,12 +36,21 @@ export const ScreenRoutes = {
 		forgot_password_screen: '/forgot-password'
 	},
 	Tab: {
-		browse_screen: '/browse',
+		explore_screen: '/explore',
 		tenancy_screen: '/tenancy',
-		alerts_screen: '/alerts',
-		profile_screen: '/profile'
+		records_screen: '/records',
+		me_screen: '/me'
 	},
 	Main: {
-		listing: (id: number) => `/listing/${id}`
+		listing: (id: number) => `/listing/${id}`,
+		tenancy: (id: number) => `/tenancy/${id}`,
+		issue: (id: number) => `/issue/${id}`,
+		notifications_screen: '/notifications',
+		requests_screen: '/requests',
+		edit_profile_screen: '/edit-profile',
+		change_password_screen: '/change-password',
+		settings_screen: '/settings',
+		about_screen: '/about',
+		legal_screen: '/legal'
 	}
 } as const;

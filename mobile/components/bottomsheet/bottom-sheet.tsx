@@ -1,5 +1,5 @@
 import Touchable from '@/components/button/touchable';
-import { Radius } from '@/constants/dimension';
+import { Dimension, Radius } from '@/constants/dimension';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
@@ -14,7 +14,15 @@ import {
 	Text,
 	View
 } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, {
+	Easing,
+	useAnimatedStyle,
+	useSharedValue,
+	withTiming
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 type BottomSheetProp = {
 	visible: boolean;
@@ -24,6 +32,11 @@ type BottomSheetProp = {
 	footer?: ReactNode;
 };
 
+const OPEN_DURATION = 280;
+const CLOSE_DURATION = 220;
+const CLOSE_DISTANCE = 112;
+const CLOSE_VELOCITY = 900;
+
 export default function BottomSheet({
 	visible,
 	title,
@@ -32,69 +45,133 @@ export default function BottomSheet({
 	footer
 }: Readonly<BottomSheetProp>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
+	const translateY = useSharedValue(Dimension.ScreenHeight);
+	const dragStartY = useSharedValue(0);
+
+	const open = () => {
+		translateY.value = withTiming(0, {
+			duration: OPEN_DURATION,
+			easing: Easing.out(Easing.cubic)
+		});
+	};
+
+	const dismiss = () => {
+		translateY.value = withTiming(
+			Dimension.ScreenHeight,
+			{ duration: CLOSE_DURATION, easing: Easing.in(Easing.cubic) },
+			(finished) => {
+				if (finished) scheduleOnRN(onClose);
+			}
+		);
+	};
+
+	const panGesture = Gesture.Pan()
+		.activeOffsetY(8)
+		.onBegin(() => {
+			dragStartY.value = translateY.value;
+		})
+		.onUpdate((event) => {
+			translateY.value = Math.max(0, dragStartY.value + event.translationY);
+		})
+		.onEnd((event) => {
+			if (translateY.value > CLOSE_DISTANCE || event.velocityY > CLOSE_VELOCITY) {
+				translateY.value = withTiming(
+					Dimension.ScreenHeight,
+					{ duration: CLOSE_DURATION, easing: Easing.in(Easing.cubic) },
+					(finished) => {
+						if (finished) scheduleOnRN(onClose);
+					}
+				);
+				return;
+			}
+
+			translateY.value = withTiming(0, {
+				duration: CLOSE_DURATION,
+				easing: Easing.out(Easing.cubic)
+			});
+		});
+	const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
+
 	return (
-		<Modal transparent visible={visible} animationType="slide" onRequestClose={onClose}>
-			<KeyboardAvoidingView
-				style={themeStyle.fill}
-				behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-			>
-				<Touchable
-					accessibilityLabel="Close"
-					feedback="fade"
-					haptic={false}
-					hitSlop={0}
-					onPress={onClose}
-					style={themeStyle.scrim}
+		<Modal
+			transparent
+			visible={visible}
+			animationType="fade"
+			onRequestClose={dismiss}
+			onShow={open}
+			statusBarTranslucent
+		>
+			<GestureHandlerRootView style={themeStyle.root}>
+				<KeyboardAvoidingView
+					style={themeStyle.root}
+					behavior={Platform.OS === 'ios' ? 'padding' : undefined}
 				>
-					<View />
-				</Touchable>
-				<SafeAreaView edges={['bottom']} style={themeStyle.sheet} accessibilityViewIsModal>
-					<View style={themeStyle.handle} />
-					<View style={themeStyle.header}>
-						<Text accessibilityRole="header" style={themeStyle.title}>
-							{title}
-						</Text>
-						<Touchable accessibilityLabel="Close" onPress={onClose} style={themeStyle.close}>
-							<X size={22} color={theme.colors.TextSecondary} />
-						</Touchable>
-					</View>
-					<ScrollView contentContainerStyle={themeStyle.body} keyboardShouldPersistTaps="handled">
-						{children}
-					</ScrollView>
-					{footer ? <View style={themeStyle.footer}>{footer}</View> : null}
-				</SafeAreaView>
-			</KeyboardAvoidingView>
+					<Touchable
+						accessibilityLabel="Close"
+						feedback="fade"
+						haptic={false}
+						hitSlop={0}
+						onPress={dismiss}
+						style={themeStyle.scrim}
+					>
+						<View />
+					</Touchable>
+					<GestureDetector gesture={panGesture}>
+						<Animated.View style={[themeStyle.sheet, sheetStyle]} accessibilityViewIsModal>
+							<SafeAreaView edges={['bottom']}>
+								<View style={themeStyle.handle} />
+								<View style={themeStyle.header}>
+									<Text accessibilityRole="header" style={themeStyle.title}>
+										{title}
+									</Text>
+									<Touchable accessibilityLabel="Close" onPress={dismiss} style={themeStyle.close}>
+										<X size={22} color={theme.colors.TextSecondary} />
+									</Touchable>
+								</View>
+								<ScrollView
+									contentContainerStyle={themeStyle.body}
+									keyboardShouldPersistTaps="handled"
+								>
+									{children}
+								</ScrollView>
+								{footer ? <View style={themeStyle.footer}>{footer}</View> : null}
+							</SafeAreaView>
+						</Animated.View>
+					</GestureDetector>
+				</KeyboardAvoidingView>
+			</GestureHandlerRootView>
 		</Modal>
 	);
 }
 
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
-		fill: { flex: 1, justifyContent: 'flex-end' },
+		root: { flex: 1, justifyContent: 'flex-end' },
 		scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.Backdrop },
 		sheet: {
+			width: '100%',
+			maxWidth: 560,
 			maxHeight: '88%',
+			alignSelf: 'center',
 			backgroundColor: color.Background,
 			borderTopLeftRadius: Radius.sheet,
 			borderTopRightRadius: Radius.sheet,
-			width: '100%',
-			maxWidth: 560,
-			alignSelf: 'center'
+			overflow: 'hidden'
 		},
 		handle: {
 			alignSelf: 'center',
-			width: 40,
-			height: 5,
-			borderRadius: 3,
+			width: 36,
+			height: 4,
+			borderRadius: 2,
 			backgroundColor: color.Border,
-			marginTop: 8
+			marginTop: 10
 		},
 		header: {
 			flexDirection: 'row',
 			alignItems: 'center',
 			justifyContent: 'space-between',
 			paddingHorizontal: 20,
-			paddingTop: 12
+			paddingTop: 10
 		},
 		title: { ...Type.title, color: color.Text },
 		close: {
