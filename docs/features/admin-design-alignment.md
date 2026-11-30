@@ -58,7 +58,8 @@ pages keep their layouts but share the new look, since they stay as API test pag
 
 - **Shared components:**
   - Buttons: `primary` (brand), `secondary` (outlined; `quiet` is the old name for it) and `danger`.
-  - Inputs, the data table (card style, optional whole-row link through `rowHref`) and the
+  - Inputs, the data table (card style, optional whole-row link through `rowHref`; use
+    `interactive` on a column when it holds buttons or nested links so they stay above the overlay) and the
     confirm dialog (optional required reason through `reasonLabel`).
   - New: `StatusBadge`, `Card`, `Avatar`, `FilterChips`, `SwitchInput`, `OtpInput`, `NoAccess`
     and `LoadError`.

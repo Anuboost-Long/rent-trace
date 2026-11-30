@@ -44,8 +44,9 @@ component and was not re-opened after it gained an `action` prop (type-checked o
   admin-side people without the code get 403.
 - A landlord's **contract notes are not shown**: they are private to the landlord.
 - The list searches business and contact name and filters by trade.
-- Admin screen: `/admin/providers` (a list only). Admins cannot add, edit or delete a landlord's
-  tradespeople. The trade filter reads `/api/admin/providers/categories/`.
+- Admin screen: `/admin/providers` (a list only). Rows link to the landlord's account (read-only list
+  has no tradesperson detail page). Admins cannot add, edit or delete a landlord's tradespeople. The
+  trade filter reads `/api/admin/providers/categories/`.
 - Acceptance: an admin sees tradespeople from two landlords with the owner named; the response has
   no contract notes; landlords and tenants get 403.
 

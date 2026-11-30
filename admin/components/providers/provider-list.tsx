@@ -9,7 +9,6 @@ import { ListSkeleton } from "@/components/layout/page-skeletons";
 import { Route } from "@/constants/web-routes";
 import type { ServiceProvider } from "@/types/providers/models";
 import { Plus } from "lucide-react";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import ProviderFilter from "./provider-filter";
@@ -26,12 +25,7 @@ const columns: Column<ServiceProvider>[] = [
     header: "Business",
     cell: (provider) => (
       <>
-        <Link
-          href={Route.landlord.provider(provider.id)}
-          className="font-medium underline-offset-2 hover:underline"
-        >
-          {provider.business_name}
-        </Link>
+        <span className="font-medium">{provider.business_name}</span>
         {provider.contact_name && (
           <p className="text-xs text-fg-tertiary">{provider.contact_name}</p>
         )}
@@ -121,6 +115,7 @@ async function ProviderList({ searchParams }: ProviderListProp) {
             columns={columns}
             rows={data.results}
             rowKey={(provider) => provider.id}
+            rowHref={(provider) => Route.landlord.provider(provider.id)}
             empty={
               <>
                 <p className="font-medium">No tradespeople yet</p>
