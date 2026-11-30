@@ -6,6 +6,11 @@ urlpatterns = [
     path("", views.TenantDocumentsView.as_view(), name="tenant-documents"),
     path("<int:document_id>/", views.TenantDocumentView.as_view(), name="tenant-document"),
     path(
+        "<int:document_id>/versions/",
+        views.TenantDocumentVersionsView.as_view(),
+        name="tenant-document-versions",
+    ),
+    path(
         "versions/<int:version_id>/confirm/",
         views.ConfirmVersionView.as_view(),
         name="tenant-document-confirm",

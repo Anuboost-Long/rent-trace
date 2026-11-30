@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 
 from accounts.security.permissioned_view import PermissionedView
+from accounts.security.super_admin_permission import IsSuperAdmin
 from common.pagination import PagePagination
 from properties.landlord_views import LandlordView
 from reviews import dtos, resources, services
@@ -149,3 +150,42 @@ class RejectRemovalView(DecideRemovalView):
     )
     def post(self, request, request_id):
         return self.decide(request, request_id, services.reject_removal)
+
+
+class SuperAdminRemovalView(PermissionedView):
+    """A super admin does a party's action; the history shows who they acted for."""
+
+    permission_classes = [*PermissionedView.permission_classes, IsSuperAdmin]
+
+
+class AskRemovalForLandlordView(SuperAdminRemovalView):
+    required_permissions = {"POST": "reviews.request_removal"}
+
+    @extend_schema(
+        operation_id="admin_removal_request_ask",
+        request=dtos.RequestRemovalDto,
+        responses={201: resources.RemovalResource},
+    )
+    def post(self, request):
+        fields = validated(dtos.RequestRemovalDto, request.data)
+        asked = services.request_removal(
+            user=request.user,
+            record_ids=fields["record_ids"],
+            reason=fields["reason"],
+            include_descendants=fields["include_descendants"],
+            as_admin=True,
+        )
+        return Response(resources.RemovalResource(asked).data, status=201)
+
+
+class CancelRemovalForRequesterView(SuperAdminRemovalView):
+    required_permissions = {"POST": "reviews.request_removal"}
+
+    @extend_schema(
+        operation_id="admin_removal_request_cancel",
+        request=None,
+        responses=resources.RemovalResource,
+    )
+    def post(self, request, request_id):
+        cancelled = services.cancel_removal(user=request.user, request_id=request_id, as_admin=True)
+        return Response(resources.RemovalResource(cancelled).data)

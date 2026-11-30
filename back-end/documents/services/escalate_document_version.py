@@ -5,6 +5,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 
 from common.models import PartySide
 from documents.models import DocumentVersion
+from documents.services.shared.confirmation import lock_tenancy_as_admin
 from properties.services.shared.queries import current_owner_users, live_properties
 from reviews.models import ReviewRequest, ReviewRoute, ReviewStatus
 from reviews.services.shared import notices
@@ -34,10 +35,15 @@ def _find(versions, version_id):
 
 
 @transaction.atomic
-def escalate_for_tenant(*, tenant, tenancy_id, version_id, reason):
-    tenancy = lock_my_tenancy(tenant, tenancy_id)
+def escalate_for_tenant(*, tenant, tenancy_id, version_id, reason, as_admin=False):
+    if as_admin:
+        tenancy, on_behalf_of = lock_tenancy_as_admin(version_id)
+    else:
+        tenancy, on_behalf_of = lock_my_tenancy(tenant, tenancy_id), None
     versions = _versions_with_confirmation().filter(document__tenancy_id=tenancy.pk)
-    return _escalate(_find(versions, version_id), tenant, PartySide.TENANT, reason)
+    return _escalate(
+        _find(versions, version_id), tenant, PartySide.TENANT, reason, on_behalf_of=on_behalf_of
+    )
 
 
 @transaction.atomic
@@ -48,7 +54,7 @@ def escalate_for_landlord(*, landlord, version_id, reason):
     return _escalate(_find(versions, version_id), landlord, PartySide.LANDLORD, reason)
 
 
-def _escalate(version, user, side, reason):
+def _escalate(version, user, side, reason, on_behalf_of=None):
     report = ReviewRequest.objects.select_for_update(of=("self",)).get(
         pk=version.confirmation_request_id
     )
@@ -58,7 +64,15 @@ def _escalate(version, user, side, reason):
     now = timezone.now()
     before = report.status
     finish(report, ReviewStatus.DISPUTED, user, now=now)
-    record_transition(report, ReviewStatus.DISPUTED, "ESCALATE", user, reason, from_status=before)
+    record_transition(
+        report,
+        ReviewStatus.DISPUTED,
+        "ESCALATE",
+        user,
+        reason,
+        from_status=before,
+        on_behalf_of=on_behalf_of,
+    )
     case = open_dispute(report, user, reason, now, side=side, route=ReviewRoute.ADMIN)
     owners = current_owner_users(document.property_unit.property)
     others = tenants_of(document) if side == PartySide.LANDLORD else owners

@@ -3,6 +3,33 @@ from django.db.models import F, Q
 
 from common.models import EventRecord
 
+ENTITY_FIELDS = {
+    "property": "property_id",
+    "unit": "property_unit_id",
+    "tenancy": "tenancy_id",
+    "condition": "condition_record_id",
+    "document": "document_id",
+}
+
+
+class BusinessChangeHistoryQuerySet(models.QuerySet):
+    def with_context(self):
+        return self.select_related(
+            "created_by",
+            "on_behalf_of",
+            "target__property",
+            "target__property_unit",
+            "target__tenancy",
+            "target__condition_record__accepted_version",
+            "target__document__current_version",
+        )
+
+    def for_entity(self, kind, entity_id=None):
+        field = ENTITY_FIELDS[kind]
+        if entity_id is None:
+            return self.filter(**{f"target__{field}__isnull": False})
+        return self.filter(**{f"target__{field}": entity_id})
+
 
 class BusinessChangeHistory(EventRecord):
     target = models.ForeignKey(
@@ -23,6 +50,8 @@ class BusinessChangeHistory(EventRecord):
     before_values = models.JSONField(default=dict)
     after_values = models.JSONField(default=dict)
     reason = models.TextField()
+
+    objects = BusinessChangeHistoryQuerySet.as_manager()
 
     class Meta:
         db_table = "business_change_history"

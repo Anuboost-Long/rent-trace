@@ -1,4 +1,5 @@
 from documents.services.add_document_version import add_document_version
+from documents.services.add_tenant_document_version import add_tenant_document_version
 from documents.services.confirm_document_version import confirm_document_version
 from documents.services.decide_document_case import decide_document_case, list_document_cases
 from documents.services.escalate_document_version import escalate_for_landlord, escalate_for_tenant

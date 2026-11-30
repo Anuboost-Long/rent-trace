@@ -16,9 +16,11 @@ from reviews.models import (
     ReviewTarget,
 )
 from reviews.services.shared import notices
+from reviews.services.shared.acting import primary_owner
 from reviews.services.shared.admins import admins_who_can_decide_removals
 from reviews.services.shared.history import record_transition
 from reviews.services.shared.scope import (
+    find_records_admin_may_remove,
     find_records_landlord_may_remove,
     find_records_tenant_may_remove,
     reloaded_removal,
@@ -26,16 +28,33 @@ from reviews.services.shared.scope import (
 from tenancies.services.request_housemate import lock_my_tenancy
 
 ALREADY_WAITING = "A removal request is already waiting for one of these records."
+ONE_PROPERTY = "Ask for records on one property at a time."
 
 
-def request_removal(*, user, record_ids, reason, include_descendants=True, tenancy_id=None):
-    """A tenant (with a tenancy id) or a landlord asks an admin to hide condition records."""
-    return _record(user, record_ids, reason.strip(), include_descendants, tenancy_id)
+def request_removal(
+    *, user, record_ids, reason, include_descendants=True, tenancy_id=None, as_admin=False
+):
+    """A tenant (with a tenancy id) or a landlord asks an admin to hide condition records.
+    With as_admin, a super admin asks for the primary owner of the property they are on."""
+    return _record(user, record_ids, reason.strip(), include_descendants, tenancy_id, as_admin)
+
+
+def _owner_of_one_property(records):
+    places = {record.property_unit.property for record in records}
+    if len(places) != 1:
+        raise ValidationError({"record_ids": ONE_PROPERTY})
+    return primary_owner(places.pop())
 
 
 @transaction.atomic
-def _record(user, record_ids, reason, include_descendants, tenancy_id):
-    if tenancy_id is None:
+def _record(user, record_ids, reason, include_descendants, tenancy_id, as_admin):
+    requester = user
+    if as_admin:
+        side = PartySide.LANDLORD
+        records = find_records_admin_may_remove(record_ids)
+        requester = _owner_of_one_property(records)
+        tenancy = None
+    elif tenancy_id is None:
         side = PartySide.LANDLORD
         records = find_records_landlord_may_remove(user, record_ids)
         tenancy = None
@@ -48,10 +67,10 @@ def _record(user, record_ids, reason, include_descendants, tenancy_id):
     )
     if waiting.exists():
         raise ValidationError({"record_ids": ALREADY_WAITING})
-    return _create(user, side, records, tenancy, reason, include_descendants)
+    return _create(user, requester, side, records, tenancy, reason, include_descendants)
 
 
-def _create(user, side, records, tenancy, reason, include_descendants):
+def _create(user, requester, side, records, tenancy, reason, include_descendants):
     now = timezone.now()
     audit = {"created_by": user, "correlation_id": uuid.uuid4()}
     targets = [
@@ -61,7 +80,7 @@ def _create(user, side, records, tenancy, reason, include_descendants):
     request = ReviewRequest.objects.create(
         target=targets[0],
         kind=ReviewKind.DATA_REMOVAL,
-        requested_by=user,
+        requested_by=requester,
         requester_side=side,
         review_route=ReviewRoute.ADMIN,
         status=ReviewStatus.PENDING_REVIEW,
@@ -99,6 +118,7 @@ def _create(user, side, records, tenancy, reason, include_descendants):
         user,
         reason,
         submission=submission,
+        on_behalf_of=requester if requester != user else None,
     )
-    notices.removal_requested(request, admins_who_can_decide_removals(), user, len(targets))
+    notices.removal_requested(request, admins_who_can_decide_removals(), requester, len(targets))
     return reloaded_removal(request)

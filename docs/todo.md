@@ -5,6 +5,8 @@ context. Older done-item detail lives in `git log` and the feature docs, not her
 
 ## What's left
 
+**Current plan: [Demo plan](demo-plan.md)** (a working demo of every feature, hosted on Supabase, Render and Vercel). The notes below are the detail behind it.
+
 Updated 30 November 2026 after checking every back-end route against the code and every route against the
 admin screens. The full back-end suite (930 tests), `manage.py check`, the migration check, the schema
 validation and Ruff all pass.

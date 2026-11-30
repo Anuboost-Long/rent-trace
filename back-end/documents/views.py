@@ -3,6 +3,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
 from accounts.security.permissioned_view import PermissionedView
+from accounts.security.super_admin_permission import IsSuperAdmin
 from common.pagination import PagePagination
 from documents import dtos, resources, services
 from properties.landlord_views import LandlordView
@@ -86,6 +87,27 @@ class TenantDocumentsView(TenantView):
             tenant=request.user, tenancy_id=tenancy_id, fields=fields, upload=fields["file"]
         )
         return Response(resources.DocumentResource(uploaded).data, status=201)
+
+
+class TenantDocumentVersionsView(TenantView):
+    required_permissions = {"POST": "documents.upload"}
+    parser_classes = [MultiPartParser]
+
+    @extend_schema(
+        operation_id="tenant_document_add_version",
+        request={"multipart/form-data": dtos.AddVersionDto},
+        responses={201: resources.DocumentResource},
+    )
+    def post(self, request, tenancy_id, document_id):
+        fields = validated(dtos.AddVersionDto, request.data)
+        added = services.add_tenant_document_version(
+            tenant=request.user,
+            tenancy_id=tenancy_id,
+            document_id=document_id,
+            fields=fields,
+            upload=fields["file"],
+        )
+        return Response(resources.DocumentResource(added).data, status=201)
 
 
 class TenantDocumentView(TenantView):
@@ -250,3 +272,70 @@ class RejectDocumentCaseView(DecideDocumentCaseView):
     )
     def post(self, request, case_id):
         return super().post(request, case_id)
+
+
+class SuperAdminDocumentView(PermissionedView):
+    """A super admin answers for the tenancy's primary tenant; the history shows who they acted for."""
+
+    permission_classes = [*PermissionedView.permission_classes, IsSuperAdmin]
+
+
+class ConfirmVersionForTenantView(SuperAdminDocumentView):
+    required_permissions = {"POST": "documents.confirm"}
+
+    @extend_schema(
+        operation_id="admin_document_confirm",
+        request=dtos.ConfirmVersionDto,
+        responses=resources.DocumentResource,
+    )
+    def post(self, request, version_id):
+        fields = validated(dtos.ConfirmVersionDto, request.data)
+        document = services.confirm_document_version(
+            tenant=request.user,
+            tenancy_id=None,
+            version_id=version_id,
+            idempotency_key=fields["idempotency_key"],
+            as_admin=True,
+        )
+        return Response(resources.DocumentResource(document).data)
+
+
+class FlagVersionForTenantView(SuperAdminDocumentView):
+    required_permissions = {"POST": "documents.confirm"}
+
+    @extend_schema(
+        operation_id="admin_document_flag",
+        request=dtos.FlagVersionDto,
+        responses=resources.DocumentResource,
+    )
+    def post(self, request, version_id):
+        fields = validated(dtos.FlagVersionDto, request.data)
+        document = services.flag_document_version(
+            tenant=request.user,
+            tenancy_id=None,
+            version_id=version_id,
+            reason=fields["reason"],
+            idempotency_key=fields["idempotency_key"],
+            as_admin=True,
+        )
+        return Response(resources.DocumentResource(document).data)
+
+
+class EscalateVersionForTenantView(SuperAdminDocumentView):
+    required_permissions = {"POST": "reviews.escalate"}
+
+    @extend_schema(
+        operation_id="admin_document_escalate",
+        request=dtos.EscalateVersionDto,
+        responses=resources.DocumentResource,
+    )
+    def post(self, request, version_id):
+        fields = validated(dtos.EscalateVersionDto, request.data)
+        document = services.escalate_for_tenant(
+            tenant=request.user,
+            tenancy_id=None,
+            version_id=version_id,
+            reason=fields["reason"],
+            as_admin=True,
+        )
+        return Response(resources.DocumentResource(document).data)

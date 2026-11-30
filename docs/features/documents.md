@@ -123,3 +123,17 @@ Decided 27 November 2026.
 Not done: a tenant adding a version to their own paper (the API only lets a landlord); the admin Papers section is
 read-only (no filter by type). Receipts show on the maintenance issue page. A super admin deciding a document case is the
 same as any admin; nobody acts for a party on documents yet.
+
+## A super admin answering for a tenant, and a tenant's own new versions — API built 30 November 2026
+
+Back end done (6 tests in `test_super_admin_answers.py`, 6 in `test_tenant_add_version.py`); the screens are not built yet.
+
+- **Super admin for the tenant.** `POST /api/admin/documents/versions/<version_id>/confirm/`,
+  `.../flag/` and `.../escalate/` (super admin only) answer a version waiting for confirmation as the
+  tenancy's **primary tenant**. The admin is the reviewer and the status-history actor, and `on_behalf_of`
+  is that tenant. Same rules as the tenant routes (already answered or expired is refused, retrying the same
+  `idempotency_key` changes nothing). Publishing and new versions for a landlord are not covered.
+- **Tenant's own new version.** `POST /api/tenant/tenancies/<id>/documents/<document_id>/versions/` (multipart,
+  permission `documents.upload`) adds the next version to a paper that tenant uploaded, on that tenancy. It
+  becomes current at once, as the first upload did, and the landlord is told. A paper the landlord published, or
+  one another tenant uploaded, is a 404.

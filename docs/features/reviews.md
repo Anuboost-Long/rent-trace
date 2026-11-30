@@ -421,3 +421,16 @@ it neither side could name the record to correct or remove.
 **Acceptance:** each button opens a dialog that keeps the submit disabled until required fields are filled,
 shows the server's message on failure and an alert on success; a waiting request replaces the button; withdraw
 works; dialogs scroll inside on a 320px screen; nothing here is reachable from admin-only routes.
+
+## A super admin acting for a party on corrections and removals — API built 30 November 2026
+
+Back end done (10 tests in `test_super_admin_requests.py`); the buttons on the admin tenancy page are not built yet.
+
+- **Ask for the landlord.** `POST /api/admin/condition-corrections/ask/` and `POST /api/admin/removal-requests/ask/`
+  (super admin only) take the same body as the landlord's endpoints. The request is the property's **primary
+  owner's** (`requested_by` and side `LANDLORD`), so the owner sees and can withdraw it. The admin is the
+  actor on the submission and the status history, and `on_behalf_of` is the owner.
+- **Withdraw for whoever asked.** `POST /api/admin/condition-corrections/<id>/cancel/` and `POST /api/admin/removal-requests/<id>/cancel/` withdraws a waiting request for
+  its requester (tenant or landlord). Actor is the admin, `on_behalf_of` is the requester.
+- Same rules as the party endpoints: one waiting request per record (400), only what that party could ask for.
+  A regular admin gets 403. Asking for a tenant is not covered.
