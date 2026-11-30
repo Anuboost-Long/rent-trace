@@ -22,7 +22,7 @@ export default function HoverDeleteButton({
         "opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none",
         "hover:bg-brand hover:text-on-brand focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border",
       )}
-    >
+    >saf
       <Trash2 aria-hidden className="size-3.5" />
     </button>
   );

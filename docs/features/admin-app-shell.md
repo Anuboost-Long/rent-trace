@@ -1,5 +1,10 @@
 # Admin app shell
 
+## Status — 30 November 2026 (collapsed account menu)
+
+The account dropdown keeps labelled rows (Account settings, Log out) when the sidebar is collapsed;
+it no longer switches to icon-only. Checked in Chrome as an admin: expanded and collapsed both show the labels.
+
 ## Status — 29 November 2026 (page transitions)
 
 Signed-in pages fade in their route content over 320ms; the sidebar stays in place. The previous page is not retained over the loading skeleton. The transition is disabled when reduced motion is requested. Navigation behavior and URLs are unchanged. The Accounts list-to-detail and return links were checked in the browser; the overlap fix still needs a browser check.
@@ -42,9 +47,11 @@ navigation and permissions, built from shared components.
   shell. No page renders the sidebar itself.
 - **Look (25 Nov 2026):** the admin sidebar is navy (`bg-admin`) with a white "R" logo, the
   RentTrace name and an `ADMIN` tag; the landlord sidebar uses the same layout in white. The
-  sidebar footer shows the person's name and "Role · email", with an icon-only collapse toggle at
-  the top right of that block, then **Log out**. **Log out** asks first ("Log out?") and only
-  signs out if they confirm. The top bar shows the active nav item's name as
+  sidebar footer has an account button (avatar, name, email, chevron) with the menu opening
+  directly above it, an icon-only **Collapse sidebar** at the top right of that button, and
+  labelled menu rows (Account settings, Log out) whether the sidebar is collapsed or expanded. When
+  the sidebar is collapsed the menu keeps that width and overlaps the page. **Log out** is shown in red, asks first
+  ("Log out?"), and only signs out if they confirm. The top bar shows the active nav item's name as
   the page title, an "MFA verified" badge once the admin has entered their code, and an initials
   avatar linking to `/account`. On a small screen the top bar has a **Menu** control that
   opens the same sidebar as a full-height drawer: the links scroll, the profile and **Log
