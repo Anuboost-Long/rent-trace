@@ -149,14 +149,6 @@ async function UserDetailContent({
               )}
             </Card>
           )}
-          {access.data && catalogue.data && (
-            <UserPermissionsSection
-              userId={user.id}
-              name={user.first_name}
-              data={access.data}
-              allPermissions={catalogue.data}
-            />
-          )}
         </div>
         <Card
           title="Account actions"
@@ -175,6 +167,16 @@ async function UserDetailContent({
           />
         </Card>
       </div>
+      {access.data && catalogue.data && (
+        <div className="mt-6">
+          <UserPermissionsSection
+            userId={user.id}
+            name={user.first_name}
+            data={access.data}
+            allPermissions={catalogue.data}
+          />
+        </div>
+      )}
     </>
   );
 }

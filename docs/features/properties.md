@@ -1,5 +1,24 @@
 # Properties, units, photos and files
 
+## Status — 1 December 2026 (photo tile layout)
+
+Property photo tiles use a fixed `4/3` preview (`object-cover`), and caption edit is a single
+compact row (input plus save/cancel) so card footers stay the same height in the grid
+(`admin/components/properties/photo-tile.tsx`). Type-checked; not yet seen in a browser.
+
+## Status — 1 December 2026 (landlord cards, tabbed detail)
+
+- **List:** landlords see their properties as photo cards (cover photo or a house placeholder, status,
+  a "Listed" marker, address, type and "N of M units let"): one column on phones, two from `md`, three from
+  `xl`. Admins keep the table. The list API adds `occupied_unit_count` and `cover_file_id` (the cover photo,
+  else the first property-level photo, else `null`), taken from rows already loaded, so no extra queries.
+- **Detail:** a hero (cover banner, title, address, status, and the New tenancy, Edit and Delete actions)
+  with tabs through `?tab=`: **Overview** (units with "N of M let", public listing and details side by side
+  from `lg`), **Photos & files**, and **Providers** (landlords only). A bad `?tab=` shows Overview.
+- Admin typecheck, lint and unit tests pass, ruff is clean. **Not run:** the new back-end test
+  (`ListSummaryTests`; the leftover `test_renttrace` database needs a "yes"). **Not seen in a browser**,
+  including the cover images and phone width. The OpenAPI file was not regenerated.
+- Not done: the unit pages and the create and edit forms keep their old look.
 
 ## Status — 30 November 2026 (property directory)
 

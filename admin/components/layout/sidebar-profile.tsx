@@ -14,7 +14,6 @@ type SidebarProfileProp = Readonly<{
   tone: SidebarTone;
   onSignOut: () => void;
   onNavigate?: () => void;
-  collapseToggle?: React.ReactNode;
 }>;
 
 export default function SidebarProfile({
@@ -22,7 +21,6 @@ export default function SidebarProfile({
   tone,
   onSignOut,
   onNavigate,
-  collapseToggle,
 }: SidebarProfileProp) {
   const isAdmin = tone === "admin";
   const [open, setOpen] = useState(false);
@@ -67,9 +65,15 @@ export default function SidebarProfile({
                 setOpen(false);
                 onNavigate?.();
               }}
-              className={clsx(menuItemClassName, "text-fg-primary hover:bg-subtle")}
+              className={clsx(
+                menuItemClassName,
+                "text-fg-primary hover:bg-subtle",
+              )}
             >
-              <Settings aria-hidden className="size-4 shrink-0 text-fg-secondary" />
+              <Settings
+                aria-hidden
+                className="size-4 shrink-0 text-fg-secondary"
+              />
               Account settings
             </Link>
             <button
@@ -87,11 +91,6 @@ export default function SidebarProfile({
               <LogOut aria-hidden className="size-4 shrink-0 text-error" />
               Log out
             </button>
-          </div>
-        )}
-        {collapseToggle && (
-          <div className="absolute top-0 right-0 z-10 -translate-y-full">
-            {collapseToggle}
           </div>
         )}
         <button
@@ -121,7 +120,9 @@ export default function SidebarProfile({
             )}
           />
           <span className="min-w-0 flex-1 text-left group-data-collapsed:sr-only">
-            <span className="block truncate text-body-sm font-medium">{name}</span>
+            <span className="block truncate text-body-sm font-medium">
+              {name}
+            </span>
             <span
               className={clsx(
                 "block truncate text-caption font-normal",

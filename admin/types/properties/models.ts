@@ -59,6 +59,8 @@ export type PropertySummary = {
   listing_status: string;
   owner: OwnerOption | null;
   unit_count: number;
+  occupied_unit_count: number;
+  cover_file_id: number | null;
   created_at: string;
 };
 

@@ -56,11 +56,22 @@ export default function UnitsSection({
   };
 
   return (
-    <section aria-labelledby="units-heading" className="mt-10">
+    <section aria-labelledby="units-heading">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="units-heading" className="text-section">
-          Units
-        </h2>
+        <div className="min-w-0">
+          <h2 id="units-heading" className="text-section">
+            Units
+          </h2>
+          {units.length > 0 && (
+            <p className="text-body-sm text-fg-secondary">
+              {
+                units.filter((unit) => unit.occupancy_status === "OCCUPIED")
+                  .length
+              }{" "}
+              of {units.length} let
+            </p>
+          )}
+        </div>
         {canManage && !adding && (
           <Button
             variant="quiet"
