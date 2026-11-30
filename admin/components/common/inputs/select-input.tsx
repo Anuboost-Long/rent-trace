@@ -146,7 +146,10 @@ export default function SelectInput({
         <span className="truncate">{options[selectedIndex]?.label}</span>
         <ChevronDown
           aria-hidden
-          className={clsx("size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
+          className={clsx(
+            "size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+            open && "rotate-180",
+          )}
         />
       </button>
       <div
@@ -154,7 +157,9 @@ export default function SelectInput({
         inert={!open}
         className={clsx(
           "absolute top-full z-20 mt-1 grid w-full transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none",
-          open ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
+          open
+            ? "grid-rows-[1fr] opacity-100"
+            : "pointer-events-none grid-rows-[0fr] opacity-0",
         )}
       >
         <div className="min-h-0 overflow-hidden">
@@ -179,7 +184,9 @@ export default function SelectInput({
                 )}
               >
                 {option.label}
-                {option.value === value && <Check aria-hidden className="size-4" />}
+                {option.value === value && (
+                  <Check aria-hidden className="size-4" />
+                )}
               </li>
             ))}
           </ul>

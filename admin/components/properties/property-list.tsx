@@ -11,11 +11,11 @@ import {
   PropertyStatusLabel,
   PropertyTypeLabel,
 } from "@/constants/properties";
+import { PropertyStatusTone, toneFor } from "@/constants/status-tones";
 import type {
   PropertyAudience,
   PropertySummary,
 } from "@/types/properties/models";
-import { PropertyStatusTone, toneFor } from "@/constants/status-tones";
 import { ownerName, propertyTitle } from "@/utils/property-address";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -125,7 +125,11 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
       <section className="mb-6 rounded-xl border border-default bg-background">
         <div className="border-b border-default px-5 py-4">
           <h2 className="text-section">Property directory</h2>
-          <p className="mt-1 text-body-sm text-fg-secondary">{error ? "Search and filter properties" : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "property" : "properties"} found`}</p>
+          <p className="mt-1 text-body-sm text-fg-secondary">
+            {error
+              ? "Search and filter properties"
+              : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "property" : "properties"} found`}
+          </p>
         </div>
         <div className="px-5 pt-4">
           <PropertiesFilter audience={audience} {...filters} />
@@ -143,7 +147,15 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
             rows={data.results}
             rowKey={(property) => property.id}
             rowHref={(property) => PropertyRoutes[audience].detail(property.id)}
-            footer={<Pagination embedded page={data.page} totalPages={data.total_pages} count={data.count} hrefForPage={hrefForPage} />}
+            footer={
+              <Pagination
+                embedded
+                page={data.page}
+                totalPages={data.total_pages}
+                count={data.count}
+                hrefForPage={hrefForPage}
+              />
+            }
             empty={
               hasFilter(filters) ? (
                 <>

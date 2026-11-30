@@ -154,7 +154,9 @@ export default function AppShell({
         </dialog>
         <div className="flex min-w-0 flex-1 flex-col">
           <Navbar onOpenMenu={() => menuRef.current?.showModal()} />
-          <main className="flex-1 bg-subtle p-4 md:p-8"><PageTransition>{children}</PageTransition></main>
+          <main className="flex-1 bg-subtle p-4 md:p-8">
+            <PageTransition>{children}</PageTransition>
+          </main>
         </div>
       </div>
       <ConfirmDialog
