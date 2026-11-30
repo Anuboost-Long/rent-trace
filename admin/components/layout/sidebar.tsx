@@ -1,9 +1,6 @@
 "use client";
 import BrandLogo from "@/components/common/brand-logo";
-import NotificationBell from "@/components/notifications/notification-bell";
-import { audienceFor } from "@/constants/audience";
 import { groupNavItems, type NavItem } from "@/constants/navigation";
-import { NotificationsRoute } from "@/constants/notifications";
 import type { Me } from "@/types/auth/models";
 import clsx from "clsx";
 import { memo } from "react";
@@ -34,7 +31,6 @@ function SidebarContent({
   collapseToggle,
 }: SidebarProp) {
   const isAdmin = tone === "admin";
-  const audience = audienceFor(user);
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col gap-6 p-4 group-data-collapsed:p-3">
@@ -59,16 +55,11 @@ function SidebarContent({
         >
           {label}
         </span>
-        <div className="ml-auto flex shrink-0 items-center gap-1 group-data-collapsed:hidden">
-          {audience && audience !== "admin" && (
-            <NotificationBell
-              href={NotificationsRoute[audience]}
-              audience={audience}
-              placement="below-start"
-            />
-          )}
-          {headerAction}
-        </div>
+        {headerAction && (
+          <div className="ml-auto flex shrink-0 items-center gap-1 group-data-collapsed:hidden">
+            {headerAction}
+          </div>
+        )}
       </div>
       <nav
         aria-label={`${label} navigation`}

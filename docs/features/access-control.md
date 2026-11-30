@@ -55,7 +55,7 @@ Admin screens ("Team and permissions", `/admin/access`), with four tabs:
   - name and email, with "(you)" on your own row
   - up to six permission chips, then "+ N more"; "All permissions" for a super admin
   - MFA: On, or "Setup pending" if no authenticator is set up
-  - last log in
+  - last sign-in
 
   It loads each admin's detail and permissions one by one, which is fine for a small team.
   Clicking a row opens **Edit permissions** (`/admin/access/admins/<id>`):

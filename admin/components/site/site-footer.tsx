@@ -1,5 +1,5 @@
 import BrandLogo from "@/components/common/brand-logo";
-import { audienceFor, homePathFor } from "@/constants/audience";
+import { accountPathFor, audienceFor, homePathFor } from "@/constants/audience";
 import { Route } from "@/constants/web-routes";
 import { getViewer } from "@/utils/viewer";
 import Link from "next/link";
@@ -80,7 +80,7 @@ async function AccountLinks() {
             </Link>
           </li>
           <li>
-            <Link href={Route.account} className={linkClassName}>
+            <Link href={accountPathFor(viewer)} className={linkClassName}>
               Account settings
             </Link>
           </li>

@@ -1,7 +1,12 @@
 import BrandLogo from "@/components/common/brand-logo";
 import ButtonLink from "@/components/common/button-link";
 import NotificationBell from "@/components/notifications/notification-bell";
-import { AUDIENCE_LABEL, audienceFor, homePathFor } from "@/constants/audience";
+import {
+  accountPathFor,
+  AUDIENCE_LABEL,
+  audienceFor,
+  homePathFor,
+} from "@/constants/audience";
 import { NotificationsRoute } from "@/constants/notifications";
 import { Route } from "@/constants/web-routes";
 import { getViewer } from "@/utils/viewer";
@@ -103,12 +108,14 @@ async function HeaderActions() {
         />
       )}
       <AccountMenu
-        name={`${viewer.first_name} ${viewer.last_name}`.trim()}
+        firstName={viewer.first_name}
+        lastName={viewer.last_name}
         userId={viewer.id}
         pictureId={viewer.picture_id}
         email={viewer.email}
         roleLabel={audience ? AUDIENCE_LABEL[audience] : "Setting up"}
         homeHref={homePathFor(viewer)}
+        accountHref={accountPathFor(viewer)}
         homeLabel={
           audience
             ? `Go to ${AUDIENCE_LABEL[audience]} area`

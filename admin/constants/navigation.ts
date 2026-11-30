@@ -36,6 +36,8 @@ export type NavItem = {
   permission?: string;
   group?: string;
   description?: string;
+  // Shows the number of unread notifications on the item.
+  showUnread?: boolean;
 };
 
 type Navigation = {
@@ -161,6 +163,7 @@ export const Navigation: Record<Audience, Navigation> = {
         icon: Bell,
         group: OPERATIONS,
         description: "Updates sent to you",
+        showUnread: true,
       },
     ],
   },
@@ -186,6 +189,12 @@ export const Navigation: Record<Audience, Navigation> = {
         href: Route.landlord.providers,
         icon: HardHat,
         permission: "providers.view",
+      },
+      {
+        label: "Notifications",
+        href: Route.landlord.notifications,
+        icon: Bell,
+        showUnread: true,
       },
     ],
   },

@@ -93,7 +93,7 @@ def send_authenticator_reset(user):
         "Your authenticator was reset",
         [
             "A super admin reset the two-step verification on your RentTrace account, "
-            "and you were signed out everywhere.",
+            "and you were logged out everywhere.",
             "The next time you sign in you will be asked to set up a new authenticator app.",
         ],
         footnote="If you did not ask for this, contact support straight away.",

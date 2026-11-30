@@ -14,11 +14,11 @@ browser yet.** The URLs are unchanged (`/admin/users`).
   count. Admins means the `ADMIN` role only, not custom admin roles. Next to them are a search box
   ("Search name or email"; searching keeps the chip that is selected) and "Add account". The
   columns are Name with the email under it, Role, a Status badge (Active green, Suspended amber)
-  and Last active (the last log in, or "Never"). Clicking a row opens the account. The old Role
+  and Last active (the last sign-in, or "Never"). Clicking a row opens the account. The old Role
   and Status drop-downs and the row action icons are gone.
 - **Detail:** a status badge, the name, and a line with email · role · sign-in method · joined
   date. Below that:
-  - a **Details** card: phone, two-step sign-in, email verified and last log in
+  - a **Details** card: phone, two-step sign-in, email verified and last sign-in
   - a **Tenancies** card for tenants, if you can view tenancies: tenancy search by their email,
     linking to each tenancy
   - the Permissions section
