@@ -65,9 +65,7 @@ by email. A tenant who gets the email can accept from a page in the app.
 
 ## Not done
 
-- A tenant who has no account yet must sign up and verify first; the sign-up flow
-  does not carry them back to the accept link, so they open the email link again. Worse than
-  documented: the redirect on an unauthenticated visit goes straight to home, not to sign-in,
-  so the token is dropped entirely, not just delayed.
+- A tenant who has no account yet must sign up and verify first; the sign-up flow did not
+  carry them back to the accept link. Fixed 30 Nov 2026, see [Tenant invitations](tenant-invitations.md).
 - Start, end and cancel are built ([Tenancy lifecycle](tenancy-lifecycle.md)), and so are editing
   dates, notes, rent and bond ([Tenancy terms](tenancy-terms.md)).

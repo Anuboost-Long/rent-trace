@@ -3,8 +3,9 @@ import Button from "@/components/common/button";
 import TextInput from "@/components/common/inputs/text-input";
 import { Route } from "@/constants/web-routes";
 import useAuth from "@/hooks/form/useAuth";
+import { rememberReturnPath } from "@/utils/return-path";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 const EMAIL_UNVERIFIED = 403;
 
@@ -17,6 +18,10 @@ export default function SignInForm({
 }: Readonly<{ redirectTo?: string; sessionEnded?: boolean }>) {
   const formRef = useRef<HTMLFormElement>(null);
   const { pending, error, notice, signIn, resendVerification } = useAuth();
+
+  useEffect(() => {
+    if (redirectTo) rememberReturnPath(redirectTo);
+  }, [redirectTo]);
 
   const readForm = () => {
     const form = new FormData(formRef.current!);

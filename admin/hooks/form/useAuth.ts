@@ -4,12 +4,12 @@ import {
   handleSignIn,
   handleSignUp,
 } from "@/api/services/auth/serve-action";
-import { homePathFor } from "@/constants/audience";
+import { landingPathFor } from "@/constants/audience";
+import useApiError from "@/hooks/useApiError";
 import type { ActionResult } from "@/types/api/common";
 import type { SignInBody, SignUpBody } from "@/types/auth/models";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import useApiError from "@/hooks/useApiError";
 
 const useAuth = () => {
   const router = useRouter();
@@ -30,7 +30,7 @@ const useAuth = () => {
   const signIn = async (body: SignInBody, redirectTo?: string) => {
     const user = await run(handleSignIn(body));
     if (!user) return;
-    router.replace(redirectTo ?? homePathFor(user));
+    router.replace(landingPathFor(user, redirectTo));
   };
 
   const signUp = async (body: SignUpBody) => {
