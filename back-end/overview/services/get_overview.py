@@ -1,11 +1,15 @@
 from datetime import timedelta
 
+from django.db.models import Count
 from django.utils import timezone
 
 from accounts.models import AccountAccessHistory, AccountStatus, Ban, User
 from accounts.services.shared.permissions import granted_codes
+from maintenance.models import MaintenanceIssue, MaintenanceStatus
+from overview.services.shared import week_starts, weekly_counts
 from properties.models import PropertyUnit
 from properties.services.shared.queries import live_properties
+from reviews.models import ReviewKind, ReviewRequest
 from tenancies.models import Tenancy, TenancyInvitation, TenancyStatus
 
 ENDING_SOON_DAYS = 60
@@ -21,6 +25,8 @@ def get_overview(*, user):
         "tenancies": _tenancies(now) if "tenancies.admin_view" in allowed else None,
         "active_bans": Ban.objects.active(now).count() if "bans.view" in allowed else None,
         "activity": _recent_activity() if "accounts.view" in allowed else None,
+        "maintenance": _maintenance() if "maintenance.admin_view" in allowed else None,
+        "weekly": _weekly(allowed, now.date()),
     }
 
 
@@ -33,6 +39,8 @@ def get_landlord_overview(*, user):
         "tenancies": _tenancies(now, user) if "tenancies.view" in allowed else None,
         "active_bans": None,
         "activity": None,
+        "maintenance": None,
+        "weekly": None,
     }
 
 
@@ -81,3 +89,36 @@ def _recent_activity():
         }
         for entry in entries
     ]
+
+
+def _maintenance():
+    counts = dict(
+        MaintenanceIssue.objects.filter(deleted_at__isnull=True)
+        .order_by()
+        .values_list("status")
+        .annotate(total=Count("id"))
+    )
+    return {"by_status": {status: counts.get(status, 0) for status in MaintenanceStatus.values}}
+
+
+def _weekly(allowed, today):
+    starts = week_starts(today)
+    return {
+        "week_starts": starts,
+        "accounts": weekly_counts(User.objects.not_deleted(), "created_at", starts)
+        if "accounts.view" in allowed
+        else None,
+        "tenancies": weekly_counts(Tenancy.objects.live(), "created_at", starts)
+        if "tenancies.admin_view" in allowed
+        else None,
+        "issues": weekly_counts(
+            MaintenanceIssue.objects.filter(deleted_at__isnull=True), "reported_at", starts
+        )
+        if "maintenance.admin_view" in allowed
+        else None,
+        "cases": weekly_counts(
+            ReviewRequest.objects.filter(kind=ReviewKind.DISPUTE), "created_at", starts
+        )
+        if "reviews.admin_review" in allowed
+        else None,
+    }

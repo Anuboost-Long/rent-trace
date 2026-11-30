@@ -4,6 +4,7 @@ import Can from "@/components/common/can";
 import CheckInput from "@/components/common/inputs/check-input";
 import TextInput from "@/components/common/inputs/text-input";
 import LocalTime from "@/components/common/local-time";
+import Section from "@/components/common/section";
 import DataTable, { type Column } from "@/components/common/table/data-table";
 import {
   InvitationStatusLabel,
@@ -105,13 +106,10 @@ export default function InvitationsSection({
   ];
 
   return (
-    <section className="mt-10">
-      <h2 className="text-section">Invitations</h2>
-      <p className="mt-1 mb-4 text-fg-secondary">
-        Invited people get an email link that lasts 7 days. Resending sends a
-        new link and the old one stops working. When a tenant asks to add a
-        housemate, the person only joins once you approve and they accept.
-      </p>
+    <Section
+      title="Invitations"
+      hint="Invited people get an email link that lasts 7 days. Resending sends a new link and the old one stops working. When a tenant asks to add a housemate, the person only joins once you approve and they accept."
+    >
       <Can permission={TenancyAccess[audience].invite}>
         {!closed && (
           <form
@@ -154,6 +152,6 @@ export default function InvitationsSection({
         rowKey={(item) => item.id}
         empty={<p className="text-fg-secondary">No invitations yet.</p>}
       />
-    </section>
+    </Section>
   );
 }

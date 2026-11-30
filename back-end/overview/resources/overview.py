@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
 from overview.resources.activity_entry import ActivityEntryResource
+from overview.resources.maintenance_figures import MaintenanceFiguresResource
 from overview.resources.people_figures import PeopleFiguresResource
 from overview.resources.property_figures import PropertyFiguresResource
 from overview.resources.tenancy_figures import TenancyFiguresResource
+from overview.resources.weekly_figures import WeeklyFiguresResource
 
 
 class OverviewResource(serializers.Serializer):
@@ -13,4 +15,6 @@ class OverviewResource(serializers.Serializer):
     properties = PropertyFiguresResource(allow_null=True)
     tenancies = TenancyFiguresResource(allow_null=True)
     active_bans = serializers.IntegerField(allow_null=True)
+    maintenance = MaintenanceFiguresResource(allow_null=True)
+    weekly = WeeklyFiguresResource(allow_null=True)
     activity = ActivityEntryResource(many=True, allow_null=True)

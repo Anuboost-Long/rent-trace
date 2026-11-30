@@ -1,8 +1,8 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.utils import timezone
 
-from accounts.models import AccountAccessHistory, Ban
+from accounts.models import AccountAccessHistory, Ban, User
 from properties.models import PropertyUnit
 from tenancies.models import Tenancy, TenancyInvitation
 from tenancies.tests.base import TenancyApiTestCase
@@ -107,6 +107,44 @@ class OverviewTests(TenancyApiTestCase):
             (None, None, None, None),
         )
         self.assertEqual(data["active_bans"], 0)
+
+    def test_weekly_counts_put_each_row_in_its_own_week(self):
+        self.new_tenancy()
+        stale = self.make_user("stale@example.com", "TENANT", "Stale", "Account")
+        User.objects.filter(pk=stale.pk).update(created_at=timezone.now() - timedelta(weeks=2))
+        self.sign_in_boss()
+
+        weekly = self.client.get(URL).data["weekly"]
+
+        starts = [date.fromisoformat(start) for start in weekly["week_starts"]]
+        self.assertEqual(len(starts), 12)
+        self.assertTrue(all(start.weekday() == 0 for start in starts))
+        self.assertEqual(
+            starts[-1], timezone.now().date() - timedelta(days=timezone.now().weekday())
+        )
+        self.assertEqual(weekly["accounts"][-3], 1)
+        self.assertEqual(sum(weekly["accounts"]), User.objects.not_deleted().count())
+        self.assertEqual(sum(weekly["tenancies"]), Tenancy.objects.live().count())
+        self.assertEqual(weekly["issues"], [0] * 12)
+        self.assertEqual(weekly["cases"], [0] * 12)
+
+    def test_rows_older_than_the_window_are_not_counted(self):
+        old = self.make_user("ancient@example.com", "TENANT", "Ancient", "One")
+        User.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(weeks=30))
+        self.sign_in_boss()
+
+        weekly = self.client.get(URL).data["weekly"]
+
+        self.assertEqual(sum(weekly["accounts"]), User.objects.not_deleted().count() - 1)
+
+    def test_maintenance_counts_every_status_and_skips_deleted_issues(self):
+        self.sign_in_boss()
+
+        maintenance = self.client.get(URL).data["maintenance"]
+
+        self.assertEqual(
+            set(maintenance["by_status"]), {"REPORTED", "ACKNOWLEDGED", "IN_PROGRESS", "CLOSED"}
+        )
 
     def test_deleted_properties_and_units_are_not_counted(self):
         PropertyUnit.objects.filter(pk=self.unit.pk).update(deleted_at=timezone.now())

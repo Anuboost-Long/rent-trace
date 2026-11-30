@@ -6,7 +6,7 @@ import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import useGrants from "@/hooks/form/useGrants";
 import type { PermissionItem, UserPermissions } from "@/types/access/models";
-import { Trash2 } from "lucide-react";
+import { Check, ChevronDown, KeyRound, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 type UserPermissionsProp = Readonly<{
@@ -25,6 +25,7 @@ export default function UserPermissionsSection({
   const { pending, error, grant, revoke } = useGrants(userId);
   const [revoking, setRevoking] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const [openModules, setOpenModules] = useState<string[]>([]);
 
   const activeGrants = data.grants.filter((item) => item.is_active);
   const available = allPermissions
@@ -45,60 +46,97 @@ export default function UserPermissionsSection({
         grants add to it.
       </p>
 
-      <div className="divide-y divide-default rounded-xl border border-default">
-        <div className="p-4">
-          <h3 className="mb-2 text-sm font-medium">From their role</h3>
+      <div className="space-y-6">
+        <div>
+          <div className="mb-3 flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand">
+              <ShieldCheck aria-hidden className="size-5" />
+            </span>
+            <div>
+              <h3 className="font-semibold">Role permissions</h3>
+              <p className="text-body-sm text-fg-secondary">
+                Access included through {data.roles.join(", ") || "their role"}.
+                Open an area to see its permissions.
+              </p>
+            </div>
+          </div>
           {throughRoles.length === 0 ? (
-            <p className="text-sm text-fg-secondary">
-              Nothing from their role.
+            <p className="rounded-lg bg-subtle p-4 text-body-sm text-fg-secondary">
+              No permissions from their role.
             </p>
           ) : (
-            <dl className="grid gap-2 text-sm sm:grid-cols-[8rem_1fr]">
-              {throughRoles.map(([module, items]) => (
-                <div key={module} className="contents">
-                  <dt className="text-fg-secondary capitalize">{module}</dt>
-                  <dd>{items?.map((item) => item.name).join(", ")}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-
-        <div className="p-4">
-          <h3 className="mb-2 text-sm font-medium">Individual grants</h3>
-          {activeGrants.length === 0 ? (
-            <p className="text-sm text-fg-secondary">
-              No individual grants. Add one below when {name} needs something
-              their role doesn&apos;t give.
-            </p>
-          ) : (
-            <ul className="divide-y divide-default">
-              {activeGrants.map((item) => (
-                <li
-                  key={item.code}
-                  className="flex items-start justify-between gap-4 py-2"
-                >
-                  <div className="text-sm">
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-fg-secondary">
-                      {item.reason} · <LocalTime iso={item.created_at} />
-                    </p>
+            <div className="overflow-hidden rounded-xl border border-default">
+              {throughRoles.map(([module, items]) => {
+                const open = openModules.includes(module);
+                const panelId = `permissions-${userId}-${module}`;
+                return (
+                  <div key={module} className="border-b border-default last:border-b-0">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      aria-controls={panelId}
+                      onClick={() => setOpenModules((current) =>
+                        open ? current.filter((item) => item !== module) : [...current, module]
+                      )}
+                      className="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border"
+                    >
+                      <span className="font-medium capitalize">{module}</span>
+                      <span className="flex shrink-0 items-center gap-3 text-body-sm text-fg-secondary">
+                        {items?.length ?? 0} {(items?.length ?? 0) === 1 ? "permission" : "permissions"}
+                        <ChevronDown aria-hidden className={`size-4 transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+                      </span>
+                    </button>
+                    <div
+                      id={panelId}
+                      aria-hidden={!open}
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+                    >
+                      <div className="min-h-0 overflow-hidden">
+                        <ul className="grid gap-x-6 gap-y-3 border-t border-default bg-subtle px-4 py-4 sm:grid-cols-2">
+                          {items?.map((item) => (
+                            <li key={item.code} className="flex min-w-0 items-start gap-2 text-body-sm">
+                              <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+                              <span>{item.name}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
-                  <Button
-                    variant="quiet"
-                    size="icon"
-                    title="Revoke"
-                    aria-label={`Revoke ${item.name}`}
-                    onClick={() => setRevoking(item.code)}
-                  >
-                    <Trash2 aria-hidden className="size-4" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
+                );
+              })}
+            </div>
           )}
         </div>
 
+        <div>
+          <div className="mb-3 flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-fg-secondary">
+              <KeyRound aria-hidden className="size-5" />
+            </span>
+            <div>
+              <h3 className="font-semibold">Individual grants</h3>
+              <p className="text-body-sm text-fg-secondary">Extra permissions granted directly to {name}.</p>
+            </div>
+          </div>
+          <div className="rounded-xl border border-default">
+            {activeGrants.length === 0 ? (
+              <p className="p-4 text-body-sm text-fg-secondary">No individual grants yet.</p>
+            ) : (
+              <ul className="divide-y divide-default">
+                {activeGrants.map((item) => (
+                  <li key={item.code} className="flex items-start justify-between gap-4 p-4">
+                    <div className="min-w-0 text-body-sm">
+                      <p className="font-medium">{item.name}</p>
+                      <p className="text-fg-secondary">{item.reason} · <LocalTime iso={item.created_at} /></p>
+                    </div>
+                    <Button variant="quiet" size="icon" title="Revoke" aria-label={`Revoke ${item.name}`} onClick={() => setRevoking(item.code)}>
+                      <Trash2 aria-hidden className="size-4" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
         <form
           key={formKey}
           onSubmit={async (event) => {
@@ -110,7 +148,7 @@ export default function UserPermissionsSection({
             );
             if (ok) setFormKey((key) => key + 1);
           }}
-          className="grid gap-4 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          className="grid grid-cols-1 gap-4 border-t border-default p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
         >
           <SelectInput
             label="Permission"
@@ -138,6 +176,8 @@ export default function UserPermissionsSection({
             </p>
           )}
         </form>
+          </div>
+        </div>
       </div>
 
       {revoking && (

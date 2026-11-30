@@ -394,7 +394,7 @@ People get roles through `POST /api/users/` and `PATCH /api/users/<id>/` with `r
 
 ### Overview (admins only)
 
-`GET /api/overview/` gives the admin dashboard its figures: users, properties and units, tenancies by status, tenancies ending within 60 days, invitations pending or expired, bans in force, and the latest account changes. Any admin may call it; each block is `null` unless the person holds the permission that shows it (`accounts.view`, `properties.admin_view`, `tenancies.admin_view`, `bans.view`). See `docs/features/admin-overview.md` at the repository root.
+`GET /api/overview/` gives the admin dashboard its figures: users, properties and units, tenancies by status, tenancies ending within 60 days, invitations pending or expired, bans in force, the latest account changes, issues by status, and weekly counts for the last 12 weeks (new accounts, new tenancies, issues reported, cases raised). Any admin may call it; each block is `null` unless the person holds the permission that shows it (`accounts.view`, `properties.admin_view`, `tenancies.admin_view`, `bans.view`, `maintenance.admin_view`, `reviews.admin_review`). See `docs/features/admin-overview.md` at the repository root.
 
 ### Bans and access tokens (admins only)
 

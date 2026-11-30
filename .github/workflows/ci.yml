@@ -101,7 +101,7 @@ jobs:
           - group: 2
             apps: "properties reviews notifications common"
           - group: 3
-            apps: "accounts users access bans"
+            apps: "accounts users access bans history"
           - group: 4
             apps: "maintenance providers communications listings documents"
     defaults:

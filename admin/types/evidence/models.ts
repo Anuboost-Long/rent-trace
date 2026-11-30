@@ -1,5 +1,6 @@
 export type EvidenceStatus =
   | "PENDING_REVIEW"
+  | "NEEDS_INFORMATION"
   | "APPROVED"
   | "DISPUTED"
   | "REJECTED"
@@ -7,6 +8,13 @@ export type EvidenceStatus =
   | "EXPIRED";
 
 export type EvidencePhoto = { id: number; name: string };
+
+export type InformationMessage = {
+  kind: "QUESTION" | "REPLY";
+  by: string;
+  text: string;
+  at: string;
+};
 
 export type ConditionEvidence = {
   id: number;
@@ -18,6 +26,9 @@ export type ConditionEvidence = {
   tenancy_id: number;
   author: string;
   rejection_reason: string | null;
+  information_request: string | null;
+  information_reply: string | null;
+  information_thread: InformationMessage[];
   photos: EvidencePhoto[];
   escalated_at: string | null;
   admin_reason: string | null;
@@ -29,6 +40,12 @@ export type EvidenceBody = {
   title: string;
   description: string;
   observed_at: string;
+};
+
+export type EvidenceReply = {
+  message: string;
+  title?: string;
+  description?: string;
 };
 
 export type ReviewCase = {

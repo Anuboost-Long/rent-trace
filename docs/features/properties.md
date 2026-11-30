@@ -1,5 +1,10 @@
 # Properties, units, photos and files
 
+
+## Status — 30 November 2026 (property directory)
+
+The shared property directory has a grouped filter area, linked rows and integrated pagination, preserving audience-specific links and existing filters. The admin list and a property link were checked in a desktop browser. Landlord view and filtered pagination have not been walked through. Admin typecheck and lint pass.
+
 ## Status — 15 November 2026
 
 Shipped 11 November 2026 (back end and admin screens). Unit rent and listing
@@ -77,4 +82,16 @@ documents.
 
 ## Not done
 
-- Writing to `business_change_history`.
+- Nothing: `business_change_history` is now written for property, unit, listing and occupancy edits and removals (see Change history below).
+
+## Change history
+
+Added 28 November 2026. Every edit to a property or unit writes one `business_change_history` row on that
+record's review target (created the first time): the actions `UPDATE_PROPERTY`, `UPDATE_UNIT`,
+`CHANGE_LISTING_STATUS`, `CHANGE_OCCUPANCY`, `DELETE_UNIT` and `DELETE_PROPERTY`. A row holds the
+`before_values` and `after_values` of only the fields that changed (decimals and dates as plain JSON),
+the person who did it, and a numbered sequence per record. A save that changes nothing writes nothing.
+Tenancy edits are recorded the same way (`UPDATE_TENANCY`: dates, notes and any rent or bond change that
+applied at once; `APPLY_TERM_CHANGE` when every tenant approves a rise); see
+[Tenancy terms](tenancy-terms.md). There is no API to read the history yet. Tests:
+`back-end/history/tests/test_business_change_history.py`, helper `back-end/history/recording.py`.

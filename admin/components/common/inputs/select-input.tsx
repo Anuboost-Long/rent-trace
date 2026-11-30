@@ -146,38 +146,45 @@ export default function SelectInput({
         <span className="truncate">{options[selectedIndex]?.label}</span>
         <ChevronDown
           aria-hidden
-          className={clsx("size-4 shrink-0", open && "rotate-180")}
+          className={clsx("size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
         />
       </button>
-      {open && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label={label}
-          className="absolute top-full z-20 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-default bg-background p-1"
-        >
-          {options.map((option, index) => (
-            <li
-              key={option.value}
-              id={`${id}-option-${index}`}
-              role="option"
-              aria-selected={option.value === value}
-              onPointerEnter={() => setActiveIndex(index)}
-              onClick={() => choose(index)}
-              className={clsx(
-                "flex h-10 cursor-pointer items-center justify-between rounded-md px-3 text-sm",
-                index === activeIndex && "bg-muted",
-                option.value === value && "font-semibold",
-              )}
-            >
-              {option.label}
-              {option.value === value && (
-                <Check aria-hidden className="size-4" />
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div
+        aria-hidden={!open}
+        inert={!open}
+        className={clsx(
+          "absolute top-full z-20 mt-1 grid w-full transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none",
+          open ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label={label}
+            className="max-h-60 overflow-auto rounded-lg border border-default bg-background p-1 shadow-medium"
+          >
+            {options.map((option, index) => (
+              <li
+                key={option.value}
+                id={`${id}-option-${index}`}
+                role="option"
+                aria-selected={option.value === value}
+                onPointerEnter={() => setActiveIndex(index)}
+                onClick={() => choose(index)}
+                className={clsx(
+                  "flex h-10 cursor-pointer items-center justify-between rounded-md px-3 text-sm",
+                  index === activeIndex && "bg-muted",
+                  option.value === value && "font-semibold",
+                )}
+              >
+                {option.label}
+                {option.value === value && <Check aria-hidden className="size-4" />}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
       {error && <p className={ErrorClassName}>{error}</p>}
     </div>
   );

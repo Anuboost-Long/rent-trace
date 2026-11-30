@@ -206,8 +206,8 @@ once, the landlord can ask the tenant for more, and the tenant answers.
 - **Meanwhile:** the landlord cannot approve, reject or escalate it (400, "Waiting for the tenant's
   reply."). The tenant can withdraw it or add photos. It does not expire while it waits for the tenant
   (assumption: the tenant can always withdraw).
-- **Responses** gain `revision_no` and `information_request` (the landlord's latest question, or
-  null). The status shows as `NEEDS_INFORMATION`.
+- **Responses** gain `revision_no`, `information_request` (the landlord's latest question, or
+  null) and `information_reply` (the tenant's latest answer, or null; added 29 November 2026). The status shows as `NEEDS_INFORMATION`.
 - **Notifications:** `CONDITION_EVIDENCE_INFO_REQUESTED` (tenant) and `CONDITION_EVIDENCE_INFO_PROVIDED`
   (owners), migration `notifications/0011`; both link to the tenancy.
 
@@ -334,7 +334,64 @@ Existing:
    rent change proposals do. See "Expiry" above.
 4. ~~**Evidence files.**~~ Decided 26 Nov 2026: photos on condition reports; see "Evidence photos".
 
+## Removal requests screen — built 28 November 2026
+
+Admin screen at `/admin/removal-requests` (nav item "Removal requests", permission
+`reviews.review_removal`), following design A6 in the Figma export: filter chips (Pending, Approved,
+Rejected), a table, and a detail page with the records, reason, effect and a Decision card (**Approve and
+hide** or **Reject**, reason required). Added `GET /api/admin/removal-requests/<id>/` for the detail page
+(1 new test). Typecheck, lint and the production build pass. Seen in Chrome as an admin on 28 November: the list, the detail page, rejecting a request and
+approving one (status, reason and the alert both times; the approval wrote the hide effect). Left out because the API has no matching action: the design's "New removal request" (an admin
+recording a request for someone) and "Restore records", and the chip counts and photo thumbnails (items
+carry only a record id and title). Parties ask for removal from their own screens, which are not built yet.
+
+## Corrections screen — built 28 November 2026
+
+Admin screen at `/admin/corrections` (nav item "Corrections", permission `reviews.admin_review`), following
+the dispute-case design A3: filter chips (Waiting, Approved, Rejected), a table, and a detail page with
+what the party says (what is incorrect, the proposed replacement, why), a Before and after comparison and a
+Decision card (**Approve correction** or **Reject**, reason required). Added
+`GET /api/admin/condition-corrections/<id>/` for the detail page (1 new test). Typecheck, lint and the
+production build pass. Seen in Chrome as an admin: the list, the detail page with the before and after, and
+phone width (it stacks). Approving a correction worked (status, reason and alert); Reject was not tried there. Left out because the API has no matching action:
+"Request more information" on a correction, the Parties list, photo proof and "Add on behalf of a party".
+
+## Asking for more information screens — 29 November 2026
+
+Built 29 November 2026, admin app, plus one small API addition: `information_reply` on the report, so
+the landlord can read the tenant's answer (it was only in the notification). 99 `reviews` tests pass.
+Seen in Chrome the same day: the tenant sent a report, the landlord asked a question, the tenant replied
+with a photo and the report returned to "Waiting for your landlord"; the landlord then read the reply and
+had Approve, Ask for more information and Reject back. Not yet seen: asking twice in a row, and the
+super admin acting for someone.
+
+- **Landlord:** a waiting report gets a third button, **Ask for more information**, beside Approve and
+  Reject. A dialog takes a required reason ("What do you need to know?"). The report then reads
+  "Waiting for the tenant's reply" and the landlord's buttons go away until the tenant answers. If it
+  comes back, the report shows what was asked and what the tenant answered.
+- **Tenant:** a report the landlord asked about reads "Your landlord asked for more" and shows the
+  question (and, after a reply, "You replied: …"). **Reply** opens a dialog with a required message, the title and description pre-filled
+  (only changed fields are sent), and up to five more photos. **Withdraw** stays available.
+  After a reply the report returns to "Waiting for your landlord".
+- **Rules and errors:** shown as the API sends them (for example "Waiting for the tenant's reply."
+  if the landlord acts too early). A failed photo after a successful reply says so, like a new report.
+- **Acceptance:** the landlord can ask, the tenant sees the question and can reply with a message and a
+  photo, and the status labels read correctly on both sides at phone, iPad and desktop width.
+- **History (29 November 2026):** the report carries `information_thread`, every question and answer
+  oldest first (`kind`, `by`, `text`, `at`; `by` is the person an admin acted for). Both screens list
+  the whole thread under the report, replacing the single latest line. Asking again after a reply
+  works as before (test added: two rounds keep all four messages in order).
+- **Super admin acting (29 November 2026):** the admin tenancy page now lists the unit's condition
+  reports (read-only for an admin with `reviews.admin_review`; photos open as admin). A super admin also
+  gets Approve, Ask for more information and Reject (as the landlord), and Reply for the tenant and
+  Withdraw for the tenant (as the author), with a note that it is recorded under their name. The
+  reply dialog has no photo picker for an admin, because the API cannot add photos for a tenant.
+  Seen in Chrome on 29 November as a super admin on tenancy 6: the note, the list with photos and the
+  thread, Reply for the tenant, and Ask for more information as the landlord. The records show the admin
+  as `actor` and the person acted for as `on_behalf_of`. Not yet clicked: Approve, Reject and Withdraw
+  for the tenant as a super admin, and what a regular admin sees (read-only).
+
 ## Not done
 
-Everything above. Also outside this feature: documents have no API, `business_change_history`
-is not written for property and unit edits, and reviews of providers are not planned.
+The screens for asking for more information, and the landlord and tenant screens for corrections and
+removal (only the admin screens exist). Reviews of providers are not planned. Documents are in [Documents](documents.md).

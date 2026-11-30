@@ -105,7 +105,7 @@ export default function TenancyPeople({
   };
 
   return (
-    <section aria-labelledby="people-heading" className="mt-12">
+    <section aria-labelledby="people-heading" className="mt-10">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div className="flex items-baseline gap-3">
           <h2 id="people-heading" className="text-section">

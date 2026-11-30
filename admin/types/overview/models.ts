@@ -1,4 +1,5 @@
 import type { UserBrief } from "@/types/access/models";
+import type { IssueStatus } from "@/types/maintenance/models";
 import type { TenancyStatus } from "@/types/tenancies/models";
 
 export type ActivityEntry = {
@@ -19,4 +20,14 @@ export type Overview = {
   } | null;
   active_bans: number | null;
   activity: ActivityEntry[] | null;
+  maintenance: { by_status: Record<IssueStatus, number> } | null;
+  weekly: WeeklyFigures | null;
+};
+
+export type WeeklyFigures = {
+  week_starts: string[];
+  accounts: number[] | null;
+  tenancies: number[] | null;
+  issues: number[] | null;
+  cases: number[] | null;
 };

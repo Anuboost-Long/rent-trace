@@ -19,7 +19,7 @@ export default function NewGrantPage({
       <Breadcrumbs
         trail={[
           { label: "Team and permissions", href: Route.admin.access },
-          { label: "Grants", href: Route.admin.grants },
+          { label: "Grants", href: Route.admin.grants_tab },
           { label: "New grant" },
         ]}
       />

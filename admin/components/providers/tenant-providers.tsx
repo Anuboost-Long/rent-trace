@@ -6,7 +6,7 @@ type TenantProvidersProp = Readonly<{ tenancyId: number }>;
 
 export default function TenantProviders(props: TenantProvidersProp) {
   return (
-    <section aria-labelledby="tradespeople-heading" className="mt-12">
+    <section aria-labelledby="tradespeople-heading" className="mt-10">
       <h2 id="tradespeople-heading" className="text-section">
         Tradespeople
       </h2>

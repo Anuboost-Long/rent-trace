@@ -1,5 +1,9 @@
 # Admin users
 
+## Status — 29 November 2026 (Accounts redesign)
+
+Accounts list and detail refreshed: role and status use the shared custom dropdown filters with open and close animations alongside search, with an explicit Apply button; table pagination is integrated into the directory table footer, with accessible arrow controls; the directory groups search, filters and result count, and shows account initials; the detail header brings identity and status together. Role permissions are grouped into expandable sections by area, with a short open and close animation that respects reduced motion, and individual grants have their own section. Existing permissions and actions remain unchanged. The list, tenant filter and account detail were seen in a browser. Search, pagination and destructive actions have not been rechecked. Typecheck, lint and admin tests pass.
+
 ## Status — 25 November 2026 (Accounts, Figma look)
 
 The Users screens became **Accounts**, laid out as in Figma (see

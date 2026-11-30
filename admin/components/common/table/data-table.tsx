@@ -13,6 +13,7 @@ type DataTableProp<T> = Readonly<{
   rows: T[];
   rowKey: (row: T) => string | number;
   empty: React.ReactNode;
+  footer?: React.ReactNode;
   // Makes the whole row a link: the first cell holds the link and stretches it over the row.
   rowHref?: (row: T) => string;
 }>;
@@ -23,17 +24,20 @@ export default function DataTable<T>({
   rows,
   rowKey,
   empty,
+  footer,
   rowHref,
 }: DataTableProp<T>) {
   if (rows.length === 0)
     return (
-      <div className="rounded-xl border border-default bg-background py-12 text-center">
-        {empty}
+      <div className="rounded-xl border border-default bg-background">
+        <div className="py-12 text-center">{empty}</div>
+        {footer}
       </div>
     );
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-default bg-background">
+    <div className="rounded-xl border border-default bg-background">
+      <div className="overflow-x-auto rounded-t-xl">
       <table className="w-full text-left text-body-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="border-b border-default bg-subtle text-caption text-fg-secondary">
@@ -82,6 +86,8 @@ export default function DataTable<T>({
           })}
         </tbody>
       </table>
+      </div>
+      {footer}
     </div>
   );
 }

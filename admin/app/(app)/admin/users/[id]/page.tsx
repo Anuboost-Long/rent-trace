@@ -4,6 +4,7 @@ import {
 } from "@/api/services/access/serve-action";
 import { handleGetTenancies } from "@/api/services/tenancies/serve-action";
 import { handleGetUser } from "@/api/services/users/serve-action";
+import Avatar from "@/components/common/avatar";
 import Card from "@/components/common/card";
 import LoadError from "@/components/common/load-error";
 import LocalTime from "@/components/common/local-time";
@@ -96,13 +97,21 @@ async function UserDetailContent({
       />
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="flex flex-col gap-5">
-          <header>
-            <AccountStatusBadge status={user.account_status} />
-            <h1 className="mt-2 text-display">{name}</h1>
-            <p className="mt-1 text-body-sm text-fg-secondary">
-              {user.email} · {role} · {signInMethod(user)} · Joined{" "}
-              <LocalTime iso={user.created_at} />
-            </p>
+          <header className="relative overflow-hidden rounded-xl border border-default bg-background p-5 sm:p-7">
+            <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brand" />
+            <div className="flex flex-wrap items-start gap-4">
+              <Avatar firstName={user.first_name} lastName={user.last_name} className="size-16 text-section" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <h1 className="text-display break-words">{name}</h1>
+                  <AccountStatusBadge status={user.account_status} />
+                </div>
+                <p className="mt-1 break-all text-fg-secondary">{user.email}</p>
+                <p className="mt-3 text-body-sm text-fg-secondary">
+                  {role} · {signInMethod(user)} · Joined <LocalTime iso={user.created_at} />
+                </p>
+              </div>
+            </div>
           </header>
           <Card title="Details">
             <dl className="divide-y divide-default">

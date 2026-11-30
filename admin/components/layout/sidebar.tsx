@@ -1,11 +1,14 @@
 "use client";
 import BrandLogo from "@/components/common/brand-logo";
+import NotificationBell from "@/components/notifications/notification-bell";
+import { audienceFor } from "@/constants/audience";
 import { groupNavItems, type NavItem } from "@/constants/navigation";
+import { NotificationsRoute } from "@/constants/notifications";
 import type { Me } from "@/types/auth/models";
 import clsx from "clsx";
-import { LogOut } from "lucide-react";
 import { memo } from "react";
 
+import AccountMenu from "./account-menu";
 import NavLink, { type SidebarTone } from "./nav-link";
 
 type SidebarProp = Readonly<{
@@ -30,6 +33,7 @@ function SidebarContent({
   profileAction,
 }: SidebarProp) {
   const isAdmin = tone === "admin";
+  const audience = audienceFor(user);
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col gap-6 p-4 group-data-collapsed:p-3">
@@ -54,15 +58,20 @@ function SidebarContent({
         >
           {label}
         </span>
-        {headerAction && (
-          <div className="ml-auto shrink-0 group-data-collapsed:hidden">
-            {headerAction}
-          </div>
-        )}
+        <div className="ml-auto flex shrink-0 items-center gap-1 group-data-collapsed:hidden">
+          {audience && audience !== "admin" && (
+            <NotificationBell
+              href={NotificationsRoute[audience]}
+              audience={audience}
+              placement="below-start"
+            />
+          )}
+          {headerAction}
+        </div>
       </div>
       <nav
         aria-label={`${label} navigation`}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <ul className="flex flex-col gap-4">
           {groupNavItems(items).map(([group, groupItems]) => (
@@ -98,37 +107,14 @@ function SidebarContent({
           ))}
         </ul>
       </nav>
-      <div className="flex shrink-0 flex-col gap-3">
-        <div className="flex items-start justify-between gap-2 group-data-collapsed:justify-center">
-          <div className="min-w-0 overflow-hidden group-data-collapsed:sr-only">
-            <p className="truncate text-body-sm font-medium">
-              {user.first_name} {user.last_name}
-            </p>
-            <p
-              className={clsx(
-                "truncate text-caption font-normal",
-                isAdmin ? "text-on-brand/75" : "text-fg-tertiary",
-              )}
-            >
-              {label} · {user.email}
-            </p>
-          </div>
-          {profileAction}
-        </div>
-        <button
-          type="button"
-          title="Log out"
-          onClick={onSignOut}
-          className={clsx(
-            "flex h-10 w-full items-center gap-3 rounded-lg border px-3 text-body-sm font-medium",
-            "border-error-border bg-error-background text-error hover:bg-error-border/60",
-            "group-data-collapsed:justify-center group-data-collapsed:px-0",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error-accent",
-          )}
-        >
-          <LogOut aria-hidden className="size-5 shrink-0" />
-          <span className="group-data-collapsed:sr-only">Log out</span>
-        </button>
+      <div className="flex shrink-0 items-center gap-1 group-data-collapsed:flex-col">
+        <AccountMenu
+          user={user}
+          label={label}
+          tone={tone}
+          onSignOut={onSignOut}
+        />
+        {profileAction}
       </div>
     </div>
   );

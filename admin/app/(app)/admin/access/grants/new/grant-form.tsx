@@ -68,7 +68,7 @@ export default function GrantForm({
         <Button type="submit" pending={pending} disabled={users.length === 0}>
           {pending ? "Granting…" : "Grant permission"}
         </Button>
-        <ButtonLink href={Route.admin.grants} variant="quiet">
+        <ButtonLink href={Route.admin.grants_tab} variant="quiet">
           Cancel
         </ButtonLink>
       </div>

@@ -10,7 +10,9 @@ const partOfDay = (hour: number) =>
 
 // The server can't know the viewer's time of day, so it renders "Welcome" and the browser
 // switches to "Good morning" and so on straight away.
-export default function Greeting() {
+export default function Greeting({
+  children,
+}: Readonly<{ children?: React.ReactNode }>) {
   const user = useAtomValue(UserAtom);
   const opener = useSyncExternalStore(
     subscribe,
@@ -18,9 +20,12 @@ export default function Greeting() {
     () => "Welcome",
   );
   return (
-    <h1 className="mb-6 text-display">
-      {opener}
-      {user ? `, ${user.first_name}` : ""}
-    </h1>
+    <div className="mb-8">
+      <h1 className="text-display">
+        {opener}
+        {user ? `, ${user.first_name}` : ""}
+      </h1>
+      {children}
+    </div>
   );
 }

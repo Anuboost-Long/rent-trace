@@ -9,12 +9,18 @@ export const canEscalate = (report: ConditionEvidence) =>
 
 export const evidenceLabel = (
   report: ConditionEvidence,
-  audience: EvidenceAudience,
+  audience: EvidenceAudience | "admin",
 ) => {
   const tenant = audience === "tenant";
+  const admin = audience === "admin";
   switch (report.status) {
     case "PENDING_REVIEW":
+      if (admin) return "Waiting for the landlord";
       return tenant ? "Waiting for your landlord" : "Waiting for you";
+    case "NEEDS_INFORMATION":
+      return tenant
+        ? "Your landlord asked for more"
+        : "Waiting for the tenant's reply";
     case "APPROVED":
       return report.admin_reason ? "Approved by an admin" : "Approved";
     case "REJECTED":

@@ -32,16 +32,18 @@ Every feature has a document here. See `CLAUDE.md` for the rule.
 | [Service providers](service-providers.md)            | Walked through 14 Nov 2026 (landlord and tenant); admin read-only list and linking from a property walked through 16 Nov 2026                                                                                                  |
 | [Date display](date-display.md)                      | In progress; nothing verified yet                                                                                                                                                                                              |
 | [Reviews](reviews.md)                                | In progress 25 Nov 2026; tenant condition evidence built (back end tests pass, screens typecheck); walked through 25 Nov 2026 (report, approve, reject, withdraw, tenant inbox link)                                           |
-| [Documents](documents.md)                            | API built 27 Nov 2026 (21 tests); no screens                                                                                                                                                                                   |
+| [Documents](documents.md)                            | API and screens built 27 to 28 Nov 2026; all three sides seen in a browser (landlord Ask an admin not clicked)                                                                                                                 |
 | [API wireframe pages](api-wireframe.md)              | Built 27 Nov 2026; bare test forms for the reviews and documents APIs (tenant page seen)                                                                                                                                       |
+| [Action alerts](action-alerts.md)                    | Built 28 Nov 2026; not yet checked in a browser                                                                                                                                                                                |
 | [Profile pictures](profile-pictures.md)              | API built 27 Nov 2026 (9 tests); Account page edit form walked through (tenant)                                                                                                                                                |
 | [Admin design alignment](admin-design-alignment.md)  | Built 25 Nov 2026 (all 8 phases, existing APIs only); typecheck, lint and tests pass; not yet seen in a browser                                                                                                                |
 
 "Shipped" docs were written from the code and the back-end README on
 12 November 2026 and were not re-tested then.
 
-Not yet built: documents screens, and the screens for everything in reviews past tenant condition
-evidence (asking for information, corrections, removal). Their APIs are built; the screens are not.
+Not yet built: screens for asking for more information on a condition report, and the landlord and tenant
+screens for corrections and removal. The admin screens for corrections and removal requests, and the
+documents screens, are built. All of these APIs are built.
 
 Known issues from the 14 November 2026 walkthrough (test landlord and tenants, local
 database):

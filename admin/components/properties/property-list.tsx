@@ -43,12 +43,7 @@ const columnsFor = (audience: PropertyAudience): Column<PropertySummary>[] => [
     header: "Property",
     cell: (property) => (
       <>
-        <Link
-          href={PropertyRoutes[audience].detail(property.id)}
-          className="font-medium underline-offset-2 hover:underline"
-        >
-          {propertyTitle(property)}
-        </Link>
+        <span className="font-medium">{propertyTitle(property)}</span>
         <p className="text-xs text-fg-tertiary">
           {property.suburb} {property.state} {property.postcode}
         </p>
@@ -85,7 +80,7 @@ export default function PropertyListPage({
 }: PropertyListProp) {
   return (
     <>
-      <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-heading">Properties</h1>
           <p className="mt-1 text-fg-secondary">{COPY[audience]}</p>
@@ -127,7 +122,15 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
 
   return (
     <>
-      <PropertiesFilter audience={audience} {...filters} />
+      <section className="mb-6 rounded-xl border border-default bg-background">
+        <div className="border-b border-default px-5 py-4">
+          <h2 className="text-section">Property directory</h2>
+          <p className="mt-1 text-body-sm text-fg-secondary">{error ? "Search and filter properties" : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "property" : "properties"} found`}</p>
+        </div>
+        <div className="px-5 pt-4">
+          <PropertiesFilter audience={audience} {...filters} />
+        </div>
+      </section>
       {error ? (
         <p role="alert" className="text-error">
           {error.message}
@@ -139,6 +142,8 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
             columns={columnsFor(audience)}
             rows={data.results}
             rowKey={(property) => property.id}
+            rowHref={(property) => PropertyRoutes[audience].detail(property.id)}
+            footer={<Pagination embedded page={data.page} totalPages={data.total_pages} count={data.count} hrefForPage={hrefForPage} />}
             empty={
               hasFilter(filters) ? (
                 <>
@@ -167,12 +172,6 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
                 </>
               )
             }
-          />
-          <Pagination
-            page={data.page}
-            totalPages={data.total_pages}
-            count={data.count}
-            hrefForPage={hrefForPage}
           />
         </>
       )}

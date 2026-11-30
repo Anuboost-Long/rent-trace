@@ -18,11 +18,16 @@ import NotificationItem from "./notification-item";
 const POLL_MS = 60_000;
 const PREVIEW_COUNT = 5;
 
-type NotificationBellProp = Readonly<{ href: string; audience: Audience }>;
+type NotificationBellProp = Readonly<{
+  href: string;
+  audience: Audience;
+  placement?: "below" | "below-start";
+}>;
 
 export default function NotificationBell({
   href,
   audience,
+  placement = "below",
 }: NotificationBellProp) {
   const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -99,7 +104,10 @@ export default function NotificationBell({
         <div
           role="region"
           aria-label="Recent notifications"
-          className="absolute right-0 z-40 mt-2 w-88 max-w-[calc(100vw-2rem)] animate-panel-in overflow-hidden rounded-xl border border-default bg-background shadow-medium motion-reduce:animate-none"
+          className={clsx(
+            "absolute z-40 w-88 max-w-[calc(100vw-2rem)] animate-panel-in overflow-hidden rounded-xl border border-default bg-background shadow-medium motion-reduce:animate-none",
+            placement === "below-start" ? "left-0 mt-2" : "right-0 mt-2",
+          )}
         >
           <div className="flex items-center justify-between border-b border-default px-4 py-3">
             <p className="text-body-sm font-semibold">Notifications</p>

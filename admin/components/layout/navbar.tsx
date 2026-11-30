@@ -1,6 +1,7 @@
 "use client";
 import { UserAtom } from "@/api/services/auth/jotai";
 import Avatar from "@/components/common/avatar";
+import BrandLogo from "@/components/common/brand-logo";
 import Button from "@/components/common/button";
 import StatusBadge from "@/components/common/status-badge";
 import NotificationBell from "@/components/notifications/notification-bell";
@@ -11,14 +12,14 @@ import { useAtomValue } from "jotai";
 import { Menu } from "lucide-react";
 import Link from "next/link";
 
-type NavbarProp = Readonly<{ title?: string; onOpenMenu: () => void }>;
+type NavbarProp = Readonly<{ onOpenMenu: () => void }>;
 
-export default function Navbar({ title, onOpenMenu }: NavbarProp) {
+export default function Navbar({ onOpenMenu }: NavbarProp) {
   const user = useAtomValue(UserAtom);
   const audience = user && audienceFor(user);
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-default bg-background px-4 md:px-8">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-default bg-background px-4 md:hidden">
       <Button
         variant="secondary"
         onClick={onOpenMenu}
@@ -28,7 +29,12 @@ export default function Navbar({ title, onOpenMenu }: NavbarProp) {
         <Menu aria-hidden className="size-4" />
         <span className="max-sm:sr-only">Menu</span>
       </Button>
-      {title && <p className="min-w-0 truncate text-heading">{title}</p>}
+      <BrandLogo
+        variant="emblem"
+        tone="blue"
+        alt="RentTrace"
+        className="size-8 shrink-0"
+      />
       <div className="ml-auto flex items-center gap-3">
         {audience && audience !== "admin" && (
           <NotificationBell

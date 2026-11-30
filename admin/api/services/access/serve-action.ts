@@ -40,6 +40,32 @@ export const handleGetRoles = async () => {
   }
 };
 
+export const handleGetPermissionPage = async (page: number) => {
+  try {
+    const data = await ApiServiceServer<Page<PermissionItem>>({
+      url: EndPoints.access.permission_pages,
+      method: "GET",
+      params: { page },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleGetRolePage = async (page: number) => {
+  try {
+    const data = await ApiServiceServer<Page<RoleItem>>({
+      url: EndPoints.access.role_pages,
+      method: "GET",
+      params: { page },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleCreateRole = async (body: RoleBody & { name: string }) => {
   try {
     const data = await ApiServiceServer<RoleItem>({

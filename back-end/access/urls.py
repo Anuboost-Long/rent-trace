@@ -3,6 +3,8 @@ from django.urls import path
 from access import views
 
 urlpatterns = [
+    path("permissions/page/", views.PermissionPagesView.as_view(), name="access-permissions-page"),
+    path("roles/page/", views.RolePagesView.as_view(), name="access-roles-page"),
     path("permissions/", views.PermissionsView.as_view(), name="access-permissions"),
     path(
         "permissions/<str:permission_code>/",

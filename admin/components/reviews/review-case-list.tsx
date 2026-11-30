@@ -1,9 +1,8 @@
 import { handleGetReviewCases } from "@/api/services/evidence/serve-action";
+import FilterChips from "@/components/common/filter-chips";
 import Pagination from "@/components/common/table/pagination";
 import { ListSkeleton } from "@/components/layout/page-skeletons";
 import { Route } from "@/constants/web-routes";
-import clsx from "clsx";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import ReviewCaseItem from "./review-case-item";
@@ -48,29 +47,18 @@ async function Cases({
 
   return (
     <>
-      <nav aria-label="Filter cases" className="mb-4 flex gap-1">
-        {FILTERS.map((filter) => {
-          const active = filter.status === status;
-          return (
-            <Link
-              key={filter.label}
-              href={hrefFor({ status: filter.status })}
-              aria-current={active ? "page" : undefined}
-              className={clsx(
-                "flex h-9 items-center rounded-lg px-3 text-sm",
-                active
-                  ? "bg-foreground/10 font-semibold"
-                  : "text-foreground/70 hover:bg-foreground/5",
-                "focus-visible:outline-2 focus-visible:outline-foreground",
-              )}
-            >
-              {filter.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="mb-4">
+        <FilterChips
+          label="Filter cases"
+          chips={FILTERS.map((filter) => ({
+            label: filter.label,
+            href: hrefFor({ status: filter.status }),
+            active: filter.status === status,
+          }))}
+        />
+      </div>
       {error ? (
-        <p role="alert" className="text-red-600">
+        <p role="alert" className="text-error">
           {error.message}
         </p>
       ) : data.results.length === 0 ? (
@@ -78,7 +66,7 @@ async function Cases({
           <p className="font-medium">
             {status ? "No cases here" : "Nothing waiting for a decision"}
           </p>
-          <p className="mt-1 text-sm text-foreground/70">
+          <p className="mt-1 text-body-sm text-fg-secondary">
             When someone asks an admin to decide on a condition report, it shows
             up here.
           </p>
