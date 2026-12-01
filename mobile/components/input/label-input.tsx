@@ -4,8 +4,8 @@ import { MinTouch, Radius } from '@/constants/dimension';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
-import { Eye, EyeSlash } from 'phosphor-react-native';
-import { useState } from 'react';
+import { Eye, EyeSlash, Icon } from 'phosphor-react-native';
+import { ReactNode, useState } from 'react';
 import {
 	KeyboardTypeOptions,
 	StyleSheet,
@@ -33,6 +33,10 @@ type LabelInputProp = {
 	maxLength?: number;
 	onSubmitEditing?: () => void;
 	autoFocus?: boolean;
+	/** A glyph at the start of the field, for a search or a picker. */
+	icon?: Icon;
+	/** Anything shown at the end of the field, such as a tick. */
+	trailing?: ReactNode;
 };
 
 export default function LabelInput({
@@ -52,7 +56,9 @@ export default function LabelInput({
 	autoCapitalize = 'none',
 	maxLength,
 	onSubmitEditing,
-	autoFocus
+	autoFocus,
+	icon: LeadingGlyph,
+	trailing
 }: Readonly<LabelInputProp>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
 	const [hidden, setHidden] = useState(true);
@@ -73,6 +79,9 @@ export default function LabelInput({
 					Boolean(errorMessage) && themeStyle.invalid
 				]}
 			>
+				{LeadingGlyph ? (
+					<LeadingGlyph size={20} color={theme.colors.TextTertiary} style={themeStyle.leading} />
+				) : null}
 				<TextInput
 					style={[themeStyle.input, isMultiline && themeStyle.inputMultiline]}
 					value={value}
@@ -95,6 +104,7 @@ export default function LabelInput({
 					onBlur={() => setFocused(false)}
 					accessibilityLabel={label}
 				/>
+				{trailing ? <View style={themeStyle.trailing}>{trailing}</View> : null}
 				{isPassword ? (
 					<Touchable
 						accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
@@ -111,7 +121,7 @@ export default function LabelInput({
 	);
 }
 
-const styles = (color: ThemeColors) =>
+const styles = (color: ThemeColors, _font: unknown, isDark: boolean) =>
 	StyleSheet.create({
 		label: { ...Type.callout, fontWeight: '500', color: color.Text, marginBottom: 8 },
 		required: { color: color.Danger },
@@ -122,14 +132,30 @@ const styles = (color: ThemeColors) =>
 			backgroundColor: color.Surface,
 			borderRadius: Radius.control,
 			borderWidth: 1,
-			borderColor: color.Border,
+			borderColor: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(16,40,66,0.32)',
 			paddingLeft: 16
 		},
 		multiline: { alignItems: 'flex-start', minHeight: 120 },
 		focused: { borderColor: color.Primary, borderWidth: 2, paddingLeft: 15 },
 		invalid: { borderColor: color.Danger },
-		input: { ...Type.body, flex: 1, color: color.Text, paddingVertical: 14 },
-		inputMultiline: { minHeight: 100, textAlignVertical: 'top', paddingTop: 14 },
+		input: {
+			...Type.body,
+			lineHeight: undefined,
+			flex: 1,
+			height: MinTouch + 2,
+			color: color.Text,
+			paddingVertical: 0,
+			textAlignVertical: 'center'
+		},
+		leading: { marginRight: 10 },
+		trailing: { paddingRight: 14 },
+		inputMultiline: {
+			...Type.body,
+			height: undefined,
+			minHeight: 100,
+			textAlignVertical: 'top',
+			paddingTop: 14
+		},
 		toggle: { width: MinTouch, height: MinTouch, alignItems: 'center', justifyContent: 'center' },
 		helper: { ...Type.footnote, color: color.TextSecondary, marginTop: 6 }
 	});

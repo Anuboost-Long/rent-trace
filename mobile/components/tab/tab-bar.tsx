@@ -62,7 +62,7 @@ export default function TabBar({ state, descriptors, emitter, navigateToTab }: B
 				{glass ? (
 					<GlassView
 						glassEffectStyle="regular"
-						tintColor={theme.isDark ? 'rgba(14,26,46,0.66)' : 'rgba(255,255,255,0.62)'}
+						tintColor={theme.isDark ? 'rgba(14,26,46,0.4)' : 'rgba(255,255,255,0.4)'}
 						isInteractive
 						colorScheme={theme.isDark ? 'dark' : 'light'}
 						style={themeStyle.bar}

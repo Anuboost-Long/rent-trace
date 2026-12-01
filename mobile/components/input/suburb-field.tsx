@@ -3,7 +3,9 @@ import { ApiService, isException } from '@/api/api-helper';
 import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import LabelInput from '@/components/input/label-input';
+import useTheme from '@/core/theme/theme-context';
 import useDebounced from '@/hooks/useDebounced';
+import { CheckCircleIcon, MagnifyingGlassIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -28,6 +30,7 @@ export default function SuburbField({
 	onClear,
 	errorMessage
 }: Readonly<SuburbFieldProp>) {
+	const theme = useTheme();
 	const [query, setQuery] = useState(value);
 	const [found, setFound] = useState<Found | null>(null);
 	const settled = useDebounced(query.trim());
@@ -71,6 +74,12 @@ export default function SuburbField({
 				}
 				errorMessage={errorMessage}
 				autoCapitalize="words"
+				icon={MagnifyingGlassIcon}
+				trailing={
+					value ? (
+						<CheckCircleIcon size={22} color={theme.colors.Success} weight="fill" />
+					) : undefined
+				}
 			/>
 			{rows.length > 0 ? (
 				<ListGroup>
