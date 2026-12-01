@@ -16,7 +16,7 @@ A signed-in person reads updates, keeps their details, and chooses how the app l
   is asked to log in first and brought back. The badge replaces the old Alerts tab.
 - **Notifications** (`/notifications`, pushed over the tabs, header "Notifications"): grouped Today, This week and Earlier. Unread rows are
   bold with a dot. Tapping a row marks it read (the row shows a spinner meanwhile). "Mark all read" appears on the first group. States:
-  skeletons, an error banner with Try again, "No notifications yet", pull to refresh. Opening a tenant notification marks it read and goes to what it is about (the tenancy, the repair, contact requests or the Tenancy tab), using the web app's destinations; landlord notifications only mark read until the landlord screens exist. A guest
+  skeletons, an error banner with Try again, "No notifications yet", pull to refresh. Opening a tenant notification marks it read and goes to what it is about (the tenancy, the repair, contact requests or the Tenancy tab), using the web app's destinations. Landlords go to the landlord tenancy, repair or contact requests. Every notice a tenant or landlord can receive in the dispute and resolve flow has a destination (more information asked and answered, corrections and removals decided, papers added, confirmed, sent to an admin and decided); notices sent only to admins have none, because admins use the web app. Covered by `__tests__/notification-route.test.ts`. A guest
   who lands here sees the log in gate.
 - **Me** (tab, replaces Account and Settings): the person's picture (initials when there is none), name, email and role, then one group of three
   rows and Log out.

@@ -18,6 +18,8 @@ export type MaintenanceIssue = {
 export type PaperConfirmation =
 	'WAITING' | 'CONFIRMED' | 'FLAGGED' | 'EXPIRED' | 'ESCALATED' | 'SUPERSEDED' | null;
 
+export type AdminDecision = { outcome: 'CONFIRMED' | 'FLAG_UPHELD'; reason: string };
+
 export type PaperVersion = {
 	id: number;
 	version_no: number;
@@ -28,6 +30,8 @@ export type PaperVersion = {
 	uploaded_at: string;
 	confirmation: PaperConfirmation;
 	flag_reason: string | null;
+	/** Set once an admin decided on this version. */
+	admin_decision?: AdminDecision | null;
 	files: { id: number; name: string; mime_type: string; size_bytes: number }[];
 };
 

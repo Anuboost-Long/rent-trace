@@ -22,6 +22,7 @@ A tenant sees every tenancy they are in, and opens one to see: where, how long, 
 - **Invitations waiting for you** show at the top of the Tenancy tab with **Accept invitation**. The tab also lists Current and Earlier tenancies and links to [Mobile contact requests](mobile-contact-requests.md).
 - States on the list: skeletons on first load, an error banner with Try again, "No tenancy yet" with a Browse rentals button, pull to refresh.
 - Opening a detail also marks that tenancy as the selected one, which Records uses for its Papers list.
+- **Admin decision on a paper.** When an admin has decided on a flagged or expired version, the paper's row adds "Admin confirmed it" or "Admin upheld the flag", and the version details show it with the admin's reason. The API sends this as `admin_decision` on a version; that field is added by `fix/web-system-test-defects` and is not on every branch yet, so until it is merged nothing extra shows. Covered by `__tests__/paper-decision.test.ts` (the helper only; not seen on screen).
 - Explore shows a card to this tab for a tenant with a tenancy.
 
 ## Source locations

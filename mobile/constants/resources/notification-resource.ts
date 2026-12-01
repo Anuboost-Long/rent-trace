@@ -26,7 +26,14 @@ const TENANT: Record<string, Destination> = {
 	MAINTENANCE_CLOSURE_PROPOSED: issue,
 	MAINTENANCE_CLOSURE_REJECTED: issue,
 	MAINTENANCE_PROVIDER_ASSIGNED: issue,
-	MAINTENANCE_CLOSED: issue
+	MAINTENANCE_CLOSED: issue,
+	CONDITION_EVIDENCE_INFO_REQUESTED: tenancy,
+	CONDITION_CORRECTION_DECIDED: tenancy,
+	DATA_REMOVAL_DECIDED: tenancy,
+	DOCUMENT_ADDED: tenancy,
+	DOCUMENT_CONFIRMATION_REQUESTED: tenancy,
+	DOCUMENT_SENT_TO_ADMIN: tenancy,
+	DOCUMENT_DECIDED: tenancy
 };
 
 export const tenantNotificationRoute = (kind: string, subjectId: number | null) =>
@@ -48,7 +55,14 @@ const LANDLORD: Record<string, Destination> = {
 	TENANCY_INVITATION_ACCEPTED: landlordTenancy,
 	TENANCY_INVITATION_DECLINED: landlordTenancy,
 	CONDITION_EVIDENCE_SUBMITTED: landlordTenancy,
-	REVIEW_CASE_DECIDED: landlordTenancy
+	REVIEW_CASE_DECIDED: landlordTenancy,
+	CONDITION_EVIDENCE_INFO_PROVIDED: landlordTenancy,
+	CONDITION_CORRECTION_DECIDED: landlordTenancy,
+	DATA_REMOVAL_DECIDED: landlordTenancy,
+	DOCUMENT_ADDED: landlordTenancy,
+	DOCUMENT_CONFIRMATION_ANSWERED: landlordTenancy,
+	DOCUMENT_SENT_TO_ADMIN: landlordTenancy,
+	DOCUMENT_DECIDED: landlordTenancy
 };
 
 export const landlordNotificationRoute = (kind: string, subjectId: number | null) =>

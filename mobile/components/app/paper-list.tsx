@@ -21,6 +21,7 @@ import useSession from '@/hooks/useSession';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { fileSize, openProtectedFile } from '@/utils/file-helper';
+import { adminDecisionDetail, adminDecisionSummary } from '@/utils/paper-decision';
 import { TimeHelper } from '@/utils/time-helper';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -146,7 +147,8 @@ export default function PaperList({
 				`${TimeHelper.formatDate(version.uploaded_at)} · ${version.uploaded_by_name}`,
 				version.document_date ? `Dated ${TimeHelper.formatDate(version.document_date)}` : null,
 				version.description,
-				version.flag_reason ? `Flagged: ${version.flag_reason}` : null
+				version.flag_reason ? `Flagged: ${version.flag_reason}` : null,
+				adminDecisionDetail(version)
 			]
 				.filter(Boolean)
 				.join('\n')}
@@ -201,7 +203,7 @@ export default function PaperList({
 									/>
 								}
 								title={version.title}
-								subtitle={`Version ${version.version_no} · ${TimeHelper.formatDate(version.uploaded_at)}\nFrom ${version.uploaded_by_name} · ${version.files.length} file${version.files.length === 1 ? '' : 's'}`}
+								subtitle={`Version ${version.version_no} · ${TimeHelper.formatDate(version.uploaded_at)}\nFrom ${version.uploaded_by_name} · ${version.files.length} file${version.files.length === 1 ? '' : 's'}${adminDecisionSummary(version) ? `\n${adminDecisionSummary(version)}` : ''}`}
 								trailing={status ? <StatusPill {...status} /> : undefined}
 								onPress={() => setDialog({ kind: 'detail', paperId: item.id })}
 							/>
