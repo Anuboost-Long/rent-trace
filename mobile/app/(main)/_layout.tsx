@@ -58,7 +58,10 @@ export default function MainLayout() {
 				options={{ title: 'Edit tenancy' }}
 			/>
 			<Stack.Screen name={ScreenName.Main.tenancies_screen} options={{ title: 'Tenancies' }} />
-			<Stack.Screen name={ScreenName.Main.landlord_tenancy_screen} options={{ title: 'Tenancy' }} />
+			<Stack.Screen
+				name={ScreenName.Main.landlord_tenancy_screen}
+				options={{ title: 'Tenancy', headerTransparent: true }}
+			/>
 			<Stack.Screen
 				name={ScreenName.Main.landlord_requests_screen}
 				options={{ title: 'Contact requests' }}

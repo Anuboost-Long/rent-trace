@@ -18,6 +18,7 @@ import Banner from '@/components/common/banner';
 import Card from '@/components/common/card';
 import { Confirm } from '@/components/common/confirm';
 import Container from '@/components/common/container';
+import Initials from '@/components/common/initials';
 import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import SectionTitle from '@/components/common/section-title';
@@ -26,28 +27,33 @@ import TabSwitcher, { TabItem } from '@/components/common/tab-switcher';
 import EvidenceReview from '@/components/landlord/evidence-review';
 import InviteTenantSheet from '@/components/landlord/invite-tenant-sheet';
 import LandlordPapers from '@/components/landlord/landlord-papers';
+import PropertyPhoto from '@/components/landlord/property-photo';
 import UnitConditions from '@/components/landlord/unit-conditions';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
-import { Radius } from '@/constants/dimension';
+import { Radius, Space } from '@/constants/dimension';
+import { RentFrequencyLabel } from '@/constants/resources/landlord-resource';
 import { TermChangeStatusLabel, changedTerms } from '@/constants/resources/tenancy-detail-resource';
 import {
 	TenancyStatusLabel,
 	TenancyStatusTone,
 	formatMoney,
-	formatRent
+	rentPeriod
 } from '@/constants/resources/tenancy-resource';
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePropertyCover from '@/hooks/usePropertyCover';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { NavigationHelper } from '@/utils/navigation-helper';
+import { daysUntil } from '@/utils/rent-helper';
 import { TimeHelper } from '@/utils/time-helper';
 import { useLocalSearchParams } from 'expo-router';
 import { useAtomValue } from 'jotai';
-import { PencilSimpleIcon, UserPlusIcon } from 'phosphor-react-native';
+import { PencilSimpleIcon, PlayCircleIcon, UserPlusIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type TabKey = 'overview' | 'people' | 'papers' | 'condition';
 const TABS: TabItem<TabKey>[] = [
@@ -56,6 +62,8 @@ const TABS: TabItem<TabKey>[] = [
 	{ value: 'papers', label: 'Papers' },
 	{ value: 'condition', label: 'Condition' }
 ];
+
+const HERO_HEIGHT = 260;
 
 const LIFECYCLE = {
 	activate: {
@@ -107,8 +115,10 @@ export default function LandlordTenancyScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const tenancyId = Number(id);
 	const { themeStyle } = useThemeStyle(styles);
+	const { top } = useSafeAreaInsets();
 	const { detail, loading, error: loadError } = useAtomValue(LandlordTenancyAtom);
 	const tenancy = detail?.id === tenancyId ? detail : null;
+	const cover = usePropertyCover(tenancy?.property.id ?? 0);
 	const [tab, setTab] = useState<TabKey>('overview');
 	const [error, setError] = useState('');
 	const [inviting, setInviting] = useState(false);
@@ -150,7 +160,7 @@ export default function LandlordTenancyScreen() {
 
 	if (!tenancy) {
 		return (
-			<Container edges={['bottom']}>
+			<Container edges={['top', 'bottom']}>
 				{loadError ? (
 					<Banner
 						title={loadError}
@@ -167,6 +177,39 @@ export default function LandlordTenancyScreen() {
 	const lifecycle = ACTIONS_FOR[tenancy.status];
 	const change = tenancy.pending_change;
 	const history = tenancy.term_history.filter((entry) => changedTerms(entry).length > 0);
+	const hasTenants = tenancy.tenants.length > 0;
+	const readyToStart = tenancy.status === 'DRAFT' && hasTenants;
+	const waitingInvitations = tenancy.invitations.filter((item) => item.status === 'PENDING').length;
+	const reportsToReview = evidence.filter(
+		(report) => report.tenancy_id === tenancyId && report.status === 'PENDING_REVIEW'
+	).length;
+	const tabs = TABS.map((item) => ({
+		...item,
+		badge:
+			item.value === 'people'
+				? waitingInvitations
+				: item.value === 'condition'
+					? reportsToReview
+					: undefined
+	}));
+	const name = tenancy.property.name ?? tenancy.property.suburb;
+	const startsIn = daysUntil(tenancy.start_date);
+	const daysLeft = daysUntil(tenancy.end_date);
+	const lease =
+		startsIn !== null && startsIn > 0
+			? { value: `${startsIn} day${startsIn === 1 ? '' : 's'}`, label: 'Until it starts' }
+			: daysLeft === null
+				? { value: 'Ongoing', label: 'Lease' }
+				: daysLeft < 0
+					? { value: 'Ended', label: 'Lease' }
+					: { value: `${daysLeft} day${daysLeft === 1 ? '' : 's'}`, label: 'Left on the lease' };
+	const editTerms = () =>
+		NavigationHelper.push({ pathname: ScreenRoutes.Main.tenancy_edit(tenancyId) });
+	const stage = readyToStart
+		? { label: 'Start tenancy', icon: PlayCircleIcon, onPress: () => confirmLifecycle('activate') }
+		: tenancy.status === 'DRAFT'
+			? { label: 'Invite a tenant', icon: UserPlusIcon, onPress: () => setInviting(true) }
+			: null;
 
 	const confirmLifecycle = (action: 'activate' | 'end' | 'cancel') =>
 		Confirm.show({
@@ -194,36 +237,69 @@ export default function LandlordTenancyScreen() {
 			onRefresh={() => handleGetLandlordTenancy(tenancyId)}
 			refreshing={loading}
 		>
-			<View style={themeStyle.hero}>
-				<View style={themeStyle.pills}>
-					<StatusPill
-						label={TenancyStatusLabel[tenancy.status]}
-						tone={TenancyStatusTone[tenancy.status]}
-					/>
-					<StatusPill label={tenancy.reference_no} />
+			<View style={[themeStyle.hero, { height: HERO_HEIGHT + top }]}>
+				<PropertyPhoto propertyId={tenancy.property.id} file={cover} label={name} shade={200} />
+				<View style={themeStyle.heroText}>
+					<View style={themeStyle.pills}>
+						<StatusPill
+							label={readyToStart ? 'Ready to start' : TenancyStatusLabel[tenancy.status]}
+							tone={readyToStart ? 'success' : TenancyStatusTone[tenancy.status]}
+						/>
+						<StatusPill label={tenancy.reference_no} />
+					</View>
+					<Text accessibilityRole="header" style={themeStyle.title}>
+						{name}
+					</Text>
+					<Text style={themeStyle.address}>
+						{`${tenancy.unit.name} · ${tenancy.property.suburb}${tenancy.property.state ? ` ${tenancy.property.state}` : ''}`}
+					</Text>
+					<Text style={themeStyle.address}>
+						{tenancy.end_date
+							? `${TimeHelper.formatDate(tenancy.start_date)} to ${TimeHelper.formatDate(tenancy.end_date)}`
+							: `From ${TimeHelper.formatDate(tenancy.start_date)}`}
+					</Text>
 				</View>
-				<Text
-					accessibilityRole="header"
-					style={themeStyle.title}
-				>{`${tenancy.property.name ?? tenancy.property.suburb}, ${tenancy.unit.name}`}</Text>
-				<Text style={themeStyle.meta}>
-					{tenancy.end_date
-						? `${TimeHelper.formatDate(tenancy.start_date)} to ${TimeHelper.formatDate(tenancy.end_date)}`
-						: `From ${TimeHelper.formatDate(tenancy.start_date)}`}
-				</Text>
 			</View>
 
+			<View style={themeStyle.stats}>
+				<View style={themeStyle.stat}>
+					<Text style={themeStyle.statValue}>{formatMoney(tenancy.rent_amount)}</Text>
+					<Text style={themeStyle.statLabel}>
+						{tenancy.rent_amount ? `Rent per ${rentPeriod(tenancy.rent_frequency)}` : 'Rent'}
+					</Text>
+				</View>
+				<View style={themeStyle.stat}>
+					<Text style={themeStyle.statValue}>{formatMoney(tenancy.bond_amount)}</Text>
+					<Text style={themeStyle.statLabel}>Bond</Text>
+				</View>
+				<View style={themeStyle.stat}>
+					<Text style={themeStyle.statValue}>{lease.value}</Text>
+					<Text style={themeStyle.statLabel}>{lease.label}</Text>
+				</View>
+			</View>
+
+			{closed ? null : (
+				<View style={themeStyle.actions}>
+					<Button
+						label="Edit terms"
+						variant={stage ? 'tonal' : 'primary'}
+						icon={PencilSimpleIcon}
+						buttonStyle={themeStyle.action}
+						onPress={editTerms}
+					/>
+					{stage ? (
+						<Button
+							label={stage.label}
+							icon={stage.icon}
+							buttonStyle={themeStyle.action}
+							onPress={stage.onPress}
+						/>
+					) : null}
+				</View>
+			)}
+
 			{error ? <Banner title={error} /> : null}
-			{tenancy.status === 'DRAFT' && tenancy.tenants.length > 0 ? (
-				<Banner
-					tone="success"
-					title={`${tenancy.tenants.map((person) => person.first_name).join(' and ')} joined`}
-					message="Start the tenancy to make it current and mark the unit as occupied."
-					actionLabel="Start tenancy"
-					onAction={() => confirmLifecycle('activate')}
-				/>
-			) : null}
-			<TabSwitcher label="Tenancy sections" tabs={TABS} value={tab} onChange={setTab} />
+			<TabSwitcher label="Tenancy sections" tabs={tabs} value={tab} onChange={setTab} />
 
 			{tab === 'overview' ? (
 				<View style={themeStyle.stack}>
@@ -262,8 +338,10 @@ export default function LandlordTenancyScreen() {
 					) : null}
 
 					<ListGroup title="Terms">
-						<ListRow title="Rent" value={formatRent(tenancy.rent_amount, tenancy.rent_frequency)} />
-						<ListRow title="Bond" value={formatMoney(tenancy.bond_amount)} />
+						<ListRow
+							title="Rent is paid"
+							value={RentFrequencyLabel[tenancy.rent_frequency ?? ''] ?? 'Not set'}
+						/>
 						<ListRow title="Starts" value={TimeHelper.formatDate(tenancy.start_date)} />
 						<ListRow
 							title="Ends"
@@ -280,26 +358,22 @@ export default function LandlordTenancyScreen() {
 						</ListGroup>
 					) : null}
 
-					{!closed ? (
-						<Button
-							label="Edit terms"
-							variant="tonal"
-							icon={PencilSimpleIcon}
-							onPress={() =>
-								NavigationHelper.push({
-									pathname: ScreenRoutes.Main.tenancy_edit(tenancyId)
-								})
-							}
-						/>
+					{lifecycle.filter((action) => action !== 'activate').length > 0 ? (
+						<ListGroup title="Manage">
+							{lifecycle
+								.filter((action) => action !== 'activate')
+								.map((action) => (
+									<ListRow
+										key={action}
+										title={LIFECYCLE[action].label}
+										subtitle={
+											action === 'end' ? 'Ends today and the tenants leave.' : 'It never starts.'
+										}
+										onPress={() => confirmLifecycle(action)}
+									/>
+								))}
+						</ListGroup>
 					) : null}
-					{lifecycle.map((action) => (
-						<Button
-							key={action}
-							label={LIFECYCLE[action].label}
-							variant={action === 'activate' ? 'primary' : 'quiet'}
-							onPress={() => confirmLifecycle(action)}
-						/>
-					))}
 
 					{history.length > 0 ? (
 						<ListGroup title="Rent and bond history">
@@ -333,6 +407,7 @@ export default function LandlordTenancyScreen() {
 						{tenancy.tenants.map((person) => (
 							<ListRow
 								key={person.user_id}
+								leading={<Initials first={person.first_name} last={person.last_name} />}
 								title={`${person.first_name} ${person.last_name}`}
 								subtitle={`Joined ${TimeHelper.formatDate(person.joined_at)}`}
 								trailing={
@@ -467,9 +542,32 @@ export default function LandlordTenancyScreen() {
 
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
-		hero: { gap: 8 },
+		hero: {
+			marginHorizontal: -Space.screen,
+			marginTop: -12,
+			justifyContent: 'flex-end',
+			borderBottomLeftRadius: Radius.sheet,
+			borderBottomRightRadius: Radius.sheet,
+			overflow: 'hidden',
+			backgroundColor: color.PrimarySoft
+		},
+		heroText: { padding: Space.screen, gap: 6 },
 		pills: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-		title: { ...Type.largeTitle, color: color.Text },
+		title: { ...Type.largeTitle, color: '#FFFFFF' },
+		address: { ...Type.callout, color: 'rgba(255,255,255,0.82)' },
+		stats: {
+			flexDirection: 'row',
+			borderRadius: Radius.card,
+			backgroundColor: color.Surface,
+			borderWidth: StyleSheet.hairlineWidth,
+			borderColor: color.Border,
+			paddingVertical: 16
+		},
+		stat: { flex: 1, alignItems: 'center', gap: 2 },
+		statValue: { ...Type.title, color: color.Text },
+		statLabel: { ...Type.caption, color: color.TextSecondary },
+		actions: { flexDirection: 'row', gap: 8 },
+		action: { flex: 1, height: 48 },
 		meta: { ...Type.callout, color: color.TextSecondary },
 		body: { ...Type.body, color: color.Text },
 		cardTitle: { ...Type.headline, color: color.Text },
