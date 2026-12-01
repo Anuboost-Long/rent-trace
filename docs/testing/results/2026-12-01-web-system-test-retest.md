@@ -8,8 +8,7 @@ Environment: the same local development machine. Next.js `next dev` on http://lo
 `runserver` on 127.0.0.1:8000, PostgreSQL 17 (Docker, port 5433), Redis. Email uses the console
 backend; Google sign-in is not configured. The machine had restarted overnight, so Docker, the API
 and the web app were started again from the repository before this run.
-Build / commit: branch `fix/web-system-test-defects`, based on `7367aab`, with the fixes below as
-working-tree changes (not committed yet).
+Build / commit: branch `fix/web-system-test-defects` (fix commit `b0f7bf4`), then merged with the latest `main` (`c6c6d08`) and re-verified, see below.
 Tester / browser: Claude Code (automated agent), Microsoft Edge (Chromium 158) headless, driven by
 Playwright. Widths 320, 390, 768, 1024 and 1280 px for UX-01.
 Test fixture references (no secrets): the run-1 accounts and records (`@renttrace.test`, "QA …")
@@ -131,6 +130,41 @@ above):
 - Delivery of real emails, because of the console backend.
 - Pagination on Browse rentals and the property directory, because there are too few records.
 
+## Re-verification after merging `main` (1 Dec 2026, afternoon)
+
+While this branch waited for review, `main` gained 14 commits (PRs #23 to #25). They changed the UI of
+all three interfaces:
+- **Admin:** a new sidebar; account permissions moved to full width.
+- **Landlord:** a new overview; properties shown as photo cards; property detail split into tabs
+  (Photos & files, Providers).
+- **Tenant:** account settings in their own layout; Log out now asks for confirmation.
+
+`main` was merged into the branch and the whole plan was run again on the merged code, in all three
+interfaces, on fresh data (tenant T5, a new landlord property and tenancy).
+
+- **Merge conflicts, resolved without losing either side:**
+  - Account page: main's full-width permissions are kept, plus the Change history card.
+  - Notification bell: main's new `useUnreadCount` hook is used; its poll now survives a lost
+    response.
+  - Overview dashboard: main deleted it, so the old grid tweak was dropped.
+- **Every fix still holds on the merged UI:**
+  - D-01 to D-15 were retested;
+  - all regression checks passed for admin, landlord and tenant;
+  - Log out works in all three interfaces with main's new confirmation dialog.
+- **One regression found and fixed (D-16).** Main's new full-width "Individual grants" panel brought
+  back sideways scrolling at 320 px on the account page, by 21 px. Its grid now has a shrinkable base
+  column, and main's new tabbed property detail got the same safeguard. The full UX-01 sweep is clean
+  again (visitor, tenant, landlord, admin; 320 to 1280 px, including the new property tabs and the
+  tenant account page).
+- **Checks that "failed" because of the test scripts, not the app,** were each verified by hand:
+  - Searches were run with a name the renamed script got wrong, or for a property whose only unit
+    had become occupied. Occupied units are hidden from the public by design.
+  - One backup code had already been used in the morning run.
+  - A test opened the same account in two browser contexts, so the server's token-reuse protection
+    correctly ended that session.
+
+Result after the merge: **62 of 62 cases pass**.
+
 ## Defect log
 
 | Defect ID | Test case | Severity | What happened | Fix | Fixed in build | Retest result |
@@ -149,6 +183,7 @@ above):
 | D-12 | UX-02 | Important | A lost response left the dialog stuck. | `utils/reach.ts` wraps every client server-action call (57 call sites in 40 files) and reports "We couldn't reach RentTrace…". | same | Pass |
 | D-13 | AUTH-06 | Workaround | After two-step sign-in, admins landed on the public home page. | A full page load to the area after verification; a verified user on the MFA page goes to their own area. | same | Pass |
 | D-14 | ADM-07 | Workaround | Removing someone's last role showed a raw validation message. | A clear message about suspending or deleting instead. | same | Pass |
+| D-16 | UX-01 (after merging main) | Workaround | Main's new full-width "Individual grants" panel scrolled the account page sideways at 320 px. | Base `grid-cols-[minmax(0,1fr)]` on that grid and on the new tabbed property detail. | same, after merge | Pass |
 | D-15 | OPS-06 | Workaround | An admin's document decision wasn't shown on the paper. | The API adds `admin_decision`, and the card shows the outcome and reason. | same | Pass |
 
 Blocked cases in run 1, now built:

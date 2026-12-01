@@ -109,7 +109,7 @@ async function PropertyDetail({
         }))}
       />
       {current === "overview" && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           <UnitsSection
             audience={audience}
             propertyId={property.id}
