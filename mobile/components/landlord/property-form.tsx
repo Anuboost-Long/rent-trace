@@ -7,15 +7,19 @@ import SectionTitle from '@/components/common/section-title';
 import ChipField from '@/components/input/chip-field';
 import LabelInput from '@/components/input/label-input';
 import SuburbField from '@/components/input/suburb-field';
+import TypeTiles from '@/components/input/type-tiles';
 import {
 	PropertyStatusLabel,
 	PropertyTypeLabel,
 	options
 } from '@/constants/resources/landlord-resource';
+import { Type } from '@/constants/typography';
+import { ThemeColors } from '@/core/theme/theme-types';
+import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 const STATES = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'].map((value) => ({
 	value,
@@ -59,6 +63,7 @@ export default function PropertyForm({
 	submitLabel,
 	onSubmit
 }: Readonly<PropertyFormProp>) {
+	const { themeStyle } = useThemeStyle(hintStyles);
 	const editing = Boolean(property);
 	const [values, setValues] = useState<Values>(() => initialValues(property));
 	const [errors, setErrors] = useState<Record<string, string>>({});
@@ -106,26 +111,10 @@ export default function PropertyForm({
 			{errors.form && !fieldError ? <Banner title={errors.form} /> : null}
 
 			<View style={styles.group}>
-				<SectionTitle title="Address" />
-				<LabelInput
-					label="Property name (optional)"
-					value={values.property_name}
-					onChangeText={set('property_name')}
-					errorMessage={errors.property_name}
-				/>
-				<LabelInput
-					label="Street address"
-					value={values.address_line_1}
-					onChangeText={set('address_line_1')}
-					errorMessage={errors.address_line_1}
-					autoComplete="address-line1"
-				/>
-				<LabelInput
-					label="Unit, level or building (optional)"
-					value={values.address_line_2}
-					onChangeText={set('address_line_2')}
-					errorMessage={errors.address_line_2}
-				/>
+				<SectionTitle title="Where is it?" />
+				<Text style={themeStyle.hint}>
+					Choose the state first, then search for the suburb. The postcode fills in for you.
+				</Text>
 				<ChipField
 					label="State"
 					options={STATES}
@@ -156,16 +145,36 @@ export default function PropertyForm({
 					keyboardType="number-pad"
 					maxLength={4}
 				/>
+				<LabelInput
+					label="Street address"
+					value={values.address_line_1}
+					onChangeText={set('address_line_1')}
+					errorMessage={errors.address_line_1}
+					autoComplete="address-line1"
+				/>
+				<LabelInput
+					label="Unit, level or building (optional)"
+					value={values.address_line_2}
+					onChangeText={set('address_line_2')}
+					errorMessage={errors.address_line_2}
+				/>
 			</View>
 
 			<View style={styles.group}>
-				<SectionTitle title="About the property" />
-				<ChipField
-					label="Type"
+				<SectionTitle title="What is it?" />
+				<TypeTiles
+					label="Kind of property"
 					options={options(PropertyTypeLabel)}
 					value={values.property_type}
 					onChange={set('property_type')}
 					errorMessage={errors.property_type}
+				/>
+				<LabelInput
+					label="Name (optional)"
+					value={values.property_name}
+					onChangeText={set('property_name')}
+					errorMessage={errors.property_name}
+					helperText="For example, Smith Street house. Your tenants see it."
 				/>
 				{editing ? (
 					<ChipField
@@ -176,6 +185,10 @@ export default function PropertyForm({
 						errorMessage={errors.property_status}
 					/>
 				) : null}
+			</View>
+
+			<View style={styles.group}>
+				<SectionTitle title="Describe it" />
 				<LabelInput
 					label="Description shown to the public (optional)"
 					value={values.public_description}
@@ -195,4 +208,7 @@ export default function PropertyForm({
 	);
 }
 
-const styles = StyleSheet.create({ group: { gap: 14 } });
+const styles = StyleSheet.create({ group: { gap: 16 } });
+
+const hintStyles = (color: ThemeColors) =>
+	StyleSheet.create({ hint: { ...Type.callout, color: color.TextSecondary, marginTop: -6 } });

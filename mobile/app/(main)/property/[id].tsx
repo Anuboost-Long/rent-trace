@@ -25,6 +25,7 @@ import StatusPill from '@/components/common/status-pill';
 import TabSwitcher, { TabItem } from '@/components/common/tab-switcher';
 import ChipField from '@/components/input/chip-field';
 import PropertyFileSheet from '@/components/landlord/property-file-sheet';
+import PropertyPhoto from '@/components/landlord/property-photo';
 import UnitSheet from '@/components/landlord/unit-sheet';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Dimension, Radius, Space } from '@/constants/dimension';
@@ -44,14 +45,16 @@ import {
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import { coverOf } from '@/hooks/usePropertyCover';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { pickPaper, pickPhotos } from '@/utils/file-helper';
 import { NavigationHelper } from '@/utils/navigation-helper';
+import { monthlyRent } from '@/utils/rent-helper';
 import { TimeHelper } from '@/utils/time-helper';
 import { useLocalSearchParams } from 'expo-router';
 import { useAtomValue } from 'jotai';
-import { MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon } from 'phosphor-react-native';
+import { ImagesIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -115,6 +118,14 @@ export default function PropertyDetailScreen() {
 		GRID;
 	const photos = property.files.filter((file) => file.kind === 'PHOTO');
 	const documents = property.files.filter((file) => file.kind === 'DOCUMENT');
+	const occupiedUnits = property.units.filter((unit) => unit.occupancy_status === 'OCCUPIED');
+	const occupied = occupiedUnits.length;
+	const monthlyIncome = occupiedUnits.reduce(
+		(total, unit) => total + monthlyRent(unit.rent_amount, unit.rent_frequency),
+		0
+	);
+	const sortedPhotos = [...photos].sort((a, b) => Number(b.is_cover) - Number(a.is_cover));
+	const [leadPhoto, ...otherPhotos] = sortedPhotos;
 
 	const run = async (action: Promise<unknown>) => {
 		setError('');
@@ -159,52 +170,87 @@ export default function PropertyDetailScreen() {
 			refreshing={loading}
 		>
 			<View style={themeStyle.hero}>
-				<View style={themeStyle.pills}>
-					<StatusPill label={PropertyTypeLabel[property.property_type] ?? property.property_type} />
-					<StatusPill
-						label={PropertyStatusLabel[property.property_status]}
-						tone={property.property_status === 'ACTIVE' ? 'success' : 'neutral'}
-					/>
-					<StatusPill
-						label={ListingStatusLabel[property.listing_status]}
-						tone={ListingTone[property.listing_status]}
-					/>
+				<PropertyPhoto
+					propertyId={propertyId}
+					file={coverOf(property.files)}
+					label={name}
+					shade={200}
+				/>
+				{photos.length > 0 ? (
+					<Touchable
+						accessibilityLabel={`${photos.length} photos, open files`}
+						feedback="scale"
+						onPress={() => setTab('files')}
+						style={themeStyle.photoCount}
+					>
+						<ImagesIcon size={16} color="#FFFFFF" weight="fill" />
+						<Text
+							style={themeStyle.photoCountText}
+						>{`${photos.length} photo${photos.length === 1 ? '' : 's'}`}</Text>
+					</Touchable>
+				) : null}
+				<View style={themeStyle.heroText}>
+					<View style={themeStyle.pills}>
+						<StatusPill
+							label={ListingStatusLabel[property.listing_status]}
+							tone={ListingTone[property.listing_status]}
+						/>
+						<StatusPill
+							label={PropertyTypeLabel[property.property_type] ?? property.property_type}
+						/>
+						{property.property_status === 'ACTIVE' ? null : (
+							<StatusPill label={PropertyStatusLabel[property.property_status]} tone="warning" />
+						)}
+					</View>
+					<Text accessibilityRole="header" style={themeStyle.title}>
+						{name}
+					</Text>
+					{property.property_name ? (
+						<Text style={themeStyle.address}>
+							{[property.address_line_1, property.address_line_2].filter(Boolean).join(', ')}
+						</Text>
+					) : property.address_line_2 ? (
+						<Text style={themeStyle.address}>{property.address_line_2}</Text>
+					) : null}
+					<Text style={themeStyle.address}>
+						{`${property.suburb} ${property.state} ${property.postcode}`}
+					</Text>
 				</View>
-				<Text accessibilityRole="header" style={themeStyle.title}>
-					{name}
-				</Text>
-				<Text style={themeStyle.meta}>
-					{[
-						property.address_line_1,
-						property.address_line_2,
-						`${property.suburb} ${property.state} ${property.postcode}`
-					]
-						.filter(Boolean)
-						.join('\n')}
-				</Text>
-				<View style={themeStyle.actions}>
-					<Button
-						label="Edit"
-						variant="tonal"
-						icon={PencilSimpleIcon}
-						buttonStyle={themeStyle.action}
-						onPress={() =>
-							NavigationHelper.push({
-								pathname: ScreenRoutes.Main.property_edit(propertyId)
-							})
-						}
-					/>
-					<Button
-						label="New tenancy"
-						variant="quiet"
-						buttonStyle={themeStyle.action}
-						onPress={() =>
-							NavigationHelper.push({
-								pathname: ScreenRoutes.Main.tenancy_new_screen
-							})
-						}
-					/>
+			</View>
+
+			<View style={themeStyle.stats}>
+				<View style={themeStyle.stat}>
+					<Text style={themeStyle.statValue}>{property.units.length}</Text>
+					<Text style={themeStyle.statLabel}>{property.units.length === 1 ? 'Unit' : 'Units'}</Text>
 				</View>
+				<View style={themeStyle.stat}>
+					<Text style={themeStyle.statValue}>{`${occupied} of ${property.units.length}`}</Text>
+					<Text style={themeStyle.statLabel}>Occupied</Text>
+				</View>
+				<View style={themeStyle.stat}>
+					<Text style={themeStyle.statValue}>
+						{monthlyIncome ? `$${Math.round(monthlyIncome).toLocaleString('en-AU')}` : '–'}
+					</Text>
+					<Text style={themeStyle.statLabel}>Rent each month</Text>
+				</View>
+			</View>
+
+			<View style={themeStyle.actions}>
+				<Button
+					label="Edit"
+					variant="tonal"
+					icon={PencilSimpleIcon}
+					buttonStyle={themeStyle.action}
+					onPress={() =>
+						NavigationHelper.push({ pathname: ScreenRoutes.Main.property_edit(propertyId) })
+					}
+				/>
+				<Button
+					label="New tenancy"
+					variant="quiet"
+					buttonStyle={themeStyle.action}
+					onPress={() => NavigationHelper.push({ pathname: ScreenRoutes.Main.tenancy_new_screen })}
+				/>
 			</View>
 
 			{error ? <Banner title={error} /> : null}
@@ -381,27 +427,41 @@ export default function PropertyDetailScreen() {
 							message="Photos appear in the public listing. The cover photo is shown first."
 						/>
 					) : (
-						<View style={themeStyle.grid}>
-							{photos.map((file) => (
-								<Touchable
-									key={file.id}
-									accessibilityLabel={file.caption ?? file.original_name}
-									feedback="scale"
-									onPress={() => setOpenFile(file)}
-									style={{ width: cell, height: cell }}
-								>
-									<RemoteImage
-										uri={propertyFileUrl(propertyId, file)}
-										authorized
-										style={{ width: cell, height: cell, borderRadius: 14 }}
-									/>
-									{file.is_cover ? (
-										<View style={themeStyle.cover}>
-											<Text style={themeStyle.coverText}>Cover</Text>
-										</View>
-									) : null}
-								</Touchable>
-							))}
+						<View style={themeStyle.photos}>
+							<Touchable
+								accessibilityLabel={leadPhoto.caption ?? leadPhoto.original_name}
+								feedback="scale"
+								onPress={() => setOpenFile(leadPhoto)}
+								style={themeStyle.lead}
+							>
+								<RemoteImage
+									uri={propertyFileUrl(propertyId, leadPhoto)}
+									authorized
+									style={themeStyle.leadImage}
+								/>
+								{leadPhoto.is_cover ? (
+									<View style={themeStyle.cover}>
+										<Text style={themeStyle.coverText}>Cover</Text>
+									</View>
+								) : null}
+							</Touchable>
+							<View style={themeStyle.grid}>
+								{otherPhotos.map((file) => (
+									<Touchable
+										key={file.id}
+										accessibilityLabel={file.caption ?? file.original_name}
+										feedback="scale"
+										onPress={() => setOpenFile(file)}
+										style={{ width: cell, height: cell }}
+									>
+										<RemoteImage
+											uri={propertyFileUrl(propertyId, file)}
+											authorized
+											style={{ width: cell, height: cell, borderRadius: 14 }}
+										/>
+									</Touchable>
+								))}
+							</View>
 						</View>
 					)}
 					<ListGroup title={`Documents (${documents.length})`}>
@@ -444,9 +504,47 @@ export default function PropertyDetailScreen() {
 
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
-		hero: { gap: 8 },
+		hero: {
+			height: 300,
+			marginHorizontal: -Space.screen,
+			marginTop: -12,
+			justifyContent: 'flex-end',
+			borderBottomLeftRadius: Radius.sheet,
+			borderBottomRightRadius: Radius.sheet,
+			overflow: 'hidden',
+			backgroundColor: color.PrimarySoft
+		},
+		heroText: { padding: Space.screen, gap: 6 },
+		photoCount: {
+			position: 'absolute',
+			top: 14,
+			right: 14,
+			flexDirection: 'row',
+			alignItems: 'center',
+			gap: 6,
+			paddingHorizontal: 12,
+			paddingVertical: 8,
+			borderRadius: 16,
+			backgroundColor: 'rgba(0,0,0,0.55)'
+		},
+		photoCountText: { ...Type.caption, color: '#FFFFFF' },
 		pills: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-		title: { ...Type.largeTitle, color: color.Text },
+		title: { ...Type.largeTitle, color: '#FFFFFF' },
+		address: { ...Type.callout, color: 'rgba(255,255,255,0.82)' },
+		stats: {
+			flexDirection: 'row',
+			borderRadius: Radius.card,
+			backgroundColor: color.Surface,
+			borderWidth: StyleSheet.hairlineWidth,
+			borderColor: color.Border,
+			paddingVertical: 16
+		},
+		stat: { flex: 1, alignItems: 'center', gap: 2 },
+		statValue: { ...Type.title, color: color.Text },
+		statLabel: { ...Type.caption, color: color.TextSecondary },
+		photos: { gap: GAP },
+		lead: { width: '100%', height: 210, borderRadius: Radius.card, overflow: 'hidden' },
+		leadImage: { width: '100%', height: 210 },
 		meta: { ...Type.callout, color: color.TextSecondary },
 		strong: { ...Type.bodyStrong, color: color.Text },
 		cardTitle: { ...Type.headline, color: color.Text },

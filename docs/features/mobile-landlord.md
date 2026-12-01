@@ -46,3 +46,12 @@ Landlords run their properties from the phone with the same actions as the web a
 
 In the property form the State chips come first. The Suburb field is switched off until a state is chosen, then searches that state's suburbs through `GET locations/suburbs/?state=&q=` and lists up to six matches with their postcodes. Picking one fills the suburb and postcode (the postcode can still be edited). Changing the state clears both. A suburb typed but not picked is refused with "Choose the suburb from the list." Source: `mobile/components/input/suburb-field.tsx`, used by `components/landlord/property-form.tsx` for both new and edit property. Seen working in the browser for new property; the empty-pick message and edit property were not exercised.
 
+## Properties, property detail and add property
+
+Redesigned to lead with the property's photo.
+
+- **Properties tab:** each property is a photo card (cover photo, or a placeholder when it has none) with its listing status over the image, then its name, address, and type and unit count. The collapsing header is described in [Mobile home](mobile-home.md).
+- **Property detail:** a full-width hero with the cover photo, listing status, kind, name and address, and a chip showing the photo count that opens the Files tab. Under it, a strip with units, occupied units and rent each month (from occupied units), then Edit and New tenancy, then the Overview, Units and Files tabs as before. In Files the cover photo is shown large with the other photos in a grid.
+- **Add and edit property:** split into Where is it? (state, suburb from the list, postcode, street, unit), What is it? (the kind of property chosen from icon tiles, name, and status when editing) and Describe it (public description, private notes).
+- **Source:** `components/landlord/property-card.tsx`, `property-photo.tsx`, `property-form.tsx`, `components/input/type-tiles.tsx`, `app/(main)/property/[id].tsx`, and `hooks/usePropertyCover.ts`, which looks up and remembers each property's cover photo (cleared whenever photos change).
+- **Seen in the browser** with a property with two photos and one without, and a property created through the form. **Not yet seen on a phone or simulator.** Editing a property through the redesigned form and the units tab were not re-checked after the redesign.

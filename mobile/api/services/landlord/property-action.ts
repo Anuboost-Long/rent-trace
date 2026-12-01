@@ -1,6 +1,7 @@
 import { PropertyFile } from '@/@types/landlord/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, isException } from '@/api/api-helper';
+import { forgetPropertyCover } from '@/hooks/usePropertyCover';
 import { PickedFile, buildForm, multipartHeader } from '@/utils/file-helper';
 
 import { handleGetLandlordProperty } from './action';
@@ -12,6 +13,7 @@ const clean = (body: Body) =>
 
 const refreshAfter = async (propertyId: number, result: Awaited<ReturnType<typeof ApiService>>) => {
 	if (isException(result)) return result;
+	forgetPropertyCover(propertyId);
 	await handleGetLandlordProperty(propertyId);
 	return null;
 };
