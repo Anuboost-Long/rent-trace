@@ -128,6 +128,7 @@ export type ChangeRequest = {
 	submitted_at: string;
 	admin_reason: string | null;
 	record_ids: number[];
+	requester_side?: 'TENANT' | 'LANDLORD';
 };
 
 export type Invitation = {

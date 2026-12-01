@@ -6,30 +6,13 @@ import store from '@/api/store';
 import { Uuid } from '@/utils/uuid-helper';
 
 import { handleGetTenancyDetail } from './action';
+import { changeRequestsFrom, RawCorrection, RawRemoval } from './change-requests';
 import { TenancyExtraAtom } from './extra-jotai';
 
 const rowsOf = <T>(response: Awaited<ReturnType<typeof ApiService>>): T[] => {
 	if (isException(response)) return [];
 	const data = response.data;
 	return Array.isArray(data) ? data : (data?.results ?? []);
-};
-
-type RawCorrection = {
-	id: number;
-	record_id: number;
-	status: string;
-	current_title: string;
-	proposed_description: string;
-	submitted_at: string;
-	admin_reason: string | null;
-};
-type RawRemoval = {
-	id: number;
-	status: string;
-	items: { title: string | null; record_id: number }[];
-	reason: string;
-	submitted_at: string;
-	admin_reason: string | null;
 };
 
 export const handleGetTenancyExtras = async (id: number, current: boolean) => {
@@ -45,30 +28,10 @@ export const handleGetTenancyExtras = async (id: number, current: boolean) => {
 		ApiService({ url: EndPoints.tenancy_corrections(id) }),
 		ApiService({ url: EndPoints.tenancy_removals(id) })
 	]);
-	const requests: ChangeRequest[] = [
-		...rowsOf<RawCorrection>(corrections).map((item) => ({
-			key: `correction-${item.id}`,
-			id: item.id,
-			record_ids: [item.record_id],
-			kind: 'Correction' as const,
-			heading: `Correction to ${item.current_title}`,
-			detail: item.proposed_description,
-			status: item.status,
-			submitted_at: item.submitted_at,
-			admin_reason: item.admin_reason
-		})),
-		...rowsOf<RawRemoval>(removals).map((item) => ({
-			key: `removal-${item.id}`,
-			id: item.id,
-			record_ids: item.items.map((entry) => entry.record_id),
-			kind: 'Removal' as const,
-			heading: `Removal of ${item.items.map((entry) => entry.title ?? 'a note').join(', ')}`,
-			detail: item.reason,
-			status: item.status,
-			submitted_at: item.submitted_at,
-			admin_reason: item.admin_reason
-		}))
-	].sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
+	const requests = changeRequestsFrom(
+		rowsOf<RawCorrection>(corrections),
+		rowsOf<RawRemoval>(removals)
+	);
 	store.set(TenancyExtraAtom, {
 		tenancy_id: id,
 		loading: false,

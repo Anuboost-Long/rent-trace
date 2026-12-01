@@ -1,11 +1,15 @@
 import { LandlordEvidence } from '@/@types/landlord/type';
+import { ChangeRequest } from '@/@types/tenancy/type';
 import { EndPoints } from '@/api/api-config';
 import { isException } from '@/api/api-helper';
 import {
 	handleApproveEvidence,
 	handleAskForInformation,
+	handleAskLandlordCorrection,
+	handleAskLandlordRemoval,
 	handleEscalateLandlordEvidence,
 	handleRejectEvidence,
+	handleWithdrawLandlordRequest,
 	landlordEvidenceStatus
 } from '@/api/services/landlord/review-action';
 import PhotoViewer from '@/components/app/photo-viewer';
@@ -20,6 +24,7 @@ import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import RemoteImage from '@/components/common/remote-image';
 import StatusPill from '@/components/common/status-pill';
+import { RequestStatus } from '@/constants/resources/tenancy-detail-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
@@ -28,20 +33,25 @@ import { TimeHelper } from '@/utils/time-helper';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-type Mode = 'detail' | 'reject' | 'ask' | 'escalate';
+type Mode = 'detail' | 'reject' | 'ask' | 'escalate' | 'correction' | 'removal';
 
 type EvidenceReviewProp = {
 	reports: LandlordEvidence[];
+	requests?: ChangeRequest[];
 	title?: string;
 	emptyText?: string;
 	onChanged: () => Promise<unknown> | void;
 };
+
+const canAskToRemove = (report: LandlordEvidence) =>
+	report.status === 'APPROVED' || report.status === 'REJECTED' || report.status === 'CANCELLED';
 
 const canEscalate = (report: LandlordEvidence) =>
 	report.status === 'EXPIRED' || (report.status === 'DISPUTED' && report.escalated_at === null);
 
 export default function EvidenceReview({
 	reports,
+	requests = [],
 	title,
 	emptyText,
 	onChanged
@@ -52,6 +62,11 @@ export default function EvidenceReview({
 	const [viewing, setViewing] = useState<number | null>(null);
 	const [error, setError] = useState('');
 	const report = reports.find((item) => item.id === openId) ?? null;
+	const waiting = (report: LandlordEvidence) =>
+		requests.some(
+			(request) =>
+				request.status === 'PENDING_REVIEW' && request.record_ids.includes(report.record_id)
+		);
 	const photoUrl = (photoId: number) => EndPoints.landlord_evidence_photo(photoId);
 
 	const close = () => {
@@ -94,6 +109,101 @@ export default function EvidenceReview({
 					})}
 				</ListGroup>
 			)}
+			{requests.length > 0 ? (
+				<ListGroup title="Requests to an admin">
+					{requests.map((request) => {
+						const status = RequestStatus[request.status] ?? RequestStatus.PENDING_REVIEW;
+						const withdrawable =
+							request.status === 'PENDING_REVIEW' && request.requester_side === 'LANDLORD';
+						return (
+							<ListRow
+								key={request.key}
+								title={request.heading}
+								subtitle={[request.detail, request.admin_reason].filter(Boolean).join('\n')}
+								trailing={
+									withdrawable ? (
+										<Button
+											label="Withdraw"
+											variant="quiet"
+											onPress={() =>
+												Confirm.show({
+													title: 'Withdraw this request?',
+													message: 'The admin will not review it.',
+													confirmLabel: 'Withdraw',
+													onConfirm: async () => {
+														await handleWithdrawLandlordRequest(request.kind, request.id);
+														await onChanged();
+													}
+												})
+											}
+										/>
+									) : (
+										<StatusPill {...status} />
+									)
+								}
+							/>
+						);
+					})}
+				</ListGroup>
+			) : null}
+
+			{report && mode === 'correction' ? (
+				<RequestSheet
+					title={`Ask for a correction to ${report.title}`}
+					intro="An admin decides whether the note changes."
+					submitLabel="Send request"
+					fields={[
+						{
+							key: 'what_is_incorrect',
+							label: 'What is incorrect',
+							missing: 'Say what is incorrect.'
+						},
+						{
+							key: 'proposed_replacement',
+							label: 'Corrected wording',
+							initial: report.description ?? '',
+							missing: 'Write the corrected wording.'
+						},
+						{
+							key: 'why_change_needed',
+							label: 'Why it needs changing',
+							missing: 'Say why it needs changing.'
+						}
+					]}
+					onSubmit={async (values) => {
+						const result = await handleAskLandlordCorrection({
+							record_id: report.record_id,
+							what_is_incorrect: values.what_is_incorrect,
+							proposed_replacement: values.proposed_replacement,
+							why_change_needed: values.why_change_needed
+						});
+						if (!result) await onChanged();
+						return result;
+					}}
+					onClose={close}
+				/>
+			) : null}
+			{report && mode === 'removal' ? (
+				<RequestSheet
+					title={`Ask to remove ${report.title}`}
+					intro="An admin decides whether the note is removed."
+					submitLabel="Ask for removal"
+					tone="danger"
+					fields={[
+						{
+							key: 'reason',
+							label: 'Why should it be removed?',
+							missing: 'Say why it should be removed.'
+						}
+					]}
+					onSubmit={async (values) => {
+						const result = await handleAskLandlordRemoval(report.record_id, values.reason);
+						if (!result) await onChanged();
+						return result;
+					}}
+					onClose={close}
+				/>
+			) : null}
 
 			{report && mode === 'reject' ? (
 				<RequestSheet
@@ -186,6 +296,26 @@ export default function EvidenceReview({
 									/>
 									<Button label="Reject" variant="quiet" onPress={() => setMode('reject')} />
 								</>
+							) : null}
+							{canAskToRemove(report) ? (
+								waiting(report) ? (
+									<Text style={themeStyle.note}>Waiting for an admin</Text>
+								) : (
+									<>
+										{report.status === 'APPROVED' ? (
+											<Button
+												label="Ask for a correction"
+												variant="quiet"
+												onPress={() => setMode('correction')}
+											/>
+										) : null}
+										<Button
+											label="Ask to remove"
+											variant="quiet"
+											onPress={() => setMode('removal')}
+										/>
+									</>
+								)
 							) : null}
 							{canEscalate(report) ? (
 								<Button

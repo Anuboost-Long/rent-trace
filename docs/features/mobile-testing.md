@@ -2,7 +2,7 @@
 
 ## Status — 1 December 2026
 
-Automated unit tests exist for the mobile app's logic (20 tests, all passing). Two write-action walkthroughs were run in Chrome against throwaway copies of the database, covering nearly every action the tenant and landlord screens offer, including uploads. **Not tested:** anything that needs a real phone or simulator, and the two items under Not done.
+Automated unit tests exist for the mobile app's logic (22 tests, all passing). Two write-action walkthroughs were run in Chrome against throwaway copies of the database, covering nearly every action the tenant and landlord screens offer, including uploads. **Not tested:** anything that needs a real phone or simulator, and the two items under Not done.
 
 ## Goal
 

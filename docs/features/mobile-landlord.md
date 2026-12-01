@@ -23,7 +23,7 @@ Landlords run their properties from the phone with the same actions as the web a
   - **Overview:** a waiting rent or bond change with each tenant's answer and Withdraw, terms, private notes, Edit terms, and the lifecycle buttons (Start tenancy for a draft, Cancel tenancy before it starts, End tenancy while active), each confirmed first. Rent and bond history.
   - **People:** tenants, invitations with status and who they wait on, Approve or Decline a tenant's housemate request, Resend, Revoke, and Invite a tenant (email and primary tenant switch).
   - **Papers:** every paper for the unit with its confirmation status; Publish a paper (agreement, condition report, notice, receipt or other), add a new version, open files, and Ask an admin to decide a flagged or expired one.
-  - **Condition:** tenant reports to review (approve, reject with a reason, ask for more information, escalate; photos and the question and answer thread) and the landlord's condition notes for the unit with a Show to tenants switch.
+  - **Condition:** tenant reports to review (approve, reject with a reason, ask for more information, escalate; photos and the question and answer thread). On an approved, rejected or withdrawn report the landlord can ask an admin to correct it (approved only) or remove it, sees "Waiting for an admin" while one is open, and sees all requests for the unit under Requests to an admin, with Withdraw on their own and the landlord's condition notes for the unit with a Show to tenants switch.
 - **Contact requests** (`/landlord-requests`): status chips, each request with the tenant, the rental, the message, Accept, Decline and Revoke (each explains what the tenant sees), and the tenant's email and phone once accepted.
 - **Tradespeople** (`/providers`, `/provider/new`, `/provider/[id]`): search and kind-of-work chips, cards with contact details and kinds of work, a form with categories and the properties they work on, and Remove.
 - **Records tab for landlords:** Maintenance (every repair) and Reports (all tenant condition reports waiting on or decided by the landlord).
@@ -39,5 +39,5 @@ Landlords run their properties from the phone with the same actions as the web a
 ## Not done
 
 - Dates are typed as year-month-day (for example 2026-12-31); there is no date picker yet.
-- A landlord asking an admin for a correction or removal of a condition note, linked tradespeople on the property screen, deleting a property, and changing a property's owners.
+- Linked tradespeople on the property screen, deleting a property, and changing a property's owners.
 - Admin screens, and push notifications.

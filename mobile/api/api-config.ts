@@ -122,6 +122,11 @@ export const EndPoints = {
 	) => byEndpoint(`landlord/condition-evidence/${id}/${action}/`),
 	landlord_evidence_photo: (fileId: number) =>
 		`${BaseUrl}/landlord/condition-evidence/photos/${fileId}/`,
+	landlord_corrections: byEndpoint('landlord/condition-corrections/'),
+	landlord_removals: byEndpoint('landlord/removal-requests/'),
+	landlord_correction_cancel: (id: number) =>
+		byEndpoint(`landlord/condition-corrections/${id}/cancel/`),
+	landlord_removal_cancel: (id: number) => byEndpoint(`landlord/removal-requests/${id}/cancel/`),
 	landlord_conditions: byEndpoint('landlord/conditions/'),
 	landlord_condition: (id: number) => byEndpoint(`landlord/conditions/${id}/`),
 	landlord_documents: byEndpoint('landlord/documents/'),
