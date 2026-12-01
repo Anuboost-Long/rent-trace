@@ -1,7 +1,7 @@
 import { handleGetMyInvitations } from "@/api/services/tenancies/serve-action";
 import LocalTime from "@/components/common/local-time";
 
-import AcceptInvitationButton from "./accept-invitation-button";
+import InvitationActions from "./invitation-actions";
 
 export default async function MyInvitations() {
   const { data } = await handleGetMyInvitations();
@@ -38,9 +38,10 @@ export default async function MyInvitations() {
                 </p>
               )}
             </div>
-            {invitation.waiting_on.includes("INVITEE") && (
-              <AcceptInvitationButton invitationId={invitation.id} />
-            )}
+            <InvitationActions
+              invitationId={invitation.id}
+              canAccept={invitation.waiting_on.includes("INVITEE")}
+            />
           </li>
         ))}
       </ul>

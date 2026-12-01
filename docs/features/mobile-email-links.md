@@ -26,7 +26,7 @@ A tenant invited by email can join a tenancy from their phone: tap the link, cre
 
 - Back end: `back-end/tenancies/services/decline_invitation.py`, `tenant_views.py`, `tenant_urls.py`, `models.py` (`invitee_declined_at`), `tests/test_decline_invitation.py`; `notifications/models.py` (new kind)
 - Mobile: `mobile/app/(main)/invitations/accept.tsx`, `mobile/app/(auth)/verify-email.tsx`, `mobile/app/(auth)/reset-password.tsx`, `mobile/utils/pending-invitation.ts`, `mobile/hooks/usePendingInvitation.ts`, `mobile/components/app/invitation-card.tsx`
-- Web: `admin/components/common/open-in-app.tsx` on the verify-email, reset-password and invitations/accept pages; the Decline button and confirmation on `admin/app/(app)/invitations/accept/accept-invitation.tsx` (`hooks/form/useAcceptInvitation.ts`, `handleDeclineInvitation` in `api/services/tenancies/serve-action.ts`)
+- Web: `admin/components/common/open-in-app.tsx` on the verify-email, reset-password and invitations/accept pages; the Decline button and confirmation on `admin/app/(app)/invitations/accept/accept-invitation.tsx` (`hooks/form/useAcceptInvitation.ts`, `handleDeclineInvitation` in `api/services/tenancies/serve-action.ts`); the tenant's invitations list on the web has Decline too (`admin/components/tenancies/invitation-actions.tsx`)
 
 ## Not done
 

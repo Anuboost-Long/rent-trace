@@ -170,6 +170,18 @@ export const handleAcceptInvitationById = async (id: number) => {
   }
 };
 
+export const handleDeclineInvitationById = async (id: number) => {
+  try {
+    const data = await ApiServiceServer<MyInvitation>({
+      url: EndPoints.tenant_invitations.decline_by_id(id),
+      method: "POST",
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleGetMyTenancies = async () => {
   try {
     const data = await ApiServiceServer<MyTenancy[]>({

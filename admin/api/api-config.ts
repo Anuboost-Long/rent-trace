@@ -269,6 +269,8 @@ export const EndPoints = {
       byEndpoint(`tenant/invitations/${id}/accept/`),
     accept: byEndpoint("tenant/invitations/accept/"),
     decline: byEndpoint("tenant/invitations/decline/"),
+    decline_by_id: (id: number) =>
+      byEndpoint(`tenant/invitations/${id}/decline/`),
     preview: byEndpoint("tenant/invitations/preview/"),
   },
   bans: {

@@ -53,7 +53,7 @@ Builds on the `tenancy_invitations` table and the rules in
   is renewed.
 - **Revoke** ends a pending or expired invite. Accepted and revoked invites can't
   be resent or revoked (404). A revoked email can be invited again.
-- An invite's status is `PENDING`, `ACCEPTED`, `REVOKED` or `EXPIRED`. Responses
+- An invite's status is `PENDING`, `ACCEPTED`, `DECLINED`, `REVOKED` or `EXPIRED`. Responses
   never include the token.
 
 ### Accepting (the tenant)
@@ -74,6 +74,13 @@ Builds on the `tenancy_invitations` table and the rules in
   invited), already a tenant here, or primary requested while a primary exists
   (409).
 - Inviting creates no relationship; the invitee is a tenant only after accepting.
+
+### Declining (the tenant)
+
+- The same list and the invitation page (`/invitations/accept?token=…`) each have a **Decline** button, with a confirmation. Someone who already said yes and is waiting for the landlord can still decline.
+- `POST /api/tenant/invitations/decline/` with `token`, or `POST /api/tenant/invitations/<id>/decline/`. Same rules as accepting: a signed-in tenant whose **verified** email is the invited one; anything else gets the same 400.
+- Declining sets `invitee_declined_at` and `invitee_declined_by` and ends the invitation (`revoked_at`), so the slot is free and the landlord can invite the same email again. The landlord sees it as `DECLINED`, and whoever sent it gets a `TENANCY_INVITATION_DECLINED` notification.
+- Built in the web app and the mobile app; see [Mobile email links and invitations](mobile-email-links.md). Back end tests pass; the web buttons are type-checked and linted but have not been opened in a browser.
 
 ### Who can call what
 
