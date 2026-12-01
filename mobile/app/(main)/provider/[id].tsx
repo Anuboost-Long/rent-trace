@@ -12,12 +12,15 @@ import Container from '@/components/common/container';
 import ProviderForm from '@/components/landlord/provider-form';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Radius } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
+import usePermission from '@/hooks/usePermission';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { NavigationHelper } from '@/utils/navigation-helper';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 export default function ProviderScreen() {
+	const mayManage = usePermission().can(Permission.ProviderManage);
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const providerId = Number(id);
 	const [provider, setProvider] = useState<Provider | null>(null);
@@ -49,23 +52,25 @@ export default function ProviderScreen() {
 				return null;
 			}}
 			footerExtra={
-				<Button
-					label="Remove tradesperson"
-					variant="danger"
-					onPress={() =>
-						Confirm.show({
-							title: `Remove ${provider.business_name}?`,
-							message: 'They are taken off every property and repair list.',
-							confirmLabel: 'Remove',
-							tone: 'danger',
-							onConfirm: async () => {
-								const result = await handleDeleteProvider(providerId);
-								if (result && isException(result)) setError(ErrorMessage(result).title);
-								else NavigationHelper.back();
-							}
-						})
-					}
-				/>
+				mayManage ? (
+					<Button
+						label="Remove tradesperson"
+						variant="danger"
+						onPress={() =>
+							Confirm.show({
+								title: `Remove ${provider.business_name}?`,
+								message: 'They are taken off every property and repair list.',
+								confirmLabel: 'Remove',
+								tone: 'danger',
+								onConfirm: async () => {
+									const result = await handleDeleteProvider(providerId);
+									if (result && isException(result)) setError(ErrorMessage(result).title);
+									else NavigationHelper.back();
+								}
+							})
+						}
+					/>
+				) : undefined
 			}
 		/>
 	);

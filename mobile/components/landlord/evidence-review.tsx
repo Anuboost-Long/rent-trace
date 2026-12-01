@@ -24,9 +24,11 @@ import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import RemoteImage from '@/components/common/remote-image';
 import StatusPill from '@/components/common/status-pill';
+import { Permission } from '@/constants/permissions';
 import { RequestStatus } from '@/constants/resources/tenancy-detail-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { TimeHelper } from '@/utils/time-helper';
@@ -57,6 +59,7 @@ export default function EvidenceReview({
 	onChanged
 }: Readonly<EvidenceReviewProp>) {
 	const { themeStyle } = useThemeStyle(styles);
+	const { can } = usePermission();
 	const [openId, setOpenId] = useState<number | null>(null);
 	const [mode, setMode] = useState<Mode>('detail');
 	const [viewing, setViewing] = useState<number | null>(null);
@@ -121,7 +124,12 @@ export default function EvidenceReview({
 								title={request.heading}
 								subtitle={[request.detail, request.admin_reason].filter(Boolean).join('\n')}
 								trailing={
-									withdrawable ? (
+									withdrawable &&
+									can(
+										request.kind === 'Correction'
+											? Permission.ReviewSubmit
+											: Permission.ReviewRequestRemoval
+									) ? (
 										<Button
 											label="Withdraw"
 											variant="quiet"
@@ -274,7 +282,7 @@ export default function EvidenceReview({
 					footer={
 						<View style={themeStyle.actions}>
 							{error ? <Banner title={error} /> : null}
-							{report.status === 'PENDING_REVIEW' ? (
+							{report.status === 'PENDING_REVIEW' && can(Permission.ReviewDecide) ? (
 								<>
 									<Button
 										label="Approve"
@@ -302,22 +310,24 @@ export default function EvidenceReview({
 									<Text style={themeStyle.note}>Waiting for an admin</Text>
 								) : (
 									<>
-										{report.status === 'APPROVED' ? (
+										{report.status === 'APPROVED' && can(Permission.ReviewSubmit) ? (
 											<Button
 												label="Ask for a correction"
 												variant="quiet"
 												onPress={() => setMode('correction')}
 											/>
 										) : null}
-										<Button
-											label="Ask to remove"
-											variant="quiet"
-											onPress={() => setMode('removal')}
-										/>
+										{can(Permission.ReviewRequestRemoval) ? (
+											<Button
+												label="Ask to remove"
+												variant="quiet"
+												onPress={() => setMode('removal')}
+											/>
+										) : null}
 									</>
 								)
 							) : null}
-							{canEscalate(report) ? (
+							{canEscalate(report) && can(Permission.ReviewEscalate) ? (
 								<Button
 									label="Ask an admin to decide"
 									variant="tonal"

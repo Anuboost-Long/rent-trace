@@ -30,6 +30,7 @@ import PropertyPhoto from '@/components/landlord/property-photo';
 import UnitSheet from '@/components/landlord/unit-sheet';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Dimension, Radius, Space } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
 import {
 	ListingStatusHint,
 	ListingStatusLabel,
@@ -47,6 +48,7 @@ import { TenancyStatusLabel, TenancyStatusTone } from '@/constants/resources/ten
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import { coverOf } from '@/hooks/usePropertyCover';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
@@ -91,6 +93,7 @@ export default function PropertyDetailScreen() {
 	const propertyId = Number(id);
 	const { themeStyle } = useThemeStyle(styles);
 	const { top } = useSafeAreaInsets();
+	const { can } = usePermission();
 	const { detail, loading, error: loadError } = useAtomValue(LandlordPropertyAtom);
 	const property = detail?.id === propertyId ? detail : null;
 	const [tab, setTab] = useState<TabKey>('overview');
@@ -254,28 +257,34 @@ export default function PropertyDetailScreen() {
 				</View>
 			</View>
 
-			<View style={themeStyle.actions}>
-				<Button
-					label="Edit"
-					variant="tonal"
-					icon={PencilSimpleIcon}
-					buttonStyle={themeStyle.action}
-					onPress={() =>
-						NavigationHelper.push({ pathname: ScreenRoutes.Main.property_edit(propertyId) })
-					}
-				/>
-				<Button
-					label="New tenancy"
-					icon={KeyIcon}
-					buttonStyle={themeStyle.action}
-					onPress={() =>
-						NavigationHelper.push({
-							pathname: ScreenRoutes.Main.tenancy_new_screen,
-							params: { propertyId: String(propertyId) }
-						})
-					}
-				/>
-			</View>
+			{can(Permission.PropertyUpdate) || can(Permission.TenancyCreate) ? (
+				<View style={themeStyle.actions}>
+					{can(Permission.PropertyUpdate) ? (
+						<Button
+							label="Edit"
+							variant="tonal"
+							icon={PencilSimpleIcon}
+							buttonStyle={themeStyle.action}
+							onPress={() =>
+								NavigationHelper.push({ pathname: ScreenRoutes.Main.property_edit(propertyId) })
+							}
+						/>
+					) : null}
+					{can(Permission.TenancyCreate) ? (
+						<Button
+							label="New tenancy"
+							icon={KeyIcon}
+							buttonStyle={themeStyle.action}
+							onPress={() =>
+								NavigationHelper.push({
+									pathname: ScreenRoutes.Main.tenancy_new_screen,
+									params: { propertyId: String(propertyId) }
+								})
+							}
+						/>
+					) : null}
+				</View>
+			) : null}
 
 			{error ? <Banner title={error} /> : null}
 			<TabSwitcher label="Property sections" tabs={TABS} value={tab} onChange={setTab} />
@@ -301,7 +310,7 @@ export default function PropertyDetailScreen() {
 							<Text style={themeStyle.meta}>
 								An admin has locked this listing. Contact support to change it.
 							</Text>
-						) : (
+						) : can(Permission.PropertyPublish) ? (
 							<>
 								<ChipField
 									label="Listing status"
@@ -318,7 +327,7 @@ export default function PropertyDetailScreen() {
 									}}
 								/>
 							</>
-						)}
+						) : null}
 					</Card>
 					<ListGroup
 						title="Tenancies"
@@ -349,16 +358,18 @@ export default function PropertyDetailScreen() {
 								/>
 							);
 						})}
-						<ListRow
-							icon={PlusIcon}
-							title="New tenancy"
-							onPress={() =>
-								NavigationHelper.push({
-									pathname: ScreenRoutes.Main.tenancy_new_screen,
-									params: { propertyId: String(propertyId) }
-								})
-							}
-						/>
+						{can(Permission.TenancyCreate) ? (
+							<ListRow
+								icon={PlusIcon}
+								title="New tenancy"
+								onPress={() =>
+									NavigationHelper.push({
+										pathname: ScreenRoutes.Main.tenancy_new_screen,
+										params: { propertyId: String(propertyId) }
+									})
+								}
+							/>
+						) : null}
 					</ListGroup>
 					{property.public_description ? (
 						<ListGroup title="Shown to the public">
@@ -395,16 +406,16 @@ export default function PropertyDetailScreen() {
 				<View style={themeStyle.stack}>
 					<SectionTitle
 						title={`${property.units.length} unit${property.units.length === 1 ? '' : 's'}`}
-						actionLabel="Add a unit"
-						onAction={() => setUnitSheet('new')}
+						actionLabel={can(Permission.PropertyUpdate) ? 'Add a unit' : undefined}
+						onAction={can(Permission.PropertyUpdate) ? () => setUnitSheet('new') : undefined}
 					/>
 					{property.units.length === 0 ? (
 						<EmptyState
 							icon={PlusIcon}
 							title="No units yet"
 							message="Add the unit people can rent, for example the whole house or a room."
-							actionLabel="Add a unit"
-							onAction={() => setUnitSheet('new')}
+							actionLabel={can(Permission.PropertyUpdate) ? 'Add a unit' : undefined}
+							onAction={can(Permission.PropertyUpdate) ? () => setUnitSheet('new') : undefined}
 						/>
 					) : null}
 					{property.units.map((unit) => (
@@ -431,7 +442,7 @@ export default function PropertyDetailScreen() {
 								label={unit.is_public ? 'Shown in the listing' : 'Hidden from the listing'}
 								tone={unit.is_public ? 'success' : 'neutral'}
 							/>
-							{unit.occupancy_status !== 'OCCUPIED' ? (
+							{unit.occupancy_status !== 'OCCUPIED' && can(Permission.PropertyUpdate) ? (
 								<ChipField
 									label="Occupancy"
 									options={MANUAL_OCCUPANCY_STATUSES.map((value) => ({
@@ -442,20 +453,22 @@ export default function PropertyDetailScreen() {
 									onChange={(value) => void run(handleSetOccupancy(propertyId, unit.id, value))}
 								/>
 							) : null}
-							<View style={themeStyle.row}>
-								<Button
-									label="Edit"
-									variant="tonal"
-									buttonStyle={themeStyle.action}
-									onPress={() => setUnitSheet(unit)}
-								/>
-								<Button
-									label="Remove"
-									variant="quiet"
-									buttonStyle={themeStyle.action}
-									onPress={() => removeUnit(unit)}
-								/>
-							</View>
+							{can(Permission.PropertyUpdate) ? (
+								<View style={themeStyle.row}>
+									<Button
+										label="Edit"
+										variant="tonal"
+										buttonStyle={themeStyle.action}
+										onPress={() => setUnitSheet(unit)}
+									/>
+									<Button
+										label="Remove"
+										variant="quiet"
+										buttonStyle={themeStyle.action}
+										onPress={() => removeUnit(unit)}
+									/>
+								</View>
+							) : null}
 						</Card>
 					))}
 				</View>
@@ -463,26 +476,30 @@ export default function PropertyDetailScreen() {
 
 			{tab === 'files' ? (
 				<View style={themeStyle.stack}>
-					<ChipField
-						label="Add files to"
-						options={unitTargets}
-						value={target}
-						onChange={setTarget}
-					/>
-					<View style={themeStyle.row}>
-						<Button
-							label="Add photos"
-							variant="tonal"
-							buttonStyle={themeStyle.action}
-							onPress={() => upload('PHOTO')}
-						/>
-						<Button
-							label="Add a document"
-							variant="tonal"
-							buttonStyle={themeStyle.action}
-							onPress={() => upload('DOCUMENT')}
-						/>
-					</View>
+					{can(Permission.PropertyUpdate) ? (
+						<>
+							<ChipField
+								label="Add files to"
+								options={unitTargets}
+								value={target}
+								onChange={setTarget}
+							/>
+							<View style={themeStyle.row}>
+								<Button
+									label="Add photos"
+									variant="tonal"
+									buttonStyle={themeStyle.action}
+									onPress={() => upload('PHOTO')}
+								/>
+								<Button
+									label="Add a document"
+									variant="tonal"
+									buttonStyle={themeStyle.action}
+									onPress={() => upload('DOCUMENT')}
+								/>
+							</View>
+						</>
+					) : null}
 					<SectionTitle title={`Photos (${photos.length})`} />
 					{photos.length === 0 ? (
 						<EmptyState

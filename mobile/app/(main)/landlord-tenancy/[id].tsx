@@ -31,6 +31,7 @@ import PropertyPhoto from '@/components/landlord/property-photo';
 import UnitConditions from '@/components/landlord/unit-conditions';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Radius, Space } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
 import { RentFrequencyLabel } from '@/constants/resources/landlord-resource';
 import { TermChangeStatusLabel, changedTerms } from '@/constants/resources/tenancy-detail-resource';
 import {
@@ -42,6 +43,7 @@ import {
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import usePropertyCover from '@/hooks/usePropertyCover';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
@@ -116,6 +118,9 @@ export default function LandlordTenancyScreen() {
 	const tenancyId = Number(id);
 	const { themeStyle } = useThemeStyle(styles);
 	const { top } = useSafeAreaInsets();
+	const { can } = usePermission();
+	const mayUpdate = can(Permission.TenancyUpdate);
+	const mayManageParties = can(Permission.TenancyManageParties);
 	const { detail, loading, error: loadError } = useAtomValue(LandlordTenancyAtom);
 	const tenancy = detail?.id === tenancyId ? detail : null;
 	const cover = usePropertyCover(tenancy?.property.id ?? 0);
@@ -205,11 +210,16 @@ export default function LandlordTenancyScreen() {
 					: { value: `${daysLeft} day${daysLeft === 1 ? '' : 's'}`, label: 'Left on the lease' };
 	const editTerms = () =>
 		NavigationHelper.push({ pathname: ScreenRoutes.Main.tenancy_edit(tenancyId) });
-	const stage = readyToStart
-		? { label: 'Start tenancy', icon: PlayCircleIcon, onPress: () => confirmLifecycle('activate') }
-		: tenancy.status === 'DRAFT'
-			? { label: 'Invite a tenant', icon: UserPlusIcon, onPress: () => setInviting(true) }
-			: null;
+	const stage =
+		readyToStart && mayUpdate
+			? {
+					label: 'Start tenancy',
+					icon: PlayCircleIcon,
+					onPress: () => confirmLifecycle('activate')
+				}
+			: tenancy.status === 'DRAFT' && !readyToStart && mayManageParties
+				? { label: 'Invite a tenant', icon: UserPlusIcon, onPress: () => setInviting(true) }
+				: null;
 
 	const confirmLifecycle = (action: 'activate' | 'end' | 'cancel') =>
 		Confirm.show({
@@ -278,15 +288,17 @@ export default function LandlordTenancyScreen() {
 				</View>
 			</View>
 
-			{closed ? null : (
+			{closed || !(mayUpdate || stage) ? null : (
 				<View style={themeStyle.actions}>
-					<Button
-						label="Edit terms"
-						variant={stage ? 'tonal' : 'primary'}
-						icon={PencilSimpleIcon}
-						buttonStyle={themeStyle.action}
-						onPress={editTerms}
-					/>
+					{mayUpdate ? (
+						<Button
+							label="Edit terms"
+							variant={stage ? 'tonal' : 'primary'}
+							icon={PencilSimpleIcon}
+							buttonStyle={themeStyle.action}
+							onPress={editTerms}
+						/>
+					) : null}
 					{stage ? (
 						<Button
 							label={stage.label}
@@ -319,7 +331,7 @@ export default function LandlordTenancyScreen() {
 									{`${person.name}: ${person.decision === 'APPROVED' ? 'Approved' : person.decision === 'DECLINED' ? 'Declined' : 'Waiting'}`}
 								</Text>
 							))}
-							{!closed ? (
+							{!closed && mayUpdate ? (
 								<Button
 									label="Withdraw proposal"
 									variant="quiet"
@@ -358,7 +370,7 @@ export default function LandlordTenancyScreen() {
 						</ListGroup>
 					) : null}
 
-					{lifecycle.filter((action) => action !== 'activate').length > 0 ? (
+					{mayUpdate && lifecycle.filter((action) => action !== 'activate').length > 0 ? (
 						<ListGroup title="Manage">
 							{lifecycle
 								.filter((action) => action !== 'activate')
@@ -421,8 +433,8 @@ export default function LandlordTenancyScreen() {
 
 					<SectionTitle
 						title="Invitations"
-						actionLabel={closed ? undefined : 'Invite a tenant'}
-						onAction={closed ? undefined : () => setInviting(true)}
+						actionLabel={closed || !mayManageParties ? undefined : 'Invite a tenant'}
+						onAction={closed || !mayManageParties ? undefined : () => setInviting(true)}
 					/>
 					{tenancy.invitations.length === 0 ? (
 						<Text style={themeStyle.meta}>
@@ -458,7 +470,7 @@ export default function LandlordTenancyScreen() {
 										</View>
 										<StatusPill {...status} />
 									</View>
-									{open && !closed ? (
+									{open && !closed && mayManageParties ? (
 										<View style={themeStyle.row}>
 											{tenantAsk ? (
 												<>
@@ -505,7 +517,7 @@ export default function LandlordTenancyScreen() {
 							);
 						})
 					)}
-					{!closed ? (
+					{!closed && mayManageParties ? (
 						<Button
 							label="Invite a tenant"
 							variant="tonal"
@@ -517,7 +529,11 @@ export default function LandlordTenancyScreen() {
 			) : null}
 
 			{tab === 'papers' ? (
-				<LandlordPapers unitId={tenancy.unit.id} tenancyId={tenancyId} canPublish={!closed} />
+				<LandlordPapers
+					unitId={tenancy.unit.id}
+					tenancyId={tenancyId}
+					canPublish={!closed && can(Permission.DocumentPublish)}
+				/>
 			) : null}
 
 			{tab === 'condition' ? (
@@ -529,7 +545,10 @@ export default function LandlordTenancyScreen() {
 						requests={requests}
 						onChanged={loadEvidence}
 					/>
-					<UnitConditions unitId={tenancy.unit.id} canEdit={!closed} />
+					<UnitConditions
+						unitId={tenancy.unit.id}
+						canEdit={!closed && can(Permission.ConditionSubmitBaseline)}
+					/>
 				</View>
 			) : null}
 

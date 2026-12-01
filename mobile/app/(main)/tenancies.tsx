@@ -12,9 +12,11 @@ import SearchInput from '@/components/input/search-input';
 import TenancyRowCard from '@/components/landlord/tenancy-row-card';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Radius } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
 import { TenancyStatusFilters } from '@/constants/resources/landlord-resource';
 import { ScreenRoutes } from '@/constants/screen';
 import useDebounced from '@/hooks/useDebounced';
+import usePermission from '@/hooks/usePermission';
 import { NavigationHelper } from '@/utils/navigation-helper';
 import { useAtomValue } from 'jotai';
 import { KeyIcon, PlusIcon } from 'phosphor-react-native';
@@ -22,6 +24,8 @@ import { useEffect, useState } from 'react';
 
 export default function TenanciesScreen() {
 	const list = useAtomValue(LandlordTenanciesAtom);
+	const { can } = usePermission();
+	const mayCreate = can(Permission.TenancyCreate);
 	const [text, setText] = useState('');
 	const [status, setStatus] = useState('');
 	const search = useDebounced(text);
@@ -46,8 +50,8 @@ export default function TenanciesScreen() {
 		>
 			<SectionTitle
 				title={`${list.count} tenanc${list.count === 1 ? 'y' : 'ies'}`}
-				actionLabel="New tenancy"
-				onAction={create}
+				actionLabel={mayCreate ? 'New tenancy' : undefined}
+				onAction={mayCreate ? create : undefined}
 			/>
 			<SearchInput
 				value={text}
@@ -81,8 +85,8 @@ export default function TenanciesScreen() {
 							? 'Try another search or filter.'
 							: 'Start a tenancy to invite tenants and track the rent.'
 					}
-					actionLabel={filtered ? undefined : 'New tenancy'}
-					onAction={filtered ? undefined : create}
+					actionLabel={filtered || !mayCreate ? undefined : 'New tenancy'}
+					onAction={filtered || !mayCreate ? undefined : create}
 				/>
 			) : null}
 			{list.items.map((tenancy) => (

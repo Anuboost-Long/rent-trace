@@ -10,10 +10,12 @@ import PropertiesHeader, { propertiesHeaderHeight } from '@/components/header/pr
 import PropertyCard from '@/components/landlord/property-card';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Dimension, Radius, Space, TabBarGap, TabBarHeight } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useDebounced from '@/hooks/useDebounced';
+import usePermission from '@/hooks/usePermission';
 import useSession from '@/hooks/useSession';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { NavigationHelper } from '@/utils/navigation-helper';
@@ -31,6 +33,7 @@ export default function PropertiesScreen() {
 	const { top, bottom } = useSafeAreaInsets();
 	const { themeStyle, theme } = useThemeStyle((color) => styles(color, top));
 	const { isLandlord } = useSession();
+	const { can } = usePermission();
 	const overview = useAtomValue(LandlordOverviewAtom);
 	const properties = useAtomValue(LandlordPropertiesAtom);
 	const [text, setText] = useState('');
@@ -117,8 +120,8 @@ export default function PropertiesScreen() {
 									? 'Try another search or filter.'
 									: 'Add your first property to start listing rentals and inviting tenants.'
 							}
-							actionLabel={filtered ? undefined : 'New property'}
-							onAction={filtered ? undefined : addProperty}
+							actionLabel={filtered || !can(Permission.PropertyCreate) ? undefined : 'New property'}
+							onAction={filtered || !can(Permission.PropertyCreate) ? undefined : addProperty}
 						/>
 					)
 				}
@@ -154,7 +157,7 @@ export default function PropertiesScreen() {
 				onSearchChange={setText}
 				selectedStatus={status}
 				onStatusChange={setStatus}
-				onAdd={addProperty}
+				onAdd={can(Permission.PropertyCreate) ? addProperty : undefined}
 			/>
 		</View>
 	);

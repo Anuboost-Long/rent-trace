@@ -15,9 +15,11 @@ import FadingScroll from '@/components/common/fading-scroll';
 import StatusPill, { PillTone } from '@/components/common/status-pill';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Radius } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { NavigationHelper } from '@/utils/navigation-helper';
@@ -69,6 +71,7 @@ function RequestCard({
 	onChanged
 }: Readonly<{ request: LandlordContactRequest; onChanged: () => void }>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
+	const mayRespond = usePermission().can(Permission.ContactRespond);
 	const [error, setError] = useState('');
 	const status = STATUS[request.status] ?? STATUS.PENDING;
 
@@ -139,7 +142,7 @@ function RequestCard({
 				</View>
 			) : null}
 			{error ? <Banner title={error} /> : null}
-			{request.status === 'PENDING' ? (
+			{request.status === 'PENDING' && mayRespond ? (
 				<View style={themeStyle.row}>
 					<Button label="Accept" buttonStyle={themeStyle.small} onPress={() => ask('accept')} />
 					<Button
@@ -150,7 +153,7 @@ function RequestCard({
 					/>
 				</View>
 			) : null}
-			{request.status === 'ACCEPTED' ? (
+			{request.status === 'ACCEPTED' && mayRespond ? (
 				<Button label="Revoke contact details" variant="quiet" onPress={() => ask('revoke')} />
 			) : null}
 		</Card>

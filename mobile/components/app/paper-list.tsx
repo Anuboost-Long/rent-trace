@@ -13,8 +13,10 @@ import ListRow from '@/components/common/list-row';
 import SectionTitle from '@/components/common/section-title';
 import StatusPill, { PillTone } from '@/components/common/status-pill';
 import LabelInput from '@/components/input/label-input';
+import { Permission } from '@/constants/permissions';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useSession from '@/hooks/useSession';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
@@ -90,6 +92,7 @@ export default function PaperList({
 }: Readonly<PaperListProp>) {
 	const { themeStyle } = useThemeStyle(styles);
 	const { profile } = useSession();
+	const mayConfirm = usePermission().can(Permission.DocumentConfirm);
 	const [dialog, setDialog] = useState<Dialog | null>(null);
 	const [reason, setReason] = useState('');
 	const [error, setError] = useState('');
@@ -215,7 +218,7 @@ export default function PaperList({
 					footer={
 						<View style={themeStyle.actions}>
 							{error ? <Banner title={error} /> : null}
-							{latest.confirmation === 'WAITING' ? (
+							{latest.confirmation === 'WAITING' && mayConfirm ? (
 								<>
 									<Button
 										label="Confirm"

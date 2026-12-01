@@ -17,9 +17,11 @@ import ReadMore from '@/components/common/read-more';
 import StatusPill from '@/components/common/status-pill';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Dimension, Radius, Space } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
 import { PropertyTypeLabel, formatListingRent } from '@/constants/resources/listing-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useSession from '@/hooks/useSession';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { NavigationHelper } from '@/utils/navigation-helper';
@@ -59,6 +61,7 @@ export default function ListingScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const listingId = Number(id);
 	const { isAuthenticated, isTenant, isLandlord } = useSession();
+	const mayAskForContact = usePermission().can(Permission.ContactSend);
 	const { detail, detail_loading, detail_error, detail_gone } = useAtomValue(ListingAtom);
 	const { requests } = useAtomValue(ContactAtom);
 	const [contactOpen, setContactOpen] = useState(false);
@@ -98,9 +101,9 @@ export default function ListingScreen() {
 			variant="tonal"
 			disable
 		/>
-	) : (
+	) : mayAskForContact ? (
 		<Button label="Request contact" icon={ChatCircleText} onPress={() => setContactOpen(true)} />
-	);
+	) : null;
 
 	if (!listing) {
 		return (

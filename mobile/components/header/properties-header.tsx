@@ -35,7 +35,7 @@ type PropertiesHeaderProp = {
 	onSearchChange: (value: string) => void;
 	selectedStatus: string;
 	onStatusChange: (status: string) => void;
-	onAdd: () => void;
+	onAdd?: () => void;
 };
 
 export default function PropertiesHeader({
@@ -115,9 +115,11 @@ export default function PropertiesHeader({
 						<BrandMark height={34} />
 					</Animated.View>
 					<View style={themeStyle.actions}>
-						<Touchable accessibilityLabel="New property" onPress={onAdd} style={themeStyle.add}>
-							<PlusIcon size={22} color={theme.colors.OnPrimary} weight="bold" />
-						</Touchable>
+						{onAdd ? (
+							<Touchable accessibilityLabel="New property" onPress={onAdd} style={themeStyle.add}>
+								<PlusIcon size={22} color={theme.colors.OnPrimary} weight="bold" />
+							</Touchable>
+						) : null}
 						<NotificationBell />
 					</View>
 				</View>

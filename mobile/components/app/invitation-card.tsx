@@ -6,8 +6,10 @@ import Banner from '@/components/common/banner';
 import Card from '@/components/common/card';
 import IconTile from '@/components/common/icon-tile';
 import StatusPill from '@/components/common/status-pill';
+import { Permission } from '@/constants/permissions';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { TimeHelper } from '@/utils/time-helper';
@@ -19,6 +21,7 @@ export default function InvitationCard({ invitation }: Readonly<{ invitation: In
 	const { themeStyle } = useThemeStyle(styles);
 	const [error, setError] = useState('');
 	const canAccept = invitation.waiting_on.includes('INVITEE');
+	const mayAccept = usePermission().can(Permission.TenancyAcceptInvitation);
 	const needsLandlord =
 		invitation.requested_by_tenant && invitation.waiting_on.includes('LANDLORD');
 
@@ -49,7 +52,9 @@ export default function InvitationCard({ invitation }: Readonly<{ invitation: In
 			) : null}
 			{error ? <Banner title={error} /> : null}
 			{canAccept ? (
-				<Button label="Accept invitation" onPress={accept} />
+				mayAccept ? (
+					<Button label="Accept invitation" onPress={accept} />
+				) : null
 			) : (
 				<StatusPill label="You accepted. Waiting for the landlord" tone="warning" />
 			)}

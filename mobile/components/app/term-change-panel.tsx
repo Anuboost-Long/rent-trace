@@ -5,9 +5,11 @@ import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
 import Card from '@/components/common/card';
 import { Confirm } from '@/components/common/confirm';
+import { Permission } from '@/constants/permissions';
 import { changedTerms } from '@/constants/resources/tenancy-detail-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { TimeHelper } from '@/utils/time-helper';
@@ -24,6 +26,7 @@ const confirmFirst = (
 ) => Confirm.show({ title, message, confirmLabel, onConfirm });
 
 export default function TermChangePanel({ tenancyId, change }: Readonly<TermChangePanelProp>) {
+	const mayAnswer = usePermission().can(Permission.TenancyApproveTerms);
 	const { themeStyle } = useThemeStyle(styles);
 	const [error, setError] = useState('');
 	const expired = change.status === 'EXPIRED';
@@ -67,7 +70,7 @@ export default function TermChangePanel({ tenancyId, change }: Readonly<TermChan
 				<Text style={themeStyle.note}>
 					{answered === 'APPROVED' ? 'You approved this change.' : 'You declined this change.'}
 				</Text>
-			) : (
+			) : !mayAnswer ? null : (
 				<View style={themeStyle.actions}>
 					<Button
 						label="Approve change"

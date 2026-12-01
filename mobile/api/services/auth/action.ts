@@ -47,6 +47,7 @@ export const handleAcceptSignIn = async (signedIn: SignedIn) => {
 		token: signedIn.access_token,
 		refresh_token: signedIn.refresh_token
 	});
+	await handleAuthRefreshProfile();
 	return null;
 };
 

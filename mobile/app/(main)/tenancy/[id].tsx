@@ -28,6 +28,7 @@ import TabSwitcher, { TabItem } from '@/components/common/tab-switcher';
 import { HeroInk, HeroProgress } from '@/components/home/hero-card';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Dimension, Radius, Space } from '@/constants/dimension';
+import { Permission } from '@/constants/permissions';
 import { UnitTypeLabel } from '@/constants/resources/listing-resource';
 import {
 	EvidenceStatus,
@@ -43,6 +44,7 @@ import {
 } from '@/constants/resources/tenancy-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { daysUntil } from '@/utils/rent-helper';
 import { TimeHelper } from '@/utils/time-helper';
@@ -70,6 +72,7 @@ const TABS: TabItem<TabKey>[] = [
 
 export default function TenancyDetailScreen() {
 	const { themeStyle } = useThemeStyle(styles);
+	const { can } = usePermission();
 	const { width } = useWindowDimensions();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const tenancyId = Number(id);
@@ -228,7 +231,7 @@ export default function TenancyDetailScreen() {
 				</View>
 			</View>
 
-			{item.status === 'ACTIVE' && current ? (
+			{item.status === 'ACTIVE' && current && can(Permission.MaintenanceReport) ? (
 				<Button label="Report an issue" icon={WrenchIcon} onPress={() => setDialog('issue')} />
 			) : null}
 
@@ -316,7 +319,7 @@ export default function TenancyDetailScreen() {
 										tenancyId={tenancyId}
 										housemates={detail.housemates}
 										requests={detail.housemate_requests}
-										canInvite={current}
+										canInvite={current && can(Permission.TenancyInviteHousemate)}
 										current={current}
 										maxPeople={detail.max_occupants}
 										peopleCount={detail.people_count}
@@ -366,7 +369,7 @@ export default function TenancyDetailScreen() {
 										papers={extras.papers}
 										tenancyId={tenancyId}
 										title="Papers"
-										canUpload={current}
+										canUpload={current && can(Permission.DocumentUpload)}
 										onChanged={reloadExtras}
 									/>
 								) : null}
@@ -397,7 +400,7 @@ export default function TenancyDetailScreen() {
 													trailing={
 														waitingIds.includes(note.id) ? (
 															<StatusPill label="Waiting for an admin" tone="warning" />
-														) : current ? (
+														) : current && can(Permission.ReviewSubmit) ? (
 															<Button
 																label="Correct"
 																variant="quiet"
@@ -416,8 +419,14 @@ export default function TenancyDetailScreen() {
 									<View style={themeStyle.stack}>
 										<SectionTitle
 											title="Conditions you reported"
-											actionLabel={current ? 'Report a condition' : undefined}
-											onAction={current ? () => setDialog('condition') : undefined}
+											actionLabel={
+												current && can(Permission.ReviewSubmit) ? 'Report a condition' : undefined
+											}
+											onAction={
+												current && can(Permission.ReviewSubmit)
+													? () => setDialog('condition')
+													: undefined
+											}
 										/>
 										{extras.reported.length === 0 ? (
 											<Text style={themeStyle.note}>
@@ -522,7 +531,7 @@ export default function TenancyDetailScreen() {
 				<EvidenceSheet
 					tenancyId={tenancyId}
 					report={openedReport}
-					canReport={current}
+					canReport={current && can(Permission.ReviewSubmit)}
 					waiting={waitingIds.includes(openedReport.record_id)}
 					onClose={() => setOpenReport(null)}
 				/>

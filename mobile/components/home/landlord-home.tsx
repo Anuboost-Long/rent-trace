@@ -17,10 +17,12 @@ import { handleGetRecords } from '@/api/services/records/action';
 import { RecordsAtom } from '@/api/services/records/jotai';
 import store from '@/api/store';
 import Container from '@/components/common/container';
+import { Permission } from '@/constants/permissions';
 import { formatMoney } from '@/constants/resources/tenancy-resource';
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import usePermission from '@/hooks/usePermission';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { NavigationHelper } from '@/utils/navigation-helper';
 import { monthlyRent } from '@/utils/rent-helper';
@@ -84,6 +86,7 @@ const goTab = (pathname: string) => () => NavigationHelper.navigate({ pathname }
 
 export default function LandlordHome() {
 	const { themeStyle } = useThemeStyle(styles);
+	const { can } = usePermission();
 	const overview = useAtomValue(LandlordOverviewAtom);
 	const tenancies = useAtomValue(LandlordTenanciesAtom);
 	const requests = useAtomValue(LandlordRequestsAtom);
@@ -144,12 +147,16 @@ export default function LandlordHome() {
 
 			<QuickActions
 				actions={[
-					{
-						icon: PlusIcon,
-						label: 'Property',
-						weight: 'bold',
-						onPress: go(ScreenRoutes.Main.property_new_screen)
-					},
+					...(can(Permission.PropertyCreate)
+						? [
+								{
+									icon: PlusIcon,
+									label: 'Property',
+									weight: 'bold' as const,
+									onPress: go(ScreenRoutes.Main.property_new_screen)
+								}
+							]
+						: []),
 					{ icon: KeyIcon, label: 'Tenancies', onPress: go(ScreenRoutes.Main.tenancies_screen) },
 					{
 						icon: WrenchIcon,
