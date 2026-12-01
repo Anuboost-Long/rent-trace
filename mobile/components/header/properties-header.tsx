@@ -49,17 +49,12 @@ export default function PropertiesHeader({
 }: Readonly<PropertiesHeaderProp>) {
 	const { top } = useSafeAreaInsets();
 	const { themeStyle, theme } = useThemeStyle(styles);
-	const fade = (distance: number, lift: number) => ({
-		opacity: interpolate(scrollY.value, [0, COLLAPSE_DISTANCE / 2], [1, 0], Extrapolation.CLAMP),
-		transform: [
-			{ translateY: interpolate(scrollY.value, [0, distance], [0, lift], Extrapolation.CLAMP) }
-		]
-	});
+	const expandedHeight = propertiesHeaderHeight(top);
 	const headerStyle = useAnimatedStyle(() => ({
 		height: interpolate(
 			scrollY.value,
 			[0, COLLAPSE_DISTANCE],
-			[propertiesHeaderHeight(top), top + COMPACT_CONTENT_HEIGHT],
+			[expandedHeight, top + COMPACT_CONTENT_HEIGHT],
 			Extrapolation.CLAMP
 		)
 	}));
@@ -73,8 +68,32 @@ export default function PropertiesHeader({
 			}
 		]
 	}));
-	const titleStyle = useAnimatedStyle(() => fade(COLLAPSE_DISTANCE, -12));
-	const chipsStyle = useAnimatedStyle(() => fade(COLLAPSE_DISTANCE, -16));
+	const titleStyle = useAnimatedStyle(() => ({
+		opacity: interpolate(scrollY.value, [0, COLLAPSE_DISTANCE / 2], [1, 0], Extrapolation.CLAMP),
+		transform: [
+			{
+				translateY: interpolate(
+					scrollY.value,
+					[0, COLLAPSE_DISTANCE],
+					[0, -12],
+					Extrapolation.CLAMP
+				)
+			}
+		]
+	}));
+	const chipsStyle = useAnimatedStyle(() => ({
+		opacity: interpolate(scrollY.value, [0, COLLAPSE_DISTANCE / 2], [1, 0], Extrapolation.CLAMP),
+		transform: [
+			{
+				translateY: interpolate(
+					scrollY.value,
+					[0, COLLAPSE_DISTANCE],
+					[0, -16],
+					Extrapolation.CLAMP
+				)
+			}
+		]
+	}));
 	const controlsStyle = useAnimatedStyle(() => ({
 		transform: [
 			{
