@@ -1,7 +1,8 @@
-import { PropertyFile } from '@/@types/landlord/type';
+import { PropertyDetail, PropertyFile } from '@/@types/landlord/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, isException } from '@/api/api-helper';
 import { LandlordPropertiesAtom } from '@/api/services/landlord/jotai';
+import { propertyFileUrl } from '@/api/services/landlord/property-action';
 import Touchable from '@/components/button/touchable';
 import RemoteImage from '@/components/common/remote-image';
 import SectionTitle from '@/components/common/section-title';
@@ -24,7 +25,7 @@ export default function PropertyStrip() {
 	const { items } = useAtomValue(LandlordPropertiesAtom);
 	const shown = items.slice(0, SHOWN);
 	const idsKey = shown.map((property) => property.id).join(',');
-	const [covers, setCovers] = useState<Record<number, number>>({});
+	const [covers, setCovers] = useState<Record<number, PropertyFile>>({});
 
 	useEffect(() => {
 		if (!idsKey) return;
@@ -32,11 +33,13 @@ export default function PropertyStrip() {
 		const ids = idsKey.split(',').map(Number);
 		void Promise.all(
 			ids.map(async (id) => {
-				const result = await ApiService({ url: EndPoints.landlord_property_files(id) });
+				const result = await ApiService({ url: EndPoints.landlord_property(id) });
 				if (isException(result)) return null;
-				const photos = (result.data as PropertyFile[]).filter((file) => file.kind === 'PHOTO');
+				const photos = (result.data as PropertyDetail).files.filter(
+					(file) => file.kind === 'PHOTO'
+				);
 				const cover = photos.find((file) => file.is_cover) ?? photos[0];
-				return cover ? ([id, cover.id] as const) : null;
+				return cover ? ([id, cover] as const) : null;
 			})
 		).then((pairs) => {
 			if (current) setCovers(Object.fromEntries(pairs.filter((pair) => pair !== null)));
@@ -76,7 +79,7 @@ export default function PropertyStrip() {
 							style={themeStyle.card}
 						>
 							<RemoteImage
-								uri={cover ? EndPoints.landlord_property_file_content(property.id, cover) : null}
+								uri={cover ? propertyFileUrl(property.id, cover) : null}
 								authorized
 								label={name}
 								style={StyleSheet.absoluteFill}
