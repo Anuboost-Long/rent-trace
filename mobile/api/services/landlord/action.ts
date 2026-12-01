@@ -1,4 +1,9 @@
-import { LandlordContactRequest, LandlordOverview, PropertyDetail } from '@/@types/landlord/type';
+import {
+	LandlordContactRequest,
+	RentTimelineMonth,
+	LandlordOverview,
+	PropertyDetail
+} from '@/@types/landlord/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, isException } from '@/api/api-helper';
 import store from '@/api/store';
@@ -77,3 +82,8 @@ export const handleRequestAction = async (id: number, action: 'accept' | 'declin
 
 export const handleGetLandlordProviders = (query: { q?: string; category?: string }, page = 1) =>
 	loadPaged(LandlordProvidersAtom, EndPoints.landlord_providers, query, page);
+
+export const handleGetRentTimeline = async () => {
+	const result = await ApiService({ url: EndPoints.landlord_rent_timeline });
+	return isException(result) ? [] : (result.data.months as RentTimelineMonth[]);
+};

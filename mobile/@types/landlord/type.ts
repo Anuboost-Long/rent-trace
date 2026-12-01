@@ -229,3 +229,10 @@ export type UnitCondition = {
 	version_no: number;
 	updated_at: string;
 };
+
+export type RentTimelineMonth = {
+	month: string;
+	rent: string;
+	tenancies: number;
+	is_forecast: boolean;
+};

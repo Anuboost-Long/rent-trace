@@ -40,3 +40,25 @@ export const formatLongDate = (iso: string) => {
 		year: 'numeric'
 	});
 };
+
+const MONTH_NAMES = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];
+
+/** Turns "2026-12" into { short: "Dec", long: "December 2026" }. */
+export const describeMonth = (yearMonth: string) => {
+	const [year, month] = yearMonth.split('-').map(Number);
+	const name = MONTH_NAMES[month - 1];
+	return { short: name.slice(0, 3), long: `${name} ${year}` };
+};

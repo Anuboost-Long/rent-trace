@@ -29,7 +29,6 @@ import { useAtomValue } from 'jotai';
 import {
 	CaretRightIcon,
 	ChatCircleDotsIcon,
-	CompassIcon,
 	EnvelopeOpenIcon,
 	KeyIcon,
 	ListChecksIcon,
@@ -151,13 +150,17 @@ export default function LandlordHome() {
 						weight: 'bold',
 						onPress: go(ScreenRoutes.Main.property_new_screen)
 					},
-					{ icon: KeyIcon, label: 'Tenancy', onPress: go(ScreenRoutes.Main.tenancy_new_screen) },
+					{ icon: KeyIcon, label: 'Tenancies', onPress: go(ScreenRoutes.Main.tenancies_screen) },
 					{
 						icon: WrenchIcon,
 						label: 'Tradespeople',
 						onPress: go(ScreenRoutes.Main.providers_screen)
 					},
-					{ icon: CompassIcon, label: 'Browse', onPress: goTab(ScreenRoutes.Tab.explore_screen) }
+					{
+						icon: ChatCircleDotsIcon,
+						label: 'Requests',
+						onPress: go(ScreenRoutes.Main.landlord_requests_screen)
+					}
 				]}
 			/>
 

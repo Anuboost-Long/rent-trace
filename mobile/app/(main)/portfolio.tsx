@@ -1,10 +1,11 @@
-import { PropertySummary } from '@/@types/landlord/type';
+import { PropertySummary, RentTimelineMonth } from '@/@types/landlord/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, isException } from '@/api/api-helper';
 import {
 	handleGetLandlordOverview,
 	handleGetLandlordProperties,
-	handleGetLandlordTenancies
+	handleGetLandlordTenancies,
+	handleGetRentTimeline
 } from '@/api/services/landlord/action';
 import {
 	LandlordOverviewAtom,
@@ -26,6 +27,7 @@ import SectionTitle from '@/components/common/section-title';
 import StatusPill from '@/components/common/status-pill';
 import RecentUpdates from '@/components/home/recent-updates';
 import PropertyPhoto from '@/components/landlord/property-photo';
+import RentTimelineChart from '@/components/landlord/rent-timeline-chart';
 import { Radius } from '@/constants/dimension';
 import { TenancyStatusLabel } from '@/constants/resources/tenancy-resource';
 import { ScreenRoutes } from '@/constants/screen';
@@ -49,8 +51,12 @@ const ENDING_WITHIN_DAYS = 60;
 
 const money = (amount: number) => `$${Math.round(amount).toLocaleString('en-AU')}`;
 
-const loadReport = async (setReady: (byProperty: Record<number, number>) => void) => {
+const loadReport = async (
+	setReady: (byProperty: Record<number, number>) => void,
+	setTimeline: (months: RentTimelineMonth[]) => void
+) => {
 	await Promise.all([
+		handleGetRentTimeline().then(setTimeline),
 		handleGetLandlordOverview(),
 		handleGetRecords(null),
 		handleGetNotifications(),
@@ -143,11 +149,12 @@ export default function PortfolioScreen() {
 	const tenancies = useAtomValue(LandlordTenanciesAtom);
 	const records = useAtomValue(RecordsAtom);
 	const [readyByProperty, setReadyByProperty] = useState<Record<number, number>>({});
-	const reload = () => loadReport(setReadyByProperty);
+	const [timeline, setTimeline] = useState<RentTimelineMonth[]>([]);
+	const reload = () => loadReport(setReadyByProperty, setTimeline);
 
 	useFocusEffect(
 		useCallback(() => {
-			void loadReport(setReadyByProperty);
+			void loadReport(setReadyByProperty, setTimeline);
 		}, [])
 	);
 
@@ -223,6 +230,11 @@ export default function PortfolioScreen() {
 					</View>
 				</View>
 			</Card>
+
+			<View style={themeStyle.section}>
+				<SectionTitle title="Rent over time" />
+				<RentTimelineChart months={timeline} />
+			</View>
 
 			<View style={themeStyle.section}>
 				<SectionTitle title="Tenancies" />

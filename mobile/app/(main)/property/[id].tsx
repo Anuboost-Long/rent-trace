@@ -1,5 +1,6 @@
-import { LandlordUnit, PropertyFile } from '@/@types/landlord/type';
-import { isException } from '@/api/api-helper';
+import { LandlordTenancySummary, LandlordUnit, PropertyFile } from '@/@types/landlord/type';
+import { EndPoints } from '@/api/api-config';
+import { ApiService, isException } from '@/api/api-helper';
 import { handleGetLandlordProperty } from '@/api/services/landlord/action';
 import { LandlordPropertyAtom } from '@/api/services/landlord/jotai';
 import {
@@ -42,6 +43,7 @@ import {
 	RentFrequencyLabel,
 	UnitTypeLabel
 } from '@/constants/resources/landlord-resource';
+import { TenancyStatusLabel, TenancyStatusTone } from '@/constants/resources/tenancy-resource';
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
@@ -98,8 +100,16 @@ export default function PropertyDetailScreen() {
 	const [openFile, setOpenFile] = useState<PropertyFile | null>(null);
 	const [target, setTarget] = useState('property');
 
+	const [tenancies, setTenancies] = useState<LandlordTenancySummary[]>([]);
+
 	useEffect(() => {
 		void handleGetLandlordProperty(propertyId);
+		void ApiService({
+			url: EndPoints.landlord_tenancies,
+			params: { property_id: propertyId }
+		}).then((result) => {
+			if (!isException(result)) setTenancies(result.data.results as LandlordTenancySummary[]);
+		});
 	}, [propertyId]);
 
 	if (!property) {
@@ -310,6 +320,46 @@ export default function PropertyDetailScreen() {
 							</>
 						)}
 					</Card>
+					<ListGroup
+						title="Tenancies"
+						footer={tenancies.length === 0 ? 'Nobody is renting here yet.' : undefined}
+					>
+						{tenancies.map((item) => {
+							const ready = item.status === 'DRAFT' && item.tenant_count > 0;
+							return (
+								<ListRow
+									key={item.id}
+									title={item.unit.name}
+									subtitle={
+										item.end_date
+											? `${TimeHelper.formatDate(item.start_date)} to ${TimeHelper.formatDate(item.end_date)}`
+											: `From ${TimeHelper.formatDate(item.start_date)}`
+									}
+									trailing={
+										<StatusPill
+											label={ready ? 'Ready to start' : TenancyStatusLabel[item.status]}
+											tone={ready ? 'success' : TenancyStatusTone[item.status]}
+										/>
+									}
+									onPress={() =>
+										NavigationHelper.push({
+											pathname: ScreenRoutes.Main.landlord_tenancy(item.id)
+										})
+									}
+								/>
+							);
+						})}
+						<ListRow
+							icon={PlusIcon}
+							title="New tenancy"
+							onPress={() =>
+								NavigationHelper.push({
+									pathname: ScreenRoutes.Main.tenancy_new_screen,
+									params: { propertyId: String(propertyId) }
+								})
+							}
+						/>
+					</ListGroup>
 					{property.public_description ? (
 						<ListGroup title="Shown to the public">
 							<ListRow title={property.public_description} titleLines={0} />

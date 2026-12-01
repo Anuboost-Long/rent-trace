@@ -1,4 +1,4 @@
-import { addDays, addMonths, firstOfNextMonth, isoToday } from '@/utils/date-helper';
+import { addDays, addMonths, describeMonth, firstOfNextMonth, isoToday } from '@/utils/date-helper';
 
 describe('date helpers', () => {
 	it('formats today as year-month-day', () => {
@@ -20,5 +20,10 @@ describe('date helpers', () => {
 
 	it('finds the first of next month, including in December', () => {
 		expect(firstOfNextMonth(new Date(2026, 11, 15))).toBe('2027-01-01');
+	});
+
+	it('describes a year-month for chart labels', () => {
+		expect(describeMonth('2026-12')).toEqual({ short: 'Dec', long: 'December 2026' });
+		expect(describeMonth('2027-01').short).toBe('Jan');
 	});
 });

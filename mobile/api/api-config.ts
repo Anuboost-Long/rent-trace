@@ -130,6 +130,7 @@ export const EndPoints = {
 	landlord_correction_cancel: (id: number) =>
 		byEndpoint(`landlord/condition-corrections/${id}/cancel/`),
 	landlord_removal_cancel: (id: number) => byEndpoint(`landlord/removal-requests/${id}/cancel/`),
+	landlord_rent_timeline: byEndpoint('landlord/overview/rent-timeline/'),
 	landlord_conditions: byEndpoint('landlord/conditions/'),
 	landlord_condition: (id: number) => byEndpoint(`landlord/conditions/${id}/`),
 	landlord_documents: byEndpoint('landlord/documents/'),

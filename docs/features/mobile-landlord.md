@@ -85,3 +85,9 @@ Redesigned so the choices are visible, not typed.
 ## Landlord tenancy detail
 
 A photo hero (the property's cover photo, behind the status bar with a floating back button) shows the status, the property, the unit and the dates. Under it, a strip with rent, bond and the lease (days left, ongoing, or days until it starts) and an action row: Edit terms plus one action for the stage. A draft with a tenant says Start tenancy, a draft with none says Invite a tenant, and a current or finished tenancy has Edit terms only. The People tab shows a badge for invitations waiting and Condition shows one for reports to review. Tenants are listed with their initials. Ending and cancelling live in a Manage list at the bottom of Overview. Source: `app/(main)/landlord-tenancy/[id].tsx`. Seen in the browser.
+
+## Rent over time, and finding tenancies
+
+- **Rent over time:** the portfolio report has a bar for each month (the last 11, this one and the next 3) showing the rent agreed across the landlord's tenancies. Tap a bar for its month and figure; months still to come are lighter. It is **agreed** rent, rebuilt from each tenancy's dates and its history of applied rent changes, not money received, because RentTrace keeps no payment records. A part month counts only the days a tenancy runs. Draft and cancelled tenancies are left out.
+- **Back end:** `GET /api/landlord/overview/rent-timeline/?months_back=&months_forward=` (landlords only, no migration), from `overview/services/get_rent_timeline.py`, tested in `overview/tests/test_get_rent_timeline.py`. The tenancy list also accepts `property_id`.
+- **Ways to reach tenancies from the landlord side:** the Tenancies shortcut on Home; Your rentals on the Me tab (Tenancies, Portfolio report, Contact requests, Tradespeople); and a Tenancies list on each property's Overview, with a New tenancy row.

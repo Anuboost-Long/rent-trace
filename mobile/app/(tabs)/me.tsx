@@ -12,12 +12,15 @@ import useSession from '@/hooks/useSession';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { NavigationHelper } from '@/utils/navigation-helper';
 import {
+	ChartBarIcon,
+	ChatCircleDotsIcon,
 	GearSixIcon,
 	InfoIcon,
 	KeyIcon,
 	SignOutIcon,
 	UserCircleIcon,
-	UserIcon
+	UserIcon,
+	WrenchIcon
 } from 'phosphor-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -35,7 +38,7 @@ const open = (pathname: string) => () => NavigationHelper.navigate({ pathname })
 
 export default function MeScreen() {
 	const { themeStyle, theme: appTheme } = useThemeStyle(styles);
-	const { isAuthenticated, profile } = useSession();
+	const { isAuthenticated, isLandlord, profile } = useSession();
 	const fullName = `${profile?.first_name ?? ''} ${profile?.last_name ?? ''}`.trim();
 
 	return (
@@ -66,6 +69,35 @@ export default function MeScreen() {
 			{isAuthenticated ? null : (
 				<Button label="Log in or create an account" onPress={() => NavigationHelper.login()} />
 			)}
+
+			{isLandlord ? (
+				<ListGroup title="Your rentals">
+					<ListRow
+						icon={KeyIcon}
+						title="Tenancies"
+						subtitle="Invitations, terms and starting a tenancy"
+						onPress={open(ScreenRoutes.Main.tenancies_screen)}
+					/>
+					<ListRow
+						icon={ChartBarIcon}
+						title="Portfolio report"
+						subtitle="Rent, occupancy and repairs"
+						onPress={open(ScreenRoutes.Main.portfolio_screen)}
+					/>
+					<ListRow
+						icon={ChatCircleDotsIcon}
+						title="Contact requests"
+						subtitle="People asking about your rentals"
+						onPress={open(ScreenRoutes.Main.landlord_requests_screen)}
+					/>
+					<ListRow
+						icon={WrenchIcon}
+						title="Tradespeople"
+						subtitle="Contacts you use for repairs"
+						onPress={open(ScreenRoutes.Main.providers_screen)}
+					/>
+				</ListGroup>
+			) : null}
 
 			<ListGroup>
 				{isAuthenticated ? (
