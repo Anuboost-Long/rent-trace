@@ -1,8 +1,9 @@
 import Touchable from '@/components/button/touchable';
+import { Radius } from '@/constants/dimension';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import Animated, {
 	Easing,
@@ -10,11 +11,12 @@ import Animated, {
 	ReduceMotion,
 	SharedValue,
 	useAnimatedStyle,
+	useSharedValue,
 	withTiming
 } from 'react-native-reanimated';
 
-const HEIGHT = 48;
-const UNDERLINE = 3;
+const INSET = 4;
+const HEIGHT = 44;
 
 export type TabItem<T extends string> = {
 	value: T;
@@ -47,13 +49,17 @@ export default function TabSwitcher<T extends string>({
 	const tabStarts = tabs.map((tab) => slots[tab.value]?.x ?? 0);
 	const tabWidths = tabs.map((tab) => slots[tab.value]?.width ?? 0);
 
-	const lineStyle = useAnimatedStyle(() => {
-		const timing = {
+	const selected = useSharedValue(selectedIndex);
+	useEffect(() => {
+		selected.value = withTiming(selectedIndex, {
 			duration: 300,
 			easing: Easing.out(Easing.cubic),
 			reduceMotion: ReduceMotion.System
-		};
-		const position = progress ? progress.value : withTiming(selectedIndex, timing);
+		});
+	}, [selected, selectedIndex]);
+
+	const pillStyle = useAnimatedStyle(() => {
+		const position = progress ? progress.value : selected.value;
 		return {
 			width: interpolate(position, tabIndexes, tabWidths),
 			opacity: tabWidths[selectedIndex] ? 1 : 0,
@@ -72,6 +78,7 @@ export default function TabSwitcher<T extends string>({
 
 	return (
 		<View accessibilityRole="tablist" accessibilityLabel={label} style={themeStyle.list}>
+			<Animated.View pointerEvents="none" style={[themeStyle.pill, pillStyle]} />
 			{tabs.map((tab) => {
 				const active = tab.value === value;
 				return (
@@ -108,7 +115,6 @@ export default function TabSwitcher<T extends string>({
 					</View>
 				);
 			})}
-			<Animated.View pointerEvents="none" style={[themeStyle.line, lineStyle]} />
 		</View>
 	);
 }
@@ -117,9 +123,10 @@ const styles = (color: ThemeColors) =>
 	StyleSheet.create({
 		list: {
 			flexDirection: 'row',
-			height: HEIGHT,
-			borderBottomWidth: StyleSheet.hairlineWidth,
-			borderBottomColor: color.Border
+			height: HEIGHT + INSET * 2,
+			padding: INSET,
+			borderRadius: Radius.pill,
+			backgroundColor: color.SurfaceMuted
 		},
 		slot: { flex: 1 },
 		item: {
@@ -128,18 +135,20 @@ const styles = (color: ThemeColors) =>
 			alignItems: 'center',
 			justifyContent: 'center',
 			gap: 6,
-			paddingHorizontal: 4
+			paddingHorizontal: 4,
+			borderRadius: Radius.pill
 		},
 		label: { ...Type.callout, fontWeight: '500' },
 		labelActive: { fontWeight: '700' },
-		line: {
+		pill: {
 			position: 'absolute',
 			left: 0,
-			bottom: -StyleSheet.hairlineWidth,
-			height: UNDERLINE,
-			borderTopLeftRadius: UNDERLINE,
-			borderTopRightRadius: UNDERLINE,
-			backgroundColor: color.Primary
+			top: INSET,
+			height: HEIGHT,
+			borderRadius: Radius.pill,
+			backgroundColor: color.PrimarySoft,
+			borderWidth: 1,
+			borderColor: color.Primary
 		},
 		badge: {
 			minWidth: 18,

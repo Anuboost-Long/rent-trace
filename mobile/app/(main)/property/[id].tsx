@@ -54,7 +54,13 @@ import { monthlyRent } from '@/utils/rent-helper';
 import { TimeHelper } from '@/utils/time-helper';
 import { useLocalSearchParams } from 'expo-router';
 import { useAtomValue } from 'jotai';
-import { ImagesIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon } from 'phosphor-react-native';
+import {
+	ImagesIcon,
+	KeyIcon,
+	MagnifyingGlassIcon,
+	PencilSimpleIcon,
+	PlusIcon
+} from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -247,7 +253,7 @@ export default function PropertyDetailScreen() {
 				/>
 				<Button
 					label="New tenancy"
-					variant="quiet"
+					icon={KeyIcon}
 					buttonStyle={themeStyle.action}
 					onPress={() => NavigationHelper.push({ pathname: ScreenRoutes.Main.tenancy_new_screen })}
 				/>
@@ -552,7 +558,7 @@ const styles = (color: ThemeColors) =>
 		stack: { gap: 16 },
 		actions: { flexDirection: 'row', gap: 8 },
 		row: { flexDirection: 'row', gap: 8 },
-		action: { height: 44, paddingHorizontal: 18 },
+		action: { flex: 1, height: 48 },
 		unitHead: {
 			flexDirection: 'row',
 			alignItems: 'flex-start',
