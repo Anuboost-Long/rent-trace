@@ -1,3 +1,4 @@
+import GoogleButton from '@/components/app/google-button';
 import Button from '@/components/button/button';
 import Touchable from '@/components/button/touchable';
 import Banner from '@/components/common/banner';
@@ -28,6 +29,7 @@ export default function LoginScreen() {
 				footer={
 					<View style={themeStyle.footer}>
 						<Button label="Log in" pending={form.pending} onPress={form.submit} />
+						<GoogleButton label="Log in with Google" redirect={redirect} />
 						<View style={themeStyle.accountPrompt}>
 							<Text style={themeStyle.accountText}>New to RentTrace?</Text>
 							<Touchable

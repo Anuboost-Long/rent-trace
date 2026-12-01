@@ -4,6 +4,7 @@ export const ScreenName = {
 		index: '(auth)',
 		login_screen: 'login',
 		sign_up_screen: 'sign-up',
+		onboarding_screen: 'onboarding',
 		forgot_password_screen: 'forgot-password'
 	},
 	Tab: {
@@ -45,6 +46,7 @@ export const ScreenRoutes = {
 	Auth: {
 		login_screen: '/login',
 		sign_up_screen: '/sign-up',
+		onboarding_screen: '/onboarding',
 		forgot_password_screen: '/forgot-password'
 	},
 	Tab: {

@@ -1,5 +1,6 @@
 import {
 	ChangePasswordBody,
+	OnboardingBody,
 	ProfileBody,
 	SignedIn,
 	SignInBody,
@@ -30,16 +31,7 @@ const adminAccount = (): Exception => ({
 	}
 });
 
-export const handleAuthSignIn = async (body: SignInBody) => {
-	const result = await ApiService({
-		url: EndPoints.auth_sign_in,
-		method: 'POST',
-		data: body,
-		authorized: false
-	});
-	if (isException(result)) return result;
-
-	const signedIn: SignedIn = result.data;
+export const handleAcceptSignIn = async (signedIn: SignedIn) => {
 	if (signedIn.user.is_admin) {
 		await ApiService({
 			url: EndPoints.auth_sign_out,
@@ -56,6 +48,18 @@ export const handleAuthSignIn = async (body: SignInBody) => {
 		refresh_token: signedIn.refresh_token
 	});
 	return null;
+};
+
+export const handleAuthSignIn = async (body: SignInBody) => {
+	const result = await ApiService({
+		url: EndPoints.auth_sign_in,
+		method: 'POST',
+		data: body,
+		authorized: false
+	});
+	if (isException(result)) return result;
+
+	return handleAcceptSignIn(result.data);
 };
 
 export const handleAuthForgotPassword = async (email: string) => {
@@ -159,3 +163,6 @@ export const handleAuthResendVerification = async (email: string) => {
 	});
 	return isException(result) ? result : null;
 };
+
+export const handleAuthOnboarding = async (body: OnboardingBody) =>
+	saveProfileFrom(await ApiService({ url: EndPoints.auth_onboarding, method: 'POST', data: body }));

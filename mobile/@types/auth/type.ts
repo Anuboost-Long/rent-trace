@@ -28,6 +28,8 @@ export type SignInBody = { email: string; password: string };
 
 export type Role = 'TENANT' | 'LANDLORD';
 
+export type OnboardingBody = { first_name: string; last_name: string; role: Role };
+
 export type SignUpBody = SignInBody & {
 	first_name: string;
 	last_name: string;

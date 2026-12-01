@@ -52,3 +52,13 @@ People can browse as guests, and log in or create a tenant or landlord account o
 - Google sign-in, sign up from an invitation link, the verification and reset links opening in the app, two-step sign-in, change password.
 - Verify the refreshed log-in screen on a phone-width viewport, including light and dark themes, keyboard avoidance, field errors and the
   footer actions.
+
+## Sign in with Google
+
+Log in and Sign up have a Google button, as on the web. It uses the same Supabase project: the app asks Supabase to start Google sign-in in the system browser, gets a code back on the `renttrace://google-callback` address, trades it for a token, and sends that token to `auth/google`. A new Google account then lands on the Finish setting up screen (`/onboarding`) to confirm its name and choose Tenant or Landlord, as on the web. Admin accounts are signed out again with the same "use the web app" message as the password login.
+
+- Source: `utils/supabase-client.ts`, `api/services/auth/google-action.ts`, `components/app/google-button.tsx`, `app/(auth)/onboarding.tsx`.
+- Setup: set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`) and list the redirect address under Redirect URLs in Supabase. With them empty the button shows "Google sign-in isn't set up on this server yet."
+- **Not verified:** the full Google round trip, because no Supabase project is configured here. Seen working in the browser: the fallback note, and the onboarding screen with its failure banner. Not tested on a phone.
+- If the app is closed on the onboarding screen, the next launch shows the person as signed in without a role; they are not sent back to onboarding yet.
+

@@ -1,3 +1,4 @@
+import GoogleButton from '@/components/app/google-button';
 import RoleCard from '@/components/app/role-card';
 import Button from '@/components/button/button';
 import Touchable from '@/components/button/touchable';
@@ -144,6 +145,7 @@ export default function SignUpScreen() {
 		role: (
 			<>
 				<Button label="Continue" onPress={form.goToDetails} />
+				<GoogleButton label="Sign up with Google" redirect={redirect} />
 				<Touchable accessibilityRole="link" onPress={goToLogin} style={themeStyle.link}>
 					<Text style={themeStyle.linkLabel}>Already have an account? Log in</Text>
 				</Touchable>

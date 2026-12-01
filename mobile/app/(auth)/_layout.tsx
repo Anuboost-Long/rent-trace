@@ -16,6 +16,10 @@ export default function AuthLayout() {
 		>
 			<Stack.Screen name={ScreenName.Auth.login_screen} options={{ title: 'Log in' }} />
 			<Stack.Screen
+				name={ScreenName.Auth.onboarding_screen}
+				options={{ title: 'Finish setting up', gestureEnabled: false }}
+			/>
+			<Stack.Screen
 				name={ScreenName.Auth.forgot_password_screen}
 				options={{ title: 'Reset password' }}
 			/>
