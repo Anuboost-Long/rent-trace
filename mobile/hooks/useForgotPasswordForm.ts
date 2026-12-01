@@ -1,6 +1,6 @@
 import { isException } from '@/api/api-helper';
 import { handleAuthForgotPassword } from '@/api/services/auth/action';
-import { ErrorMessage } from '@/utils/error-message-helper';
+import { AuthErrorMessage } from '@/utils/error-message-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
 import { useState } from 'react';
 
@@ -22,7 +22,7 @@ export default function useForgotPasswordForm() {
 		const result = await handleAuthForgotPassword(email.trim());
 		setPending(false);
 		if (result && isException(result)) {
-			setFailure(ErrorMessage(result).title);
+			setFailure(AuthErrorMessage(result).title);
 			return;
 		}
 		setSentTo(email.trim());

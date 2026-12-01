@@ -1,0 +1,49 @@
+# Mobile testing
+
+## Status — 1 December 2026
+
+Automated unit tests exist for the mobile app's logic (20 tests, all passing). A write-action walkthrough was run in Chrome against a throwaway copy of the database. **Not tested:** anything that needs a real phone or simulator.
+
+## Goal
+
+Know that the mobile app's actions work against the real back end, and keep the logic that is easy to get wrong covered by tests that run in seconds.
+
+## How it works
+
+### Automated tests
+
+- `npm test` in `mobile/` runs Jest (`jest-expo`). Tests live in `mobile/__tests__/`.
+- Covered: the error wording (`ErrorMessage` shows what the server said; `AuthErrorMessage` keeps the sign-in wording), field errors, money and rent formatting, rent and bond change rows, the id generator, notification destinations for tenants and landlords, the paginated list loader (replace on page 1, add on later pages, keep data when a page fails, skip empty search values) and the upload form builder.
+- Not covered: screens and components (no component test library is installed).
+
+### Walkthrough against a throwaway database
+
+The walkthrough never touches the working database or the mailbox:
+
+1. Clone the database: `pg_dump` from the Docker Postgres into a new database (`renttrace_walk`), and copy `back-end/media`.
+2. Start the back end with `DB_NAME=renttrace_walk`, `EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend`, `REDIS_URL=redis://localhost:6379/5`, `MEDIA_ROOT=<copy>` and `LOG_DIR=` so emails print to the log.
+3. Run the mobile app from a scratch copy with its own `.env.local` that points at a CORS proxy in front of that back end (the real `mobile/.env.local` is never changed).
+4. Drive it in Chrome, then drop the database.
+
+### What was exercised (1 December 2026)
+
+Landlord: create a property (empty form showed every required message, then created), add a unit, create a tenancy (rent filled from the unit), invite a tenant (empty email rejected, invitation listed and the email printed to the log), revoke it (confirmation first), start a tenancy with no tenant (the server's message shows), cancel a tenancy, acknowledge a repair, book a tradesperson with a visit date, ask for more information on a condition report (empty question rejected), and propose a higher rent.
+
+Tenant: see the rent proposal with each tenant's answer, approve it (shows "You approved this change"), reply to the landlord's question on a report, and report a condition.
+
+### Bugs this found and fixed
+
+- Every 400, 401 or 403 from the API showed sign-in wording ("That email and password don't match"), for example when starting a tenancy without a tenant. Errors now show the server's message; the sign-in screens keep their own wording.
+- The landlord's repair screen asked for receipts through the tenant endpoint, so none showed. It now uses the landlord's papers, filtered to the repair.
+- The receipts section was labelled "Papers" and "Publish a paper" for landlords.
+
+## Source locations
+
+- `mobile/__tests__/`, `mobile/package.json` (`test` script and `jest` settings)
+- `mobile/utils/error-message-helper.ts`
+
+## Not done
+
+- Not exercised in the walkthrough: uploads (photos, papers, property files, the profile picture), accepting or declining a contact request, publishing a paper, editing a property, unit or tradesperson, declining a rent change, decisions on reports, and removing things.
+- Anything on a real device: the liquid-glass tab bar, haptics, native pickers and the share sheet, safe areas, the white edge during navigation, deep links.
+- Component tests and an end-to-end tool for the app.

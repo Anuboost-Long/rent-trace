@@ -1,7 +1,7 @@
 import { Role } from '@/@types/auth/type';
 import { isException } from '@/api/api-helper';
 import { handleAuthResendVerification, handleAuthSignUp } from '@/api/services/auth/action';
-import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
+import { AuthErrorMessage, FieldErrors } from '@/utils/error-message-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
 import { useEffect, useState } from 'react';
 
@@ -53,7 +53,7 @@ export default function useSignUpForm() {
 		setPending(false);
 		if (result && isException(result)) {
 			setErrors(FieldErrors(result));
-			setFailure(ErrorMessage(result).title);
+			setFailure(AuthErrorMessage(result).title);
 			return;
 		}
 		setWait(RESEND_WAIT_SECONDS);
@@ -64,7 +64,7 @@ export default function useSignUpForm() {
 		setFailure('');
 		const result = await handleAuthResendVerification(email.trim());
 		if (result) {
-			setFailure(ErrorMessage(result).title);
+			setFailure(AuthErrorMessage(result).title);
 			return;
 		}
 		setWait(RESEND_WAIT_SECONDS);

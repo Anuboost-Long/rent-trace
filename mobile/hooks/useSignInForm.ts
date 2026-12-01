@@ -1,6 +1,6 @@
 import { isException } from '@/api/api-helper';
 import { ADMIN_ACCOUNT, handleAuthSignIn } from '@/api/services/auth/action';
-import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
+import { AuthErrorMessage, FieldErrors } from '@/utils/error-message-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
 import { NavigationHelper } from '@/utils/navigation-helper';
 import { useState } from 'react';
@@ -37,7 +37,7 @@ export default function useSignInForm(redirect?: string) {
 		if (!isException(failure)) return;
 		if (failure.error.code === ADMIN_ACCOUNT) return setBanner(ADMIN_BANNER);
 		setFieldErrors(FieldErrors(failure));
-		const { title, subtitle } = ErrorMessage(failure);
+		const { title, subtitle } = AuthErrorMessage(failure);
 		setBanner({ title, message: subtitle });
 	};
 

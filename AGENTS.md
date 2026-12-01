@@ -54,3 +54,7 @@ unfinished here. Aim for a polished, expressive design suited to a property prod
 
 Keep clarity, accessibility (contrast, visible focus, touch targets of at least 44 pt, reduced motion) and responsiveness. Where a generic
 guideline asks for restraint (fewer elements, "remove one thing", stripped-back styling), this project's direction wins.
+
+## More than one agent
+
+Claude Code and Codex can work in this repo at the same time. Read `docs/agent-sync.md` before editing and add what you are working on, so you stay out of each other's files.

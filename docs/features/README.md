@@ -49,6 +49,7 @@ Every feature has a document here. See `CLAUDE.md` for the rule.
 | [Mobile repairs](mobile-repairs.md)                                         | Tenant repair detail built and seen 1 Dec 2026; actions not exercised                                                                                                                                                                                                                                                       |
 | [Mobile contact requests](mobile-contact-requests.md)                       | Tenant list built 1 Dec 2026; empty state seen                                                                                                                                                                                                                                                                              |
 | [Mobile landlord](mobile-landlord.md)                                       | Landlord screens built and read paths seen 1 Dec 2026; create, edit and decide actions not exercised                                                                                                                                                                                                                        |
+| [Mobile testing](mobile-testing.md)                                         | 20 unit tests passing; write-action walkthrough run 1 Dec 2026; device testing not done                                                                                                                                                                                                                                     |
 
 "Shipped" docs were written from the code and the back-end README on
 12 November 2026 and were not re-tested then.
@@ -83,3 +84,5 @@ local database):
 - ~~Confirmed by walkthrough: unit occupancy (`PARTIALLY_OCCUPIED`/`UNAVAILABLE`) has no admin UI
   control anywhere — the unit edit form has no occupancy field at all.~~ Fixed 15 Nov 2026: see
   [Properties](properties.md).
+
+Agents working in parallel coordinate in [`docs/agent-sync.md`](../agent-sync.md).
