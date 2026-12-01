@@ -54,7 +54,7 @@ function ConditionSheet({
 			{
 				title: title.trim(),
 				description: description.trim(),
-				observed_at: new Date(`${seen}T09:00:00`).toISOString(),
+				observed_at: `${seen}T12:00:00Z`,
 				is_shown_to_tenants: shown
 			},
 			note?.id

@@ -28,6 +28,13 @@ type HousematesSectionProp = {
 	peopleCount: number;
 };
 
+const waitingText = (waiting: string[]) =>
+	waiting.includes('LANDLORD') && waiting.includes('INVITEE')
+		? 'Waiting for your landlord and for them to accept'
+		: waiting.includes('LANDLORD')
+			? 'Waiting for your landlord'
+			: 'Waiting for them to accept';
+
 export default function HousematesSection({
 	tenancyId,
 	housemates,
@@ -81,9 +88,7 @@ export default function HousematesSection({
 								key={request.id}
 								title={request.email}
 								subtitle={
-									request.waiting_on.length > 0
-										? `Waiting on ${request.waiting_on.join(', ')}`
-										: undefined
+									request.waiting_on.length > 0 ? waitingText(request.waiting_on) : undefined
 								}
 								trailing={
 									request.status === 'PENDING' ? (

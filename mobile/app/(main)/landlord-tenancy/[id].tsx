@@ -13,6 +13,7 @@ import {
 	handleWithdrawChange
 } from '@/api/services/landlord/tenancy-action';
 import Button from '@/components/button/button';
+import { Alert } from '@/components/common/alert';
 import Banner from '@/components/common/banner';
 import Card from '@/components/common/card';
 import { Confirm } from '@/components/common/confirm';
@@ -397,9 +398,15 @@ export default function LandlordTenancyScreen() {
 													label="Resend"
 													variant="tonal"
 													buttonStyle={themeStyle.small}
-													onPress={() =>
-														run(handleInvitationAction(tenancyId, invitation.id, 'resend'))
-													}
+													onPress={async () => {
+														if (
+															await run(handleInvitationAction(tenancyId, invitation.id, 'resend'))
+														)
+															Alert.show(
+																'Invitation sent again',
+																`${invitation.email} has a new email.`
+															);
+													}}
 												/>
 											) : null}
 											<Button

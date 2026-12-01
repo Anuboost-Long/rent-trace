@@ -34,6 +34,30 @@ export default function ListRow({
 }: Readonly<ListRowProp>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
 
+	const content = (busy: boolean) => (
+		<>
+			{leading ?? (icon ? <IconTile icon={icon} /> : null)}
+			<View style={themeStyle.text}>
+				<Text
+					style={[themeStyle.title, unread && themeStyle.titleUnread]}
+					numberOfLines={titleLines}
+				>
+					{title}
+				</Text>
+				{subtitle ? <Text style={themeStyle.subtitle}>{subtitle}</Text> : null}
+			</View>
+			{value ? <Text style={themeStyle.value}>{value}</Text> : null}
+			{trailing}
+			{busy ? <ActivityIndicator size="small" color={theme.colors.Primary} /> : null}
+			{!busy && unread ? <View style={themeStyle.unread} /> : null}
+			{!busy && onPress && !unread ? (
+				<CaretRight size={16} color={theme.colors.TextTertiary} />
+			) : null}
+		</>
+	);
+
+	if (!onPress) return <View style={themeStyle.row}>{content(false)}</View>;
+
 	return (
 		<Touchable
 			feedback="row"
@@ -42,27 +66,7 @@ export default function ListRow({
 			accessibilityLabel={`${unread ? 'Unread. ' : ''}${title}`}
 			style={themeStyle.row}
 		>
-			{({ busy }) => (
-				<>
-					{leading ?? (icon ? <IconTile icon={icon} /> : null)}
-					<View style={themeStyle.text}>
-						<Text
-							style={[themeStyle.title, unread && themeStyle.titleUnread]}
-							numberOfLines={titleLines}
-						>
-							{title}
-						</Text>
-						{subtitle ? <Text style={themeStyle.subtitle}>{subtitle}</Text> : null}
-					</View>
-					{value ? <Text style={themeStyle.value}>{value}</Text> : null}
-					{trailing}
-					{busy ? <ActivityIndicator size="small" color={theme.colors.Primary} /> : null}
-					{!busy && unread ? <View style={themeStyle.unread} /> : null}
-					{!busy && onPress && !unread ? (
-						<CaretRight size={16} color={theme.colors.TextTertiary} />
-					) : null}
-				</>
-			)}
+			{({ busy }) => content(busy)}
 		</Touchable>
 	);
 }
