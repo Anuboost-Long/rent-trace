@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useListingStatus = (audience: PropertyAudience, propertyId: number) => {
   const router = useRouter();
@@ -14,10 +15,8 @@ const useListingStatus = (audience: PropertyAudience, propertyId: number) => {
   const change = async (listingStatus: string) => {
     setPending(true);
     setError(null);
-    const { error } = await handleChangeListingStatus(
-      audience,
-      propertyId,
-      listingStatus,
+    const { error } = await reach(
+      handleChangeListingStatus(audience, propertyId, listingStatus),
     );
     setPending(false);
     setError(error);

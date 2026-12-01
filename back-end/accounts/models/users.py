@@ -24,6 +24,9 @@ class UserQuerySet(models.QuerySet):
     def with_email(self, email_normalized):
         return self.filter(email_normalized=email_normalized)
 
+    def at_domain(self, domain):
+        return self.filter(email_normalized__endswith=f"@{domain}")
+
     def with_subject(self, auth_subject):
         return self.filter(auth_subject=auth_subject)
 

@@ -5,6 +5,7 @@ import type { ApiFailure } from "@/types/api/common";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 export default function AcceptInvitationButton({
   invitationId,
@@ -16,7 +17,7 @@ export default function AcceptInvitationButton({
   const accept = async () => {
     setPending(true);
     setError(null);
-    const { error } = await handleAcceptInvitationById(invitationId);
+    const { error } = await reach(handleAcceptInvitationById(invitationId));
     setPending(false);
     setError(error);
     if (error) toast.error(error.message);

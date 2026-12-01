@@ -4,6 +4,8 @@ export const CorrectionStatusLabel: Record<CorrectionStatus, string> = {
   PENDING_REVIEW: "Waiting for a decision",
   APPROVED: "Approved",
   REJECTED: "Rejected",
+  CANCELLED: "Withdrawn",
+  STALE: "Out of date",
 };
 
 export const CorrectionFilters: { label: string; status?: CorrectionStatus }[] =

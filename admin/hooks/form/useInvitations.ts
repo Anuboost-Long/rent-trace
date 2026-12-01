@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const INVITATION_DONE: Record<InvitationAction, string> = {
   resend: "Invitation sent again",
@@ -38,10 +39,8 @@ const useInvitations = (audience: TenancyAudience, tenancyId: number) => {
   const invite = async (email: string, isPrimary: boolean) => {
     setPending(true);
     setError(null);
-    const { error } = await handleInviteTenant(
-      tenancyId,
-      { email, is_primary: isPrimary },
-      audience,
+    const { error } = await reach(
+      handleInviteTenant(tenancyId, { email, is_primary: isPrimary }, audience),
     );
     return finish(error, "Invitation sent");
   };
@@ -49,11 +48,8 @@ const useInvitations = (audience: TenancyAudience, tenancyId: number) => {
   const act = async (invitationId: number, action: InvitationAction) => {
     setPending(true);
     setError(null);
-    const { error } = await handleInvitationAction(
-      tenancyId,
-      invitationId,
-      action,
-      audience,
+    const { error } = await reach(
+      handleInvitationAction(tenancyId, invitationId, action, audience),
     );
     return finish(error, INVITATION_DONE[action]);
   };

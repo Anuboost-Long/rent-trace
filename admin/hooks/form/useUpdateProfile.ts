@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 export type PictureChange = { file: File } | { remove: true } | null;
 
@@ -31,7 +32,7 @@ const useUpdateProfile = (onSaved: () => void) => {
     const pictureResult = await applyPicture(picture);
     const { data, error } = pictureResult?.error
       ? { data: null, error: pictureResult.error }
-      : await handleUpdateProfile(body);
+      : await reach(handleUpdateProfile(body));
     setPending(false);
     setError(error);
     if (!data) return;

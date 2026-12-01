@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useCreateUser = () => {
   const router = useRouter();
@@ -15,7 +16,7 @@ const useCreateUser = () => {
   const createUser = async (body: CreateUserBody) => {
     setPending(true);
     setError(null);
-    const { data, error } = await handleCreateUser(body);
+    const { data, error } = await reach(handleCreateUser(body));
     setPending(false);
     setError(error);
     if (data) {

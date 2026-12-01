@@ -7,6 +7,7 @@ import { supabase } from "@/utils/supabase-client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { reach } from "@/utils/reach";
 
 const NO_CODE_MESSAGE =
   "Google didn't send you back with a sign-in. Try again.";
@@ -31,7 +32,9 @@ export default function GoogleCallback() {
       await supabase.auth.signOut({ scope: "local" });
       if (error || !data.session) return NO_CODE_MESSAGE;
 
-      const signedIn = await handleGoogleSignIn(data.session.access_token);
+      const signedIn = await reach(
+        handleGoogleSignIn(data.session.access_token),
+      );
       if (signedIn.error) return signedIn.error.message;
       router.replace(homePathFor(signedIn.data.user));
     };

@@ -36,14 +36,19 @@ Every feature has a document here. See `CLAUDE.md` for the rule.
 | [API wireframe pages](api-wireframe.md)              | Built 27 Nov 2026; bare test forms for the reviews and documents APIs (tenant page seen)                                                                                                                                       |
 | [Action alerts](action-alerts.md)                    | Built 28 Nov 2026; not yet checked in a browser                                                                                                                                                                                |
 | [Profile pictures](profile-pictures.md)              | API built 27 Nov 2026 (9 tests); Account page edit form walked through (tenant)                                                                                                                                                |
+| [Audit log](audit-log.md)                            | Shipped 1 Dec 2026; seen in a browser (web system test retest, OPS-07)                                                                                                                                                       |
 | [Admin design alignment](admin-design-alignment.md)  | Built 25 Nov 2026 (all 8 phases, existing APIs only); typecheck, lint and tests pass; not yet seen in a browser                                                                                                                |
 
 "Shipped" docs were written from the code and the back-end README on
 12 November 2026 and were not re-tested then.
 
-Not yet built: screens for asking for more information on a condition report, and the landlord and tenant
-screens for corrections and removal. The admin screens for corrections and removal requests, and the
-documents screens, are built. All of these APIs are built.
+Not yet built: the landlord screens for corrections and removal. The tenant screens for corrections and
+removal (1 Dec 2026), asking for more information on a condition report, the admin screens for
+corrections and removal requests, and the documents screens are built. All of these APIs are built.
+
+Web system test, 30 Nov – 1 Dec 2026: 15 defects found in the first run were fixed and retested on
+1 Dec 2026; see `docs/testing/results/2026-12-01-web-system-test-retest.md`. The affected documents
+carry an "Update — 1 December 2026" note.
 
 Known issues from the 14 November 2026 walkthrough (test landlord and tenants, local
 database):

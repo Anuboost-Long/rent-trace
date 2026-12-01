@@ -61,6 +61,7 @@ export default function InvitationsSection({
       header: "Actions",
       className: "text-right",
       cell: (item) =>
+        !closed &&
         (item.status === "PENDING" || item.status === "EXPIRED") && (
           <Can permission={TenancyAccess[audience].invite}>
             <div className="flex flex-wrap justify-end gap-2">

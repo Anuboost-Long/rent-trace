@@ -1,4 +1,5 @@
-export type RemovalStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+export type RemovalStatus =
+  "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "CANCELLED" | "STALE";
 
 export type RemovalItem = {
   record_id: number;
@@ -24,4 +25,9 @@ export type RemovalPage = {
   page_size: number;
   total_pages: number;
   results: Removal[];
+};
+
+export type RemovalBody = {
+  record_ids: number[];
+  reason: string;
 };

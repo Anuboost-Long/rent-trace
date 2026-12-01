@@ -8,6 +8,7 @@ import SurfaceList from "@/components/common/surface-list";
 import { canEscalate, evidenceLabel } from "@/constants/evidence";
 import useEvidenceActions from "@/hooks/form/useEvidenceActions";
 import type { ConditionEvidence } from "@/types/evidence/models";
+import type { Removal } from "@/types/removals/models";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -15,19 +16,26 @@ import EscalateDialog from "./escalate-dialog";
 import EvidenceDialog from "./evidence-dialog";
 import EvidencePhotos from "./evidence-photos";
 import InformationThread from "./information-thread";
+import RecordRequest from "./record-request";
 import ReplyDialog from "./reply-dialog";
+import { latestByRecord } from "./tenant-conditions";
 
 type TenantEvidenceProp = Readonly<{
   tenancyId: number;
   reports: ConditionEvidence[];
   canReport: boolean;
+  removals: Removal[];
 }>;
 
 export default function TenantEvidence({
   tenancyId,
   reports,
   canReport,
+  removals,
 }: TenantEvidenceProp) {
+  const removalFor = latestByRecord(removals, (r) =>
+    r.items.map((item) => item.record_id),
+  );
   const { pending, error, clearError, submit, withdraw, escalate, respond } =
     useEvidenceActions();
   const [reporting, setReporting] = useState(false);
@@ -120,6 +128,16 @@ export default function TenantEvidence({
                   tenancyId={tenancyId}
                 />
                 <InformationThread messages={report.information_thread} />
+                {report.status === "APPROVED" && (
+                  <RecordRequest
+                    kind="removal"
+                    tenancyId={tenancyId}
+                    recordId={report.record_id}
+                    recordTitle={report.title}
+                    latest={removalFor.get(report.record_id)}
+                    canAsk={canReport}
+                  />
+                )}
                 {report.rejection_reason && (
                   <p className="mt-1 text-body-sm text-fg-secondary">
                     Reason: {report.rejection_reason}

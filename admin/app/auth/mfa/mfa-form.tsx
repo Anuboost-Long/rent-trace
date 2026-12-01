@@ -7,7 +7,6 @@ import OtpInput from "@/components/common/inputs/otp-input";
 import TextInput from "@/components/common/inputs/text-input";
 import useMfa from "@/hooks/form/useMfa";
 import type { MfaStatus } from "@/types/auth/models";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 
@@ -37,11 +36,12 @@ function BackToLogIn() {
 }
 
 export default function MfaForm({ status, destination }: MfaFormProp) {
-  const router = useRouter();
   const mfa = useMfa();
   const [useBackupCode, setUseBackupCode] = useState(false);
   const enrolmentStarted = useRef(false);
-  const continueToApp = () => router.replace(destination);
+  // A full page load, not a client navigation: the router may still hold the copy of the
+  // destination it fetched before the code was verified, which would send the person back here.
+  const continueToApp = () => window.location.assign(destination);
   const codeError = mfa.error?.fields.code ?? mfa.error?.message;
   const { startEnrolment } = mfa;
 

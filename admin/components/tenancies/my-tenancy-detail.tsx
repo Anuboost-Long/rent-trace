@@ -1,5 +1,7 @@
+import { handleGetTenantCorrections } from "@/api/services/corrections/serve-action";
 import { handleGetTenantDocuments } from "@/api/services/documents/serve-action";
 import { handleGetMyEvidence } from "@/api/services/evidence/serve-action";
+import { handleGetTenantRemovals } from "@/api/services/removals/serve-action";
 import { handleGetMyTenancy } from "@/api/services/tenancies/serve-action";
 import TenantConditions from "@/components/conditions/tenant-conditions";
 import TenantEvidence from "@/components/conditions/tenant-evidence";
@@ -44,6 +46,10 @@ async function MyTenancyDetail({ params }: MyTenancyDetailProp) {
 
   const { data: reports } = await handleGetMyEvidence(tenancy.id);
   const { data: documents } = await handleGetTenantDocuments(tenancy.id);
+  const [{ data: corrections }, { data: removals }] = await Promise.all([
+    handleGetTenantCorrections(tenancy.id),
+    handleGetTenantRemovals(tenancy.id),
+  ]);
 
   const details: [string, string][] = [
     ["Status", TenantTenancyStatusLabel[tenancy.status]],
@@ -122,12 +128,18 @@ async function MyTenancyDetail({ params }: MyTenancyDetailProp) {
         />
       )}
 
-      <TenantConditions notes={tenancy.unit_conditions} />
+      <TenantConditions
+        notes={tenancy.unit_conditions}
+        tenancyId={tenancy.id}
+        corrections={corrections ?? []}
+        canAsk={tenancy.is_current}
+      />
 
       <TenantEvidence
         tenancyId={tenancy.id}
         reports={reports ?? []}
         canReport={tenancy.is_current}
+        removals={removals ?? []}
       />
 
       <TermHistory changes={tenancy.term_history} />

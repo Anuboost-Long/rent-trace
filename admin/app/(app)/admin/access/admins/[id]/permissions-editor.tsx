@@ -56,7 +56,7 @@ export default function PermissionsEditor({
     });
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
       <Card title="Permissions">
         {catalogue.length === 0 ? (
           <p className="text-body-sm text-fg-secondary">

@@ -53,7 +53,7 @@ async function Correction({
       >
         Corrections
       </Link>
-      <div className="mt-3 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
           <div>
             <StatusBadge

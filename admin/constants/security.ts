@@ -41,3 +41,6 @@ export const BanDurationLabel: Record<string, string> = {
 
 // Added to the sign-in URL as `reason` when a signed-in session could not be refreshed.
 export const SESSION_ENDED = "session_ended";
+
+// Where a protected area sends someone whose session was revoked or expired while they were away.
+export const SESSION_ENDED_URL = `/auth/sign-in?reason=${SESSION_ENDED}`;

@@ -4,6 +4,7 @@ import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { reach } from "@/utils/reach";
 
 const DONE = {
   approve: "Version confirmed",
@@ -22,11 +23,8 @@ const useDocumentCaseDecision = () => {
   ) => {
     setPending(true);
     setError(null);
-    const { error } = await handleDecideDocumentCase(
-      id,
-      action,
-      crypto.randomUUID(),
-      reason,
+    const { error } = await reach(
+      handleDecideDocumentCase(id, action, crypto.randomUUID(), reason),
     );
     setPending(false);
     setError(error);

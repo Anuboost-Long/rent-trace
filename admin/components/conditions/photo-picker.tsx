@@ -1,6 +1,7 @@
 "use client";
 import { ImagePlus, X } from "lucide-react";
-import { useRef } from "react";
+import { MAX_FILE_BYTES } from "@/utils/property-files";
+import { useRef, useState } from "react";
 
 const MAX_PHOTOS = 5;
 
@@ -11,6 +12,7 @@ type PhotoPickerProp = Readonly<{
 
 export default function PhotoPicker({ photos, onChange }: PhotoPickerProp) {
   const picker = useRef<HTMLInputElement>(null);
+  const [skipped, setSkipped] = useState<string[]>([]);
 
   return (
     <div>
@@ -23,7 +25,10 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProp) {
         hidden
         onChange={(event) => {
           const picked = Array.from(event.target.files ?? []);
-          onChange([...photos, ...picked].slice(0, MAX_PHOTOS));
+          const fits = (file: File) =>
+            file.size > 0 && file.size <= MAX_FILE_BYTES;
+          setSkipped(picked.filter((file) => !fits(file)).map((f) => f.name));
+          onChange([...photos, ...picked.filter(fits)].slice(0, MAX_PHOTOS));
           event.target.value = "";
         }}
       />
@@ -57,6 +62,11 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProp) {
           </li>
         )}
       </ul>
+      {skipped.length > 0 && (
+        <p role="alert" className="mt-1.5 text-caption text-error">
+          Left out because they are over 10 MB: {skipped.join(", ")}.
+        </p>
+      )}
       <p className="mt-1.5 text-caption text-fg-tertiary">
         Up to {MAX_PHOTOS} JPEG or PNG images, 10 MB each.
       </p>

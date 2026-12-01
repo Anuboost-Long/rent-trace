@@ -13,7 +13,7 @@ export default function UsersFilter({ q, role, status }: UsersFilterProp) {
       scroll={false}
       action={Route.admin.users}
       role="search"
-      className="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_minmax(9rem,0.5fr)_minmax(9rem,0.5fr)_auto] md:items-end"
+      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.5fr)_minmax(0,0.5fr)_auto] lg:items-end"
     >
       <TextInput
         name="q"

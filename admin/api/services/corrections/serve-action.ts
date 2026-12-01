@@ -1,7 +1,11 @@
 "use server";
 import { EndPoints } from "@/api/api-config";
 import { ApiServiceServer } from "@/api/api-helper";
-import type { Correction, CorrectionPage } from "@/types/corrections/models";
+import type {
+  Correction,
+  CorrectionBody,
+  CorrectionPage,
+} from "@/types/corrections/models";
 import { handleSSRActionError } from "@/utils/server-side-error-handler";
 
 const redirectOnUnauth = { redirectOnUnauth: true };
@@ -49,5 +53,50 @@ export const handleDecideCorrection = async (
     return { data, error: null };
   } catch (error) {
     return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleGetTenantCorrections = async (
+  tenancyId: number | string,
+) => {
+  try {
+    const data = await ApiServiceServer<Correction[]>({
+      url: EndPoints.corrections.tenant(tenancyId),
+      method: "GET",
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleRequestTenantCorrection = async (
+  tenancyId: number,
+  body: CorrectionBody,
+) => {
+  try {
+    const data = await ApiServiceServer<Correction>({
+      url: EndPoints.corrections.tenant(tenancyId),
+      method: "POST",
+      data: body,
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error);
+  }
+};
+
+export const handleCancelTenantCorrection = async (
+  tenancyId: number,
+  id: number,
+) => {
+  try {
+    const data = await ApiServiceServer<Correction>({
+      url: EndPoints.corrections.tenantCancel(tenancyId, id),
+      method: "POST",
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error);
   }
 };

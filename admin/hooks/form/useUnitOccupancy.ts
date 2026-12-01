@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useUnitOccupancy = (
   audience: PropertyAudience,
@@ -18,11 +19,8 @@ const useUnitOccupancy = (
   const change = async (occupancyStatus: string) => {
     setPending(true);
     setError(null);
-    const { error } = await handleChangeUnitOccupancy(
-      propertyId,
-      unitId,
-      occupancyStatus,
-      audience,
+    const { error } = await reach(
+      handleChangeUnitOccupancy(propertyId, unitId, occupancyStatus, audience),
     );
     setPending(false);
     setError(error);

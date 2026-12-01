@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useGrants = (userId: number) => {
   const router = useRouter();
@@ -16,7 +17,9 @@ const useGrants = (userId: number) => {
   const grant = async (permission: string, reason: string) => {
     setPending(true);
     setError(null);
-    const { error } = await handleGrantPermission(userId, permission, reason);
+    const { error } = await reach(
+      handleGrantPermission(userId, permission, reason),
+    );
     setPending(false);
     setError(error);
     if (!error) {
@@ -29,7 +32,7 @@ const useGrants = (userId: number) => {
   const revoke = async (permission: string) => {
     setPending(true);
     setError(null);
-    const { error } = await handleRevokePermission(userId, permission);
+    const { error } = await reach(handleRevokePermission(userId, permission));
     setPending(false);
     setError(error);
     if (!error) {

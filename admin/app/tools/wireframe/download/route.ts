@@ -3,6 +3,7 @@ import { ACCESS_COOKIE } from "@/api/services/auth/session-cookies";
 import { cookies } from "next/headers";
 
 import { requireWireframe } from "../enabled";
+import { failedFileStatus } from "@/utils/file-route-status";
 
 const NUMERIC = /^\d+$/;
 
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
     },
   }).catch(() => null);
   if (!upstream?.ok || !upstream.body) {
-    return new Response(null, { status: upstream?.status === 404 ? 404 : 502 });
+    return new Response(null, { status: failedFileStatus(upstream?.status) });
   }
   return new Response(upstream.body, {
     headers: {

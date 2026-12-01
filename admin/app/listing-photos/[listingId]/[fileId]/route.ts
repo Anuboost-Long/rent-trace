@@ -1,4 +1,5 @@
 import { EndPoints } from "@/api/api-config";
+import { failedFileStatus } from "@/utils/file-route-status";
 
 const NUMERIC = /^\d+$/;
 
@@ -15,7 +16,7 @@ export async function GET(
     headers: { "X-API-Key": process.env.API_KEY ?? "" },
   }).catch(() => null);
   if (!upstream?.ok || !upstream.body) {
-    return new Response(null, { status: upstream?.status === 404 ? 404 : 502 });
+    return new Response(null, { status: failedFileStatus(upstream?.status) });
   }
 
   return new Response(upstream.body, {

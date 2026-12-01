@@ -95,7 +95,24 @@ async function Home() {
         </section>
       )}
 
-      {listings.length === 0 && (
+      {latest.error && (
+        <section className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+          <div
+            role="alert"
+            className="rounded-2xl border border-dashed border-strong p-10"
+          >
+            <p className="text-lg font-medium">
+              Rentals couldn&apos;t be loaded right now.
+            </p>
+            <p className="mt-1 text-fg-secondary">
+              This is a problem on our side, not a lack of listings. Try again
+              in a moment.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {!latest.error && listings.length === 0 && (
         <section className="mx-auto w-full max-w-7xl px-4 sm:px-6">
           <Suspense fallback={null}>
             <NothingListed />

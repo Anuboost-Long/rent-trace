@@ -38,6 +38,7 @@ export const Route = {
     notifications: "/admin/notifications",
     bans: "/admin/bans",
     tokens: "/admin/tokens",
+    audit: "/admin/audit",
     access: "/admin/access",
     admin_permissions: (id: number) => `/admin/access/admins/${id}`,
     roles: "/admin/access/roles",

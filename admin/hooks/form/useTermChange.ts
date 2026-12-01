@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useTermChange = (tenancyId: number) => {
   const router = useRouter();
@@ -31,10 +32,8 @@ const useTermChange = (tenancyId: number) => {
   const respond = async (changeId: number, answer: TermChangeAnswer) => {
     setPending(true);
     setError(null);
-    const { error } = await handleRespondTermChange(
-      tenancyId,
-      changeId,
-      answer,
+    const { error } = await reach(
+      handleRespondTermChange(tenancyId, changeId, answer),
     );
     return finish(
       error,
@@ -45,10 +44,8 @@ const useTermChange = (tenancyId: number) => {
   const withdraw = async (changeId: number, audience: TenancyAudience) => {
     setPending(true);
     setError(null);
-    const { error } = await handleWithdrawTermChange(
-      tenancyId,
-      changeId,
-      audience,
+    const { error } = await reach(
+      handleWithdrawTermChange(tenancyId, changeId, audience),
     );
     return finish(error, "Proposal withdrawn");
   };

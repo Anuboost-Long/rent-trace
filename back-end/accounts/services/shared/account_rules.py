@@ -12,10 +12,12 @@ def is_identity_banned(email_normalized, now):
 
 
 def is_account_usable(user, now):
+    """Active, not deleted, and not banned by account, email or email domain."""
     return (
         user.deleted_at is None
         and user.account_status == AccountStatus.ACTIVE
         and not Ban.objects.active(now).for_account(user).exists()
+        and not is_identity_banned(user.email_normalized, now)
     )
 
 

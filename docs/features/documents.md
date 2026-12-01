@@ -2,6 +2,13 @@
 
 ## Status — 28 November 2026
 
+**Update — 1 December 2026 (test defects D-06, D-07, D-15).** Each version now carries
+`admin_decision` (`CONFIRMED` or `FLAG_UPHELD`, with the admin's reason), and the paper card shows
+"Confirmed by an admin" or "Flag upheld by an admin" with that reason. The upload dialog refuses a
+file over 10 MB with a message before sending it. File routes pass the API's 401, 403 and 404
+through instead of answering 502 (`admin/utils/file-route-status.ts`). Source:
+`documents/resources/document.py`, `documents/models.py`, `admin/components/documents/`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 API built, no screens. The first 21 tests covered publish, adding a version, confirm or flag, listing
 and opening files. Added on 28 November 2026: expiry and escalation (19 tests) and tenant uploads
 (11 tests). The full back-end suite passes (918); ruff, the migration check and OpenAPI validation are

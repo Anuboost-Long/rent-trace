@@ -1,5 +1,6 @@
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import F, Q, Value
+from django.db.models.functions import Concat
 
 from common.models import (
     CatalogueRecord,
@@ -196,12 +197,67 @@ class UserPermissionBridge(MutableRecord):
         ]
 
 
+def _audit_columns(source, target_id, target_name, target_detail):
+    """The columns every audit row shares, so account and role history can be listed together."""
+    return {
+        "source": Value(source, output_field=models.CharField()),
+        "actor_name": Concat(
+            "created_by__first_name",
+            Value(" "),
+            "created_by__last_name",
+            output_field=models.CharField(),
+        ),
+        "target_id": target_id,
+        "target_name": target_name,
+        "target_detail": target_detail,
+    }
+
+
+AUDIT_FIELDS = (
+    "id",
+    "created_at",
+    "created_by_id",
+    "action",
+    "reason",
+    "before_values",
+    "after_values",
+    "source",
+    "actor_name",
+    "target_id",
+    "target_name",
+    "target_detail",
+)
+
+
+class RoleChangeHistoryQuerySet(models.QuerySet):
+    def matching(self, text):
+        return self.filter(
+            Q(role__name__icontains=text)
+            | Q(role__code__icontains=text)
+            | Q(action__icontains=text)
+            | Q(reason__icontains=text)
+            | Q(created_by__first_name__icontains=text)
+            | Q(created_by__last_name__icontains=text)
+        )
+
+    def audit_rows(self):
+        columns = _audit_columns(
+            "ROLE",
+            F("role_id"),
+            F("role__name"),
+            F("role__code"),
+        )
+        return self.annotate(**columns).values(*AUDIT_FIELDS)
+
+
 class RoleChangeHistory(EventRecord):
     role = models.ForeignKey(Role, models.PROTECT, related_name="change_history")
     action = models.TextField()
     before_values = models.JSONField()
     after_values = models.JSONField()
     reason = models.TextField()
+
+    objects = RoleChangeHistoryQuerySet.as_manager()
 
     class Meta:
         db_table = "role_change_history"
@@ -235,6 +291,26 @@ class AccountAccessHistoryQuerySet(models.QuerySet):
 
     def newest_first(self):
         return self.order_by("-created_at", "-id")
+
+    def matching(self, text):
+        return self.filter(
+            Q(user__first_name__icontains=text)
+            | Q(user__last_name__icontains=text)
+            | Q(user__email_normalized__icontains=text)
+            | Q(action__icontains=text)
+            | Q(reason__icontains=text)
+            | Q(created_by__first_name__icontains=text)
+            | Q(created_by__last_name__icontains=text)
+        )
+
+    def audit_rows(self):
+        columns = _audit_columns(
+            "ACCOUNT",
+            F("user_id"),
+            Concat("user__first_name", Value(" "), "user__last_name"),
+            F("user__email"),
+        )
+        return self.annotate(**columns).values(*AUDIT_FIELDS)
 
 
 class AccountAccessHistory(EventRecord):

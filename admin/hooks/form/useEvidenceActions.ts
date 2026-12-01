@@ -14,6 +14,7 @@ import type { EvidenceBody, EvidenceReply } from "@/types/evidence/models";
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { reach } from "@/utils/reach";
 
 const useEvidenceActions = (asAdmin = false) => {
   const router = useRouter();
@@ -40,14 +41,15 @@ const useEvidenceActions = (asAdmin = false) => {
     submit: async (tenancyId: number, body: EvidenceBody, photos: File[]) => {
       setPending(true);
       setError(null);
-      const { data, error: submitError } = await handleSubmitEvidence(
-        tenancyId,
-        body,
+      const { data, error: submitError } = await reach(
+        handleSubmitEvidence(tenancyId, body),
       );
       let failure = submitError;
       if (data) {
         for (const photo of photos) {
-          const added = await handleAddEvidencePhoto(tenancyId, data.id, photo);
+          const added = await reach(
+            handleAddEvidencePhoto(tenancyId, data.id, photo),
+          );
           if (added.error) {
             failure = added.error;
             break;
@@ -75,7 +77,7 @@ const useEvidenceActions = (asAdmin = false) => {
       setPending(true);
       setError(null);
       for (const photo of photos) {
-        const added = await handleAddEvidencePhoto(tenancyId, id, photo);
+        const added = await reach(handleAddEvidencePhoto(tenancyId, id, photo));
         if (added.error) {
           setPending(false);
           setError(added.error);

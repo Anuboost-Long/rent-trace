@@ -26,7 +26,11 @@ class DocumentQuerySet(models.QuerySet):
                 queryset=DocumentVersion.objects.select_related(
                     "uploaded_by", "confirmation_request"
                 )
-                .prefetch_related("files__file", "confirmation_request__decisions")
+                .prefetch_related(
+                    "files__file",
+                    "confirmation_request__decisions",
+                    "confirmation_request__status_history",
+                )
                 .order_by("version_no"),
             )
         )

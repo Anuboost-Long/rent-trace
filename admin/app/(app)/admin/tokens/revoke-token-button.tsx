@@ -10,6 +10,7 @@ import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 export default function RevokeTokenButton({
   token,
@@ -36,7 +37,7 @@ export default function RevokeTokenButton({
 
   const confirm = async () => {
     setPending(true);
-    const { error } = await handleRevokeToken(token.id);
+    const { error } = await reach(handleRevokeToken(token.id));
     setPending(false);
     setError(error);
     if (error) {

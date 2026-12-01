@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useSendContactRequest = () => {
   const router = useRouter();
@@ -14,7 +15,7 @@ const useSendContactRequest = () => {
   const send = async (body: SendContactRequestBody) => {
     setPending(true);
     setError(null);
-    const { error } = await handleSendContactRequest(body);
+    const { error } = await reach(handleSendContactRequest(body));
     setPending(false);
     setError(error);
     if (!error) {

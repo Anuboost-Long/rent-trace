@@ -21,7 +21,13 @@ export type DocumentVersion = {
   uploaded_at: string;
   confirmation: Confirmation | null;
   flag_reason: string | null;
+  admin_decision: AdminDecision | null;
   files: DocumentFile[];
+};
+
+export type AdminDecision = {
+  outcome: "CONFIRMED" | "FLAG_UPHELD";
+  reason: string;
 };
 
 export type PaperDocument = {

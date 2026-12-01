@@ -2,6 +2,15 @@
 
 ## Status — 15 November 2026
 
+**Update — 1 December 2026 (test defects D-04, D-05).** An active tenancy whose start date is today
+or later has had no day of its own, so it is cancelled rather than ended: Cancel accepts it (and
+frees the unit), End falls back to cancelling it, and the screen offers Cancel instead of End until
+the day after the start date (UTC, like the API). Ending or cancelling now revokes the tenancy's
+outstanding invitations, and a closed tenancy shows no Resend or Revoke. Source:
+`tenancies/services/cancel_tenancy.py`, `end_tenancy.py`, `shared/transitions.py`
+(`has_not_started`, `revoke_open_invitations`); `admin/components/tenancies/tenancy-actions.tsx`,
+`invitations-section.tsx`. Tests: `tenancies/tests/test_tenancy_lifecycle.py`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 Built. Back end: 17 tests (rules, dates, overlap, notifications, permissions); the full suite
 (472 tests) passes. Admin: type-check, lint and a production build pass. In Chrome as a landlord
 on 12 November 2026: the Start and Cancel buttons show on a draft tenancy and the Start dialog

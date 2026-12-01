@@ -5,6 +5,7 @@ import { CheckCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 export default function MarkAllReadButton({
   disabled,
@@ -14,7 +15,7 @@ export default function MarkAllReadButton({
 
   const markAll = async () => {
     setPending(true);
-    const { error } = await handleMarkAllNotificationsRead();
+    const { error } = await reach(handleMarkAllNotificationsRead());
     setPending(false);
     if (error) {
       toast.error(error.message);

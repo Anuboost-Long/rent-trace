@@ -1,7 +1,11 @@
 "use server";
 import { EndPoints } from "@/api/api-config";
 import { ApiServiceServer } from "@/api/api-helper";
-import type { Removal, RemovalPage } from "@/types/removals/models";
+import type {
+  Removal,
+  RemovalBody,
+  RemovalPage,
+} from "@/types/removals/models";
 import { handleSSRActionError } from "@/utils/server-side-error-handler";
 
 const redirectOnUnauth = { redirectOnUnauth: true };
@@ -49,5 +53,48 @@ export const handleDecideRemoval = async (
     return { data, error: null };
   } catch (error) {
     return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleGetTenantRemovals = async (tenancyId: number | string) => {
+  try {
+    const data = await ApiServiceServer<Removal[]>({
+      url: EndPoints.removals.tenant(tenancyId),
+      method: "GET",
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
+export const handleRequestTenantRemoval = async (
+  tenancyId: number,
+  body: RemovalBody,
+) => {
+  try {
+    const data = await ApiServiceServer<Removal>({
+      url: EndPoints.removals.tenant(tenancyId),
+      method: "POST",
+      data: body,
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error);
+  }
+};
+
+export const handleCancelTenantRemoval = async (
+  tenancyId: number,
+  id: number,
+) => {
+  try {
+    const data = await ApiServiceServer<Removal>({
+      url: EndPoints.removals.tenantCancel(tenancyId, id),
+      method: "POST",
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error);
   }
 };

@@ -2,6 +2,10 @@
 
 ## Status — 13 November 2026
 
+**Update — 1 December 2026 (test defect D-01).** When the listings can't be loaded, the home page
+says "Rentals couldn't be loaded right now. This is a problem on our side, not a lack of listings."
+instead of "No rentals are listed yet." Source: `admin/app/(site)/page.tsx`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 Built. Back-end tests (`listings/tests/test_public_listings_api.py`) pass in the full
 back-end run of 12 November 2026 (444 tests). The site screens were opened in Chrome only
 as far as the home page; the browse and detail pages have not been walked through.

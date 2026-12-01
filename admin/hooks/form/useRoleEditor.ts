@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useRoleEditor = (role: RoleItem | null, allRoles: RoleItem[]) => {
   const router = useRouter();
@@ -44,8 +45,8 @@ const useRoleEditor = (role: RoleItem | null, allRoles: RoleItem[]) => {
       permissions: [...direct].filter((code) => !inherited.has(code)),
     };
     const { error } = role
-      ? await handleUpdateRole(role.code, body)
-      : await handleCreateRole(body);
+      ? await reach(handleUpdateRole(role.code, body))
+      : await reach(handleCreateRole(body));
     setPending(false);
     setError(error);
     if (error) return;

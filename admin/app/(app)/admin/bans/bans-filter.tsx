@@ -17,7 +17,7 @@ export default function BansFilter({ q, status, type }: BansFilterProp) {
     <Form
       scroll={false}
       action={Route.admin.bans}
-      className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_10rem_12rem_auto] lg:items-end"
+      className="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_minmax(0,12rem)_auto] lg:items-end"
     >
       <TextInput
         label="Search"

@@ -39,7 +39,7 @@ export default function NotificationBell({
     let active = true;
     const refresh = async () => {
       if (document.hidden) return;
-      const count = await handleGetUnreadCount();
+      const count = await handleGetUnreadCount().catch(() => null);
       if (active && count !== null) setUnread(count);
     };
     refresh();

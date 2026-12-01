@@ -26,7 +26,7 @@ def ensure_can_remove(actor, target, verb):
     if target.pk == actor.pk:
         raise ValidationError(f"You can't {verb} your own account.")
     if target.is_top_level_admin:
-        raise PermissionDenied(f"The super admin account can't be {verb}d.")
+        raise PermissionDenied(f"You can't {verb} the super admin account.")
 
 
 def save_change(actor, target, now):

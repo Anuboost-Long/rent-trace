@@ -127,6 +127,7 @@ async function TenancyDetail({ audience, params }: TenancyDetailProp) {
             audience={audience}
             tenancyId={tenancy.id}
             status={tenancy.status}
+            startDate={tenancy.start_date}
           />
         </div>
       </div>

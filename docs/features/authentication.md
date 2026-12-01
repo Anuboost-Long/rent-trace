@@ -2,6 +2,17 @@
 
 ## Status — 25 November 2026 (Figma look for log in and MFA)
 
+**Update — 1 December 2026 (test defects D-08, D-12, D-13).** A signed-in area whose session was
+revoked or expired now goes to the sign-in page with "Your session ended" (tenant, landlord and
+admin areas alike), instead of the public home page. If the API can't be reached, the area shows
+"RentTrace can't be reached right now … You are still signed in" instead of signing anyone out.
+After two-step verification an admin lands on `/admin` (a full page load, so no stale copy of the
+page sends them back). Every form that calls the API now resolves a lost response to "We couldn't
+reach RentTrace, so we don't know whether that was saved. Refresh the page to check before trying
+again." instead of staying stuck (`admin/utils/reach.ts`). Source:
+`admin/components/layout/tenant-layout.tsx`, `audience-layout.tsx`, `require-audience.tsx`,
+`service-unavailable.tsx`, `admin/app/auth/mfa/`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 The sign-in, MFA and other auth cards were restyled to the Figma screens (see
 [Admin design alignment](admin-design-alignment.md)). Type-checked and linted; **not seen in a
 browser yet.** What changed for the person signing in:

@@ -2,6 +2,15 @@
 
 ## Status — 25 November 2026
 
+**Update — 1 December 2026 (test case COND-04).** Tenants now have screens for corrections and
+removal: on a note the landlord shared, **Ask for a correction** (what is wrong, what it should
+say, why); on their own approved report, **Ask to remove** (a reason). While a request waits, the
+card shows "… requested · waiting for an admin" with **Withdraw request**; after a decision it
+shows the outcome and the admin's reason. Evidence reports now include `record_id`. The landlord
+side of these screens is still not built. Source: `admin/components/conditions/record-request.tsx`,
+`tenant-conditions.tsx`, `tenant-evidence.tsx`, `admin/hooks/form/useRecordRequests.ts`,
+`reviews/resources/evidence.py`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 Slice 1 (tenant condition evidence) is built, back end and admin screens, on branch `feat/reviews`.
 Back end: 13 new tests pass, and so does the full suite (750), with ruff, the migration check and
 the OpenAPI validation. Admin: typecheck and lint pass. Walked through in Chrome on 25 November

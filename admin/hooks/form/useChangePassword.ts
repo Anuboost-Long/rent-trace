@@ -4,6 +4,7 @@ import type { ChangePasswordBody } from "@/types/auth/models";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useChangePassword = () => {
   const [pending, setPending] = useState(false);
@@ -14,7 +15,7 @@ const useChangePassword = () => {
     setPending(true);
     setError(null);
     setNotice("");
-    const { data, error } = await handleChangePassword(body);
+    const { data, error } = await reach(handleChangePassword(body));
     setPending(false);
     setError(error);
     if (data) {

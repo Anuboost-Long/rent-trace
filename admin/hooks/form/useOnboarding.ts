@@ -5,6 +5,7 @@ import type { OnboardingBody } from "@/types/auth/models";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
+import { reach } from "@/utils/reach";
 
 const useOnboarding = () => {
   const router = useRouter();
@@ -14,7 +15,7 @@ const useOnboarding = () => {
   const complete = async (body: OnboardingBody) => {
     setPending(true);
     setError(null);
-    const { data, error } = await handleCompleteOnboarding(body);
+    const { data, error } = await reach(handleCompleteOnboarding(body));
     setPending(false);
     setError(error);
     if (data) router.replace(homePathFor(data));

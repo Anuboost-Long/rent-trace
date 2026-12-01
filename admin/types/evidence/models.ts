@@ -18,6 +18,7 @@ export type InformationMessage = {
 
 export type ConditionEvidence = {
   id: number;
+  record_id: number;
   status: EvidenceStatus;
   title: string;
   description: string | null;

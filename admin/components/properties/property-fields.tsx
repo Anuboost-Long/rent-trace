@@ -9,6 +9,7 @@ import { labelOptions, PropertyTypeLabel } from "@/constants/properties";
 import type { ApiFailure } from "@/types/api/common";
 import type { PropertyBody, PropertySummary } from "@/types/properties/models";
 import { useCallback, useState } from "react";
+import { reach } from "@/utils/reach";
 
 type PropertyFieldsProp = Readonly<{
   defaults?: Partial<
@@ -53,7 +54,7 @@ export default function PropertyFields({
 
   const findSuburbs = useCallback(
     async (query: string) => {
-      const { data } = await handleSearchSuburbs(state, query);
+      const { data } = await reach(handleSearchSuburbs(state, query));
       return (data ?? []).map((found) => ({
         value: found.suburb,
         label: found.suburb,

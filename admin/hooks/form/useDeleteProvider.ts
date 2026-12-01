@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useDeleteProvider = (providerId: number) => {
   const router = useRouter();
@@ -19,7 +20,7 @@ const useDeleteProvider = (providerId: number) => {
 
   const confirm = async () => {
     setPending(true);
-    const { error } = await handleDeleteProvider(providerId);
+    const { error } = await reach(handleDeleteProvider(providerId));
     setPending(false);
     setError(error);
     if (error) return;

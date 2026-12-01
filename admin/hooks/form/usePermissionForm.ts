@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 type Fields = {
   code: string;
@@ -26,16 +27,20 @@ const usePermissionForm = (permission: PermissionItem | null) => {
     setPending(true);
     setError(null);
     const { data, error } = permission
-      ? await handleUpdatePermission(permission.code, {
-          name: fields.name,
-          is_admin_only: fields.is_admin_only,
-          is_active: fields.is_active,
-        })
-      : await handleCreatePermission({
-          code: fields.code,
-          name: fields.name,
-          is_admin_only: fields.is_admin_only,
-        });
+      ? await reach(
+          handleUpdatePermission(permission.code, {
+            name: fields.name,
+            is_admin_only: fields.is_admin_only,
+            is_active: fields.is_active,
+          }),
+        )
+      : await reach(
+          handleCreatePermission({
+            code: fields.code,
+            name: fields.name,
+            is_admin_only: fields.is_admin_only,
+          }),
+        );
     setPending(false);
     setError(error);
     if (data) {

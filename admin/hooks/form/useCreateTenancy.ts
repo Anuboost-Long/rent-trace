@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 export type InitialProperty = {
   option: ComboboxOption;
@@ -25,9 +26,8 @@ export type InitialProperty = {
 const propertyFinder =
   (audience: TenancyAudience) =>
   async (query: string): Promise<ComboboxOption[]> => {
-    const { data } = await handleGetProperties(
-      { q: query, page_size: 8 },
-      audience,
+    const { data } = await reach(
+      handleGetProperties({ q: query, page_size: 8 }, audience),
     );
     return (data?.results ?? []).map((property) => ({
       value: String(property.id),
@@ -59,7 +59,7 @@ const useCreateTenancy = (
     setProperty(option);
     setUnits([]);
     setUnitId("");
-    const { data } = await handleGetProperty(option.value, audience);
+    const { data } = await reach(handleGetProperty(option.value, audience));
     const found = data?.units ?? [];
     setUnits(found);
     setUnitId(onlyUnitId(found));
@@ -68,11 +68,22 @@ const useCreateTenancy = (
   const createTenancy = async (
     body: Omit<CreateTenancyBody, "property_unit_id">,
   ) => {
+    if (!body.start_date) {
+      setError({
+        status: 400,
+        message: "Choose a start date.",
+        fields: { start_date: "Choose a start date." },
+        is_unauth: false,
+      });
+      return;
+    }
     setPending(true);
     setError(null);
-    const { data, error } = await handleCreateTenancy(
-      { ...body, property_unit_id: Number(unitId) },
-      audience,
+    const { data, error } = await reach(
+      handleCreateTenancy(
+        { ...body, property_unit_id: Number(unitId) },
+        audience,
+      ),
     );
     setPending(false);
     setError(error);

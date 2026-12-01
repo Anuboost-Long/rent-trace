@@ -8,11 +8,12 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const MS_PER_DAY = 86_400_000;
 
 export const findPeople = async (query: string): Promise<ComboboxOption[]> => {
-  const { data } = await handleGetUsers({ q: query, page_size: 8 });
+  const { data } = await reach(handleGetUsers({ q: query, page_size: 8 }));
   return (data?.results ?? []).map((person) => ({
     value: String(person.id),
     label: `${person.first_name} ${person.last_name}`,
@@ -47,16 +48,18 @@ const useCreateBan = () => {
 
   const submit = async () => {
     setPending(true);
-    const { error } = await handleCreateBan({
-      ban_type: type,
-      reason: reason.trim(),
-      ...(type === "ACCOUNT"
-        ? { user_id: Number(person?.value) }
-        : { value: value.trim() }),
-      ...(days && {
-        expires_at: new Date(Date.now() + days * MS_PER_DAY).toISOString(),
+    const { error } = await reach(
+      handleCreateBan({
+        ban_type: type,
+        reason: reason.trim(),
+        ...(type === "ACCOUNT"
+          ? { user_id: Number(person?.value) }
+          : { value: value.trim() }),
+        ...(days && {
+          expires_at: new Date(Date.now() + days * MS_PER_DAY).toISOString(),
+        }),
       }),
-    });
+    );
     setPending(false);
     setError(error);
     if (error) return;

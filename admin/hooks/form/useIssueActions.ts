@@ -17,6 +17,7 @@ import type {
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { reach } from "@/utils/reach";
 
 type IssuePath = Parameters<typeof handleIssueAction>[1];
 
@@ -49,7 +50,9 @@ const useIssueActions = (audience: MaintenanceAudience, issueId?: number) => {
     if (issueId === undefined) return false;
     setPending(true);
     setError(null);
-    const { error } = await handleIssueAction(issueId, path, body, audience);
+    const { error } = await reach(
+      handleIssueAction(issueId, path, body, audience),
+    );
     return finish(error, ISSUE_DONE[path] ?? "Done");
   };
 
@@ -57,11 +60,8 @@ const useIssueActions = (audience: MaintenanceAudience, issueId?: number) => {
     if (issueId === undefined) return false;
     setPending(true);
     setError(null);
-    const { error } = await handleRespondClosure(
-      issueId,
-      proposalId,
-      answer,
-      audience,
+    const { error } = await reach(
+      handleRespondClosure(issueId, proposalId, answer, audience),
     );
     return finish(
       error,
@@ -72,7 +72,7 @@ const useIssueActions = (audience: MaintenanceAudience, issueId?: number) => {
   const report = async (body: ReportIssueBody) => {
     setPending(true);
     setError(null);
-    const { data, error } = await handleReportIssue(body);
+    const { data, error } = await reach(handleReportIssue(body));
     setPending(false);
     setError(error);
     if (data) {

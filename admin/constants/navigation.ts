@@ -13,6 +13,7 @@ import {
   MonitorSmartphone,
   PenLine,
   Scale,
+  ScrollText,
   Trash2,
   Users,
   Wrench,
@@ -154,6 +155,14 @@ export const Navigation: Record<Audience, Navigation> = {
         permission: "tokens.view",
         group: OPERATIONS,
         description: "Signed-in sessions",
+      },
+      {
+        label: "Audit log",
+        href: Route.admin.audit,
+        icon: ScrollText,
+        permission: "audit.view",
+        group: OPERATIONS,
+        description: "Who changed accounts and roles, and why",
       },
       {
         label: "Notifications",

@@ -2,6 +2,14 @@
 
 ## Status — 12 November 2026
 
+**Update — 1 December 2026 (test defects D-09, D-10).** An `EMAIL` or `EMAIL_DOMAIN` ban now
+blocks existing accounts as well as sign-up: `is_account_usable` checks identity bans, so sign-in,
+token refresh and every request refuse a banned email, and creating the ban ends the matching
+accounts' sessions. The self, super-admin and access-ceiling rules that applied to `ACCOUNT` bans
+now apply to every existing account an email or domain ban would hit ("You can't ban your own
+account."). Source: `accounts/services/shared/account_rules.py`, `bans/services/create_ban.py`,
+`accounts/models/users.py` (`at_domain`). Tests: `bans/tests/test_create_ban.py`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 Shipped 11 November 2026. Not re-verified when this was written.
 
 ## Goal

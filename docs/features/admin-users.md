@@ -2,6 +2,12 @@
 
 ## Status — 29 November 2026 (Accounts redesign)
 
+**Update — 1 December 2026 (test defects D-11, D-14).** Taking away someone's last role now says
+"Everyone needs at least one role. To take someone's access away, suspend or delete the account
+instead." instead of a raw validation message (`users/dtos/update_user.py`). The account page no
+longer scrolls sideways at 320 px, and the account filter bar fits at tablet width. The account
+page shows a **Change history** card (see [Audit log](audit-log.md)). Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 Accounts list and detail refreshed: role and status use the shared custom dropdown filters with open and close animations alongside search, with an explicit Apply button; table pagination is integrated into the directory table footer, with accessible arrow controls; the directory groups search, filters and result count, and shows account initials; the detail header brings identity and status together. Role permissions are grouped into expandable sections by area, with a short open and close animation that respects reduced motion, and individual grants have their own section. Existing permissions and actions remain unchanged. The list, tenant filter and account detail were seen in a browser. Search, pagination and destructive actions have not been rechecked. Typecheck, lint and admin tests pass.
 
 ## Status — 25 November 2026 (Accounts, Figma look)

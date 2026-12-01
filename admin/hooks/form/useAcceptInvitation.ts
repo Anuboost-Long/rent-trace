@@ -4,6 +4,7 @@ import type { AcceptedInvitation } from "@/types/tenancies/models";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useAcceptInvitation = (token: string) => {
   const [pending, setPending] = useState(false);
@@ -13,7 +14,7 @@ const useAcceptInvitation = (token: string) => {
   const accept = async () => {
     setPending(true);
     setError(null);
-    const result = await handleAcceptInvitation(token);
+    const result = await reach(handleAcceptInvitation(token));
     setPending(false);
     setError(result.error);
     setAccepted(result.data);

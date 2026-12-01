@@ -134,15 +134,16 @@ class TenancyLifecycleTests(TenancyApiTestCase):
 
         self.assertEqual(TenancyParty.objects.get().left_at, self.today + timedelta(days=1))
 
-    def test_a_tenancy_that_has_not_started_cannot_be_ended(self):
+    def test_ending_a_tenancy_that_has_not_started_cancels_it(self):
         self.join()
         self.act("activate")
 
         response = self.act("end")
 
-        self.assertEqual(response.status_code, 400)
-        self.assertIn("Cancel", str(response.data))
-        self.assertEqual(self.row().status, "ACTIVE")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(self.row().status, "CANCELLED")
+        self.assertIsNotNone(TenancyParty.objects.get().left_at)
+        self.assertEqual(self.row().property_unit.occupancy_status, "VACANT")
 
     def test_only_an_active_tenancy_can_be_ended(self):
         self.assertEqual(self.act("end").status_code, 400)
@@ -157,9 +158,19 @@ class TenancyLifecycleTests(TenancyApiTestCase):
         self.assertIsNotNone(TenancyParty.objects.get().left_at)
         self.assertEqual(self.kinds_for(self.tina), ["TENANCY_CANCELLED"])
 
-    def test_an_active_or_closed_tenancy_cannot_be_cancelled(self):
+    def test_an_active_tenancy_that_has_not_started_can_be_cancelled(self):
         self.join()
         self.act("activate")
+
+        self.assertEqual(self.act("cancel").status_code, 200)
+
+        self.assertEqual(self.row().status, "CANCELLED")
+        self.assertEqual(self.row().property_unit.occupancy_status, "VACANT")
+
+    def test_a_started_or_closed_tenancy_cannot_be_cancelled(self):
+        self.join()
+        self.act("activate")
+        self.start_in_past()
         self.assertEqual(self.act("cancel").status_code, 400)
 
         other = self.new_tenancy()

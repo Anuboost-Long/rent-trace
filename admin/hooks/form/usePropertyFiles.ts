@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import useStagedFiles from "./useStagedFiles";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 export type UploadFailure = { id: string; name: string; message: string };
 
@@ -32,11 +33,8 @@ export const uploadPropertyFiles = async (
     const form = new FormData();
     form.set("file", file);
     form.set("kind", kind);
-    const { error } = await handleUploadPropertyFile(
-      audience,
-      propertyId,
-      form,
-      unitId,
+    const { error } = await reach(
+      handleUploadPropertyFile(audience, propertyId, form, unitId),
     );
     if (error) {
       failures.push({
@@ -79,11 +77,8 @@ const usePropertyFiles = (
     const failed: UploadFailure[] = [];
     const notRemoved: number[] = [];
     for (const id of removedIds) {
-      const { error } = await handleDeletePropertyFile(
-        audience,
-        propertyId,
-        id,
-        unitId,
+      const { error } = await reach(
+        handleDeletePropertyFile(audience, propertyId, id, unitId),
       );
       if (error) {
         notRemoved.push(id);

@@ -75,7 +75,11 @@ export default function DocumentItem({
           </p>
           {latest.confirmation && (
             <StatusBadge tone={ConfirmationTone[latest.confirmation]}>
-              {ConfirmationLabel[latest.confirmation]}
+              {latest.admin_decision?.outcome === "FLAG_UPHELD"
+                ? "Flag upheld by an admin"
+                : latest.admin_decision?.outcome === "CONFIRMED"
+                  ? "Confirmed by an admin"
+                  : ConfirmationLabel[latest.confirmation]}
             </StatusBadge>
           )}
         </div>
@@ -98,6 +102,12 @@ export default function DocumentItem({
                 : "Flagged because: "}
             </span>
             {latest.flag_reason}
+          </p>
+        )}
+        {latest.admin_decision && (
+          <p className="mt-2 text-body-sm">
+            <span className="text-fg-secondary">Admin&apos;s reason: </span>
+            {latest.admin_decision.reason}
           </p>
         )}
       </ItemRow>

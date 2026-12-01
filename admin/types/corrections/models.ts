@@ -1,4 +1,5 @@
-export type CorrectionStatus = "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+export type CorrectionStatus =
+  "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "CANCELLED" | "STALE";
 
 export type Correction = {
   id: number;
@@ -25,4 +26,11 @@ export type CorrectionPage = {
   page_size: number;
   total_pages: number;
   results: Correction[];
+};
+
+export type CorrectionBody = {
+  record_id: number;
+  what_is_incorrect: string;
+  proposed_replacement: string;
+  why_change_needed: string;
 };

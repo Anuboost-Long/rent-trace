@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useDeleteProperty = (propertyId: number) => {
   const router = useRouter();
@@ -19,7 +20,7 @@ const useDeleteProperty = (propertyId: number) => {
 
   const confirm = async () => {
     setPending(true);
-    const { error } = await handleDeleteProperty(propertyId);
+    const { error } = await reach(handleDeleteProperty(propertyId));
     setPending(false);
     setError(error);
     if (!error) {

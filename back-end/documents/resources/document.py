@@ -1,10 +1,17 @@
-from typing import Literal
+from typing import Literal, TypedDict
 
 from rest_framework import serializers
 
 from documents.models import Document, DocumentFile, DocumentVersion
 from reviews.models import ReviewDecisionType, ReviewStatus
 from reviews.services.shared.decisions import is_expired
+
+ADMIN_OUTCOMES = {"ADMIN_APPROVE": "CONFIRMED", "ADMIN_REJECT": "FLAG_UPHELD"}
+
+
+class AdminDecision(TypedDict):
+    outcome: Literal["CONFIRMED", "FLAG_UPHELD"]
+    reason: str
 
 
 class DocumentFileResource(serializers.ModelSerializer):
@@ -28,6 +35,12 @@ class DocumentVersionResource(serializers.ModelSerializer):
         )
     )
     flag_reason = serializers.SerializerMethodField()
+    admin_decision = serializers.SerializerMethodField(
+        help_text=(
+            "Set once an admin decided on this version: outcome CONFIRMED (the admin confirmed it) "
+            "or FLAG_UPHELD (the flag stands), with the admin's reason."
+        )
+    )
     files = DocumentFileResource(many=True)
 
     class Meta:
@@ -42,6 +55,7 @@ class DocumentVersionResource(serializers.ModelSerializer):
             "uploaded_at",
             "confirmation",
             "flag_reason",
+            "admin_decision",
             "files",
         ]
 
@@ -72,6 +86,16 @@ class DocumentVersionResource(serializers.ModelSerializer):
             (d for d in request.decisions.all() if d.decision == ReviewDecisionType.REJECT), None
         )
         return flag.reason if flag else None
+
+    def get_admin_decision(self, version) -> AdminDecision | None:
+        request = version.confirmation_request
+        if request is None:
+            return None
+        decided = [row for row in request.status_history.all() if row.action in ADMIN_OUTCOMES]
+        if not decided:
+            return None
+        last = max(decided, key=lambda row: row.sequence_no)
+        return {"outcome": ADMIN_OUTCOMES[last.action], "reason": last.reason}
 
 
 class DocumentResource(serializers.ModelSerializer):

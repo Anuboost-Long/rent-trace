@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const DONE: Record<TenancyAction, string> = {
   activate: "Tenancy started",
@@ -26,7 +27,9 @@ const useTenancyActions = (audience: TenancyAudience, tenancyId: number) => {
   const confirm = async () => {
     if (!action) return;
     setPending(true);
-    const { error } = await handleTenancyAction(tenancyId, action, audience);
+    const { error } = await reach(
+      handleTenancyAction(tenancyId, action, audience),
+    );
     setPending(false);
     setError(error);
     if (error) return;

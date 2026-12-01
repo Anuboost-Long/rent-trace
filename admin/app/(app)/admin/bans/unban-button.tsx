@@ -11,6 +11,7 @@ import { ShieldOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 export default function UnbanButton({ ban }: Readonly<{ ban: Ban }>) {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function UnbanButton({ ban }: Readonly<{ ban: Ban }>) {
 
   const confirm = async () => {
     setPending(true);
-    const { error } = await handleLiftBan(ban.id, reason.trim());
+    const { error } = await reach(handleLiftBan(ban.id, reason.trim()));
     setPending(false);
     setError(error);
     if (error) {

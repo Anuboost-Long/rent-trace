@@ -107,3 +107,47 @@ class CreateBanTests(UsersApiTestCase):
         self.sign_in_as_admin(roles=("VIEWER",))
 
         self.assertEqual(self.ban(ban_type="EMAIL", value="a@example.com").status_code, 403)
+
+    def test_an_email_ban_signs_the_account_out_and_blocks_sign_in(self):
+        admin = self.sign_in_as_admin(super_admin=True)
+        user = self.make_user("ann@example.com")
+        self.assertEqual(self.sign_in(email="ann@example.com").status_code, 200)
+        self.sign_in_user(admin)
+
+        response = self.ban(ban_type="EMAIL", value="ann@example.com")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertFalse(AuthSession.objects.filter(user=user, revoked_at__isnull=True).exists())
+        self.assertEqual(self.sign_in(email="ann@example.com").status_code, 401)
+
+    def test_a_domain_ban_blocks_existing_accounts_at_that_domain(self):
+        admin = self.sign_in_as_admin(super_admin=True)
+        self.make_user("ann@spam.example")
+        self.sign_in_user(admin)
+
+        self.assertEqual(self.ban(ban_type="EMAIL_DOMAIN", value="spam.example").status_code, 201)
+
+        self.assertEqual(self.sign_in(email="ann@spam.example").status_code, 401)
+
+    def test_lifting_an_email_ban_lets_the_account_sign_in_again(self):
+        admin = self.sign_in_as_admin(super_admin=True)
+        self.make_user("ann@example.com")
+        self.sign_in_user(admin)
+        ban_id = self.ban(ban_type="EMAIL", value="ann@example.com").data["id"]
+
+        self.post(f"/api/bans/{ban_id}/lift/", {"reason": "Mistake"})
+
+        self.assertEqual(self.sign_in(email="ann@example.com").status_code, 200)
+
+    def test_you_cannot_email_or_domain_ban_yourself_or_the_super_admin(self):
+        admin = self.sign_in_as_admin(super_admin=True)
+        other = self.verified_user(email="other@example.com")
+        self.give_roles(other, "ADMIN")
+        self.sign_in_user(other)
+
+        self.assertEqual(self.ban(ban_type="EMAIL", value="other@example.com").status_code, 400)
+        self.assertEqual(self.ban(ban_type="EMAIL", value=admin.email).status_code, 403)
+        self.assertIn(
+            self.ban(ban_type="EMAIL_DOMAIN", value="example.com").status_code, (400, 403)
+        )
+        self.assertFalse(Ban.objects.exists())

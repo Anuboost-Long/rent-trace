@@ -7,6 +7,8 @@ import { Suspense } from "react";
 
 import AppShell from "./app-shell";
 import ShellSkeleton from "./shell-skeleton";
+import { SESSION_ENDED_URL } from "@/constants/security";
+import ServiceUnavailable from "@/components/layout/service-unavailable";
 
 type AudienceLayoutProp = Readonly<{ children: React.ReactNode }>;
 
@@ -19,9 +21,11 @@ export default function AudienceLayout(props: AudienceLayoutProp) {
 }
 
 async function SignedInShell({ children }: AudienceLayoutProp) {
-  const { data: user } = await getMe();
+  const { data: user, error } = await getMe();
+  if (error) return <ServiceUnavailable message={error.message} />;
   const home = user && audienceFor(user);
-  if (!user || !home) redirect(Route.home);
+  if (!user) redirect(SESSION_ENDED_URL);
+  if (!home) redirect(Route.home);
   if (user.mfa_status === "ENROL" || user.mfa_status === "VERIFY") {
     redirect(Route.auth.mfa);
   }

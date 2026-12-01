@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useSaveProvider = (providerId?: number) => {
   const router = useRouter();
@@ -19,8 +20,8 @@ const useSaveProvider = (providerId?: number) => {
     setPending(true);
     setError(null);
     const { error } = providerId
-      ? await handleUpdateProvider(providerId, body)
-      : await handleCreateProvider(body);
+      ? await reach(handleUpdateProvider(providerId, body))
+      : await reach(handleCreateProvider(body));
     setPending(false);
     setError(error);
     if (error) return;

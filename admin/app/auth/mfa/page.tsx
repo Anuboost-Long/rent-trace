@@ -1,6 +1,5 @@
 import { handleGetMe } from "@/api/services/auth/serve-action";
 import { audienceFor } from "@/constants/navigation";
-import { Route } from "@/constants/web-routes";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -24,9 +23,9 @@ export default function MfaPage() {
 async function PendingMfa() {
   const { data: user } = await handleGetMe();
   const status = user!.mfa_status;
-  if (status === "NOT_REQUIRED" || status === "VERIFIED") {
-    redirect(Route.home);
-  }
   const audience = audienceFor(user!) ?? "admin";
+  if (status === "NOT_REQUIRED" || status === "VERIFIED") {
+    redirect(`/${audience}`);
+  }
   return <MfaForm status={status} destination={`/${audience}`} />;
 }

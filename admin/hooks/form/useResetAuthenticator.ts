@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useResetAuthenticator = (userId: number) => {
   const router = useRouter();
@@ -23,7 +24,9 @@ const useResetAuthenticator = (userId: number) => {
 
   const reset = async (reason: string) => {
     setPending(true);
-    const { data, error } = await handleResetAuthenticator(userId, reason);
+    const { data, error } = await reach(
+      handleResetAuthenticator(userId, reason),
+    );
     setPending(false);
     setError(error);
     if (error) return;
@@ -39,7 +42,9 @@ const useResetAuthenticator = (userId: number) => {
 
   const resend = async () => {
     setResending(true);
-    const { data, error } = await handleResendAuthenticatorNotice(userId);
+    const { data, error } = await reach(
+      handleResendAuthenticatorNotice(userId),
+    );
     setResending(false);
     setEmailSent(error ? false : data.notice_sent);
     if (!error)

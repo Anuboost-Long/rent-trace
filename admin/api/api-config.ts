@@ -176,6 +176,12 @@ export const EndPoints = {
       byEndpoint(`admin/condition-corrections/${id}/`),
     decide: (id: number, action: "approve" | "reject") =>
       byEndpoint(`admin/condition-corrections/${id}/${action}/`),
+    tenant: (tenancyId: number | string) =>
+      byEndpoint(`tenant/tenancies/${tenancyId}/condition-corrections/`),
+    tenantCancel: (tenancyId: number | string, id: number) =>
+      byEndpoint(
+        `tenant/tenancies/${tenancyId}/condition-corrections/${id}/cancel/`,
+      ),
   },
   removals: {
     list: byEndpoint("admin/removal-requests/"),
@@ -183,6 +189,15 @@ export const EndPoints = {
       byEndpoint(`admin/removal-requests/${id}/`),
     decide: (id: number, action: "approve" | "reject") =>
       byEndpoint(`admin/removal-requests/${id}/${action}/`),
+    tenant: (tenancyId: number | string) =>
+      byEndpoint(`tenant/tenancies/${tenancyId}/removal-requests/`),
+    tenantCancel: (tenancyId: number | string, id: number) =>
+      byEndpoint(
+        `tenant/tenancies/${tenancyId}/removal-requests/${id}/cancel/`,
+      ),
+  },
+  audit: {
+    list: byEndpoint("admin/audit/"),
   },
   reviewCases: {
     list: byEndpoint("admin/review-cases/"),

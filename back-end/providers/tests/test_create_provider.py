@@ -75,3 +75,15 @@ class CreateProviderTests(ProvidersApiTestCase):
     def setUp(self):
         super().setUp()
         self.tina = self.make_user("tina@example.com", "TENANT", "Tina", "Ray")
+
+    def test_a_phone_number_must_look_like_one(self):
+        self.as_user(self.lou)
+
+        for phone in ["abc", "12345", "0400 abc 123", "1" * 16]:
+            with self.subTest(phone=phone):
+                response = self.post(URL, self.details(phone_number=phone))
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("phone_number", response.data)
+        for phone in ["0400 123 456", "+61 (2) 9876-5432"]:
+            with self.subTest(phone=phone):
+                self.assertEqual(self.post(URL, self.details(phone_number=phone)).status_code, 201)

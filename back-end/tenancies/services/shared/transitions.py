@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.db.models import F
+from django.utils import timezone
 from rest_framework.exceptions import NotFound, ValidationError
 
 from properties.models import OccupancyStatus
@@ -51,6 +53,18 @@ def sync_occupancy(unit, actor):
 def current_tenants(tenancy):
     parties = TenancyParty.objects.filter(tenancy=tenancy).current().select_related("tenant")
     return list(parties.order_by("id"))
+
+
+def revoke_open_invitations(tenancy, actor, now):
+    """A closed tenancy takes no one new, so its outstanding invitation links stop working."""
+    tenancy.invitations.outstanding().update(
+        revoked_at=now, updated_by=actor, updated_at=now, row_version=F("row_version") + 1
+    )
+
+
+def has_not_started(tenancy):
+    """True on or before the start date: the tenancy has had no day of its own yet."""
+    return timezone.now().date() <= tenancy.start_date
 
 
 def release_tenants(parties, today, actor):

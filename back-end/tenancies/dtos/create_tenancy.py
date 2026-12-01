@@ -5,8 +5,12 @@ from tenancies.dtos.terms_fields import TermsFieldsDto
 
 class CreateTenancyDto(TermsFieldsDto):
     property_unit_id = serializers.IntegerField()
-    start_date = serializers.DateField()
-    end_date = serializers.DateField(required=False, allow_null=True)
+    start_date = serializers.DateField(
+        error_messages={"invalid": "Choose a start date.", "required": "Choose a start date."}
+    )
+    end_date = serializers.DateField(
+        required=False, allow_null=True, error_messages={"invalid": "Choose a valid end date."}
+    )
     notes = serializers.CharField(required=False, allow_null=True, allow_blank=True)
 
     def validate(self, attrs):

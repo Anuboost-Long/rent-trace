@@ -2,6 +2,12 @@
 
 ## Status — 17 November 2026 (phase 2: super admin acts for the landlord)
 
+**Update — 1 December 2026 (test defect D-06).** Choosing an issue photo over 10 MB now says "Photos
+can be up to 10 MB. This one is … MB." instead of greying the button out. Condition-report photos
+over 10 MB are left out with a message naming them. Source:
+`admin/hooks/form/useIssuePhotos.ts`, `admin/components/maintenance/issue-photos.tsx`,
+`admin/components/conditions/photo-picker.tsx`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 Built; **not yet walked through in a browser** (needs a signed-in super admin). 10 new back-end
 tests pass, and so do all 67 in maintenance and notifications; admin typecheck and lint pass.
 

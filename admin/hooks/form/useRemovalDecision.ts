@@ -4,6 +4,7 @@ import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { reach } from "@/utils/reach";
 
 const DONE = {
   approve: "Records hidden",
@@ -18,11 +19,8 @@ const useRemovalDecision = (id: number) => {
   const decide = async (action: "approve" | "reject", reason: string) => {
     setPending(true);
     setError(null);
-    const { error } = await handleDecideRemoval(
-      id,
-      action,
-      crypto.randomUUID(),
-      reason.trim(),
+    const { error } = await reach(
+      handleDecideRemoval(id, action, crypto.randomUUID(), reason.trim()),
     );
     setPending(false);
     setError(error);

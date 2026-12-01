@@ -22,7 +22,7 @@ export default function IssuePhotos({
   photos,
   canAdd,
 }: IssuePhotosProp) {
-  const { pending, add, remove } = useIssuePhotos(issueId);
+  const { pending, error, add, remove } = useIssuePhotos(issueId);
   const picker = useRef<HTMLInputElement>(null);
 
   if (photos.length === 0 && !canAdd) return null;
@@ -61,6 +61,11 @@ export default function IssuePhotos({
           </>
         )}
       </div>
+      {error && (
+        <p role="alert" className="mt-2 text-body-sm text-error">
+          {error.message}
+        </p>
+      )}
       {photos.length === 0 ? (
         <p className="mt-3 max-w-[65ch] text-body-sm text-fg-secondary">
           A photo of the problem helps the landlord and any tradesperson. JPEG

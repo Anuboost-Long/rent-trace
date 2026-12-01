@@ -6,6 +6,7 @@ import Button from "@/components/common/button";
 import { Route } from "@/constants/web-routes";
 import Link from "next/link";
 import { useState } from "react";
+import { reach } from "@/utils/reach";
 
 type Status = "idle" | "confirming" | "verified" | "invalid" | "retry";
 
@@ -15,7 +16,7 @@ export default function ConfirmEmail({ token }: Readonly<{ token: string }>) {
 
   async function confirm() {
     setStatus("confirming");
-    const { error } = await handleVerifyEmail(token);
+    const { error } = await reach(handleVerifyEmail(token));
     if (!error) return setStatus("verified");
     if (error.status === 400) return setStatus("invalid");
     setRetryMessage(error.message);

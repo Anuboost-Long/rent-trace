@@ -4,6 +4,7 @@ import Can from "@/components/common/can";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import { TenancyAccess } from "@/constants/tenancies";
 import useTenancyActions from "@/hooks/form/useTenancyActions";
+import { todayIso } from "@/utils/calendar";
 import type {
   TenancyAction,
   TenancyAudience,
@@ -14,6 +15,7 @@ type TenancyActionsProp = Readonly<{
   audience: TenancyAudience;
   tenancyId: number;
   status: TenancyStatus;
+  startDate: string;
 }>;
 
 const COPY: Record<
@@ -54,14 +56,22 @@ const ACTIONS_FOR: Partial<Record<TenancyStatus, TenancyAction[]>> = {
   ACTIVE: ["end"],
 };
 
+// An active tenancy has had no day of its own until the day after it starts (the same rule the
+// API uses, on UTC dates), so until then it can only be cancelled, not ended.
+function actionsFor(status: TenancyStatus, startDate: string): TenancyAction[] {
+  if (status === "ACTIVE" && todayIso() <= startDate) return ["cancel"];
+  return ACTIONS_FOR[status] ?? [];
+}
+
 export default function TenancyActions({
   audience,
   tenancyId,
   status,
+  startDate,
 }: TenancyActionsProp) {
   const { action, setAction, pending, error, confirm, cancel } =
     useTenancyActions(audience, tenancyId);
-  const available = ACTIONS_FOR[status] ?? [];
+  const available = actionsFor(status, startDate);
   if (available.length === 0) return null;
 
   return (

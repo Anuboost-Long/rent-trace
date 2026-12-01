@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { reach } from "@/utils/reach";
 
 const useCaseActions = () => {
   const router = useRouter();
@@ -17,11 +18,8 @@ const useCaseActions = () => {
   ) => {
     setPending(true);
     setError(null);
-    const { error } = await handleDecideCase(
-      id,
-      action,
-      crypto.randomUUID(),
-      reason,
+    const { error } = await reach(
+      handleDecideCase(id, action, crypto.randomUUID(), reason),
     );
     setPending(false);
     setError(error);

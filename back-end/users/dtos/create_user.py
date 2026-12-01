@@ -11,5 +11,6 @@ class CreateUserDto(serializers.Serializer):
     roles = serializers.ListField(
         child=serializers.CharField(max_length=30),
         min_length=1,
+        error_messages={"min_length": "Choose a role.", "empty": "Choose a role."},
         help_text="Role codes: one of TENANT or LANDLORD, or one or more admin roles.",
     )

@@ -1,6 +1,23 @@
+import re
+
 from rest_framework import serializers
 
 from providers.dtos.provider_property_link import ProviderPropertyLinkDto
+
+PHONE_CHARACTERS = re.compile(r"^\+?[\d\s()\-]+$")
+BAD_PHONE = (
+    "Enter a phone number using digits, spaces, +, brackets or dashes, such as 0400 123 456."
+)
+
+
+def check_phone_number(value):
+    """A phone number a tenant can dial: 6 to 15 digits, with optional + ( ) - and spaces."""
+    if not value:
+        return value
+    digits = re.sub(r"\D", "", value)
+    if not PHONE_CHARACTERS.match(value) or not 6 <= len(digits) <= 15:
+        raise serializers.ValidationError(BAD_PHONE)
+    return value.strip()
 
 
 class ProviderFieldsDto(serializers.Serializer):
@@ -9,7 +26,11 @@ class ProviderFieldsDto(serializers.Serializer):
         max_length=150, required=False, allow_null=True, allow_blank=True
     )
     phone_number = serializers.CharField(
-        max_length=30, required=False, allow_null=True, allow_blank=True
+        max_length=30,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+        validators=[check_phone_number],
     )
     email = serializers.EmailField(
         max_length=255, required=False, allow_null=True, allow_blank=True

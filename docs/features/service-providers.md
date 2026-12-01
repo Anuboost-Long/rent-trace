@@ -2,6 +2,11 @@
 
 ## Status — 16 November 2026 (property-side linking)
 
+**Update — 1 December 2026 (test defect D-02).** A tradesperson's phone number must look like one:
+digits, spaces, `+ ( ) -`, and 6 to 15 digits. Anything else gets "Enter a phone number using
+digits, spaces, +, brackets or dashes, such as 0400 123 456." Existing records are not changed.
+Source: `providers/dtos/provider_fields.py`. Tests: `providers/tests/test_create_provider.py`. Verified in a browser on 1 December 2026 (web system test retest, local database).
+
 Built and walked through in Chrome as the test landlord on 16 Nov 2026: the property page shows its
 linked tradespeople, the picker lists only saved contacts not yet linked, adding one links it,
 **Mark preferred** moves the flag, and **Unlink** keeps the contact on the landlord's list with 0
