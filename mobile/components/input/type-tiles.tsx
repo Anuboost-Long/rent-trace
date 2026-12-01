@@ -16,15 +16,15 @@ import {
 } from 'phosphor-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-const COLUMNS = 4;
 const GAP = 10;
-const TILE =
+const tileWidth = (columns: number) =>
 	(Math.min(Dimension.ScreenWidth, Dimension.ContentMaxWidth) -
 		Space.screen * 2 -
-		GAP * (COLUMNS - 1)) /
-	COLUMNS;
+		GAP * (columns - 1)) /
+	columns;
 
 const GLYPHS: Record<string, Icon> = {
+	WHOLE_PROPERTY: HouseIcon,
 	HOUSE: HouseIcon,
 	APARTMENT: BuildingsIcon,
 	TOWNHOUSE: HouseLineIcon,
@@ -40,6 +40,8 @@ type TypeTilesProp = {
 	value: string;
 	onChange: (value: string) => void;
 	errorMessage?: string;
+	/** How many tiles sit side by side. */
+	columns?: number;
 };
 
 /** Picks one kind of property from a grid of icon tiles. */
@@ -48,7 +50,8 @@ export default function TypeTiles({
 	options,
 	value,
 	onChange,
-	errorMessage
+	errorMessage,
+	columns = 4
 }: Readonly<TypeTilesProp>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
 	return (
@@ -67,7 +70,11 @@ export default function TypeTiles({
 							feedback="scale"
 							hitSlop={0}
 							onPress={() => onChange(option.value)}
-							style={[themeStyle.tile, selected && themeStyle.selected]}
+							style={[
+								themeStyle.tile,
+								{ width: tileWidth(columns) },
+								selected && themeStyle.selected
+							]}
 						>
 							<Glyph
 								size={26}
@@ -95,7 +102,6 @@ const styles = (color: ThemeColors) =>
 		label: { ...Type.footnote, color: color.TextSecondary },
 		grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
 		tile: {
-			width: TILE,
 			minHeight: 78,
 			alignItems: 'center',
 			justifyContent: 'center',

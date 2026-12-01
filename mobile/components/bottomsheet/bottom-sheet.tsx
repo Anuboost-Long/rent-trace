@@ -116,28 +116,36 @@ export default function BottomSheet({
 					>
 						<View />
 					</Touchable>
-					<GestureDetector gesture={panGesture}>
-						<Animated.View style={[themeStyle.sheet, sheetStyle]} accessibilityViewIsModal>
-							<SafeAreaView edges={['bottom']}>
-								<View style={themeStyle.handle} />
-								<View style={themeStyle.header}>
-									<Text accessibilityRole="header" style={themeStyle.title}>
-										{title}
-									</Text>
-									<Touchable accessibilityLabel="Close" onPress={dismiss} style={themeStyle.close}>
-										<X size={22} color={theme.colors.TextSecondary} />
-									</Touchable>
+					<Animated.View style={[themeStyle.sheet, sheetStyle]} accessibilityViewIsModal>
+						<SafeAreaView edges={['bottom']} style={themeStyle.safe}>
+							<GestureDetector gesture={panGesture}>
+								<View collapsable={false}>
+									<View style={themeStyle.handle} />
+									<View style={themeStyle.header}>
+										<Text accessibilityRole="header" style={themeStyle.title}>
+											{title}
+										</Text>
+										<Touchable
+											accessibilityLabel="Close"
+											onPress={dismiss}
+											style={themeStyle.close}
+										>
+											<X size={22} color={theme.colors.TextSecondary} />
+										</Touchable>
+									</View>
 								</View>
-								<ScrollView
-									contentContainerStyle={themeStyle.body}
-									keyboardShouldPersistTaps="handled"
-								>
-									{children}
-								</ScrollView>
-								{footer ? <View style={themeStyle.footer}>{footer}</View> : null}
-							</SafeAreaView>
-						</Animated.View>
-					</GestureDetector>
+							</GestureDetector>
+							<ScrollView
+								style={themeStyle.scroll}
+								contentContainerStyle={themeStyle.body}
+								keyboardShouldPersistTaps="handled"
+								showsVerticalScrollIndicator={false}
+							>
+								{children}
+							</ScrollView>
+							{footer ? <View style={themeStyle.footer}>{footer}</View> : null}
+						</SafeAreaView>
+					</Animated.View>
 				</KeyboardAvoidingView>
 			</GestureHandlerRootView>
 		</Modal>
@@ -158,6 +166,8 @@ const styles = (color: ThemeColors) =>
 			borderTopRightRadius: Radius.sheet,
 			overflow: 'hidden'
 		},
+		safe: { flexShrink: 1 },
+		scroll: { flexGrow: 0, flexShrink: 1 },
 		handle: {
 			alignSelf: 'center',
 			width: 36,

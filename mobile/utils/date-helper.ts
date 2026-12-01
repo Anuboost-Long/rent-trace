@@ -29,3 +29,14 @@ export const addMonths = (iso: string, months: number) => {
 
 export const firstOfNextMonth = (now = new Date()) =>
 	toIso(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+
+/** For example "Tue, 1 Dec 2026". */
+export const formatLongDate = (iso: string) => {
+	const [year, month, day] = iso.split('-').map(Number);
+	return new Date(year, month - 1, day).toLocaleDateString('en-AU', {
+		weekday: 'short',
+		day: 'numeric',
+		month: 'short',
+		year: 'numeric'
+	});
+};

@@ -14,6 +14,7 @@ import IconTile from '@/components/common/icon-tile';
 import SectionTitle from '@/components/common/section-title';
 import SegmentedControl from '@/components/common/segmented-control';
 import StatusPill from '@/components/common/status-pill';
+import DateField from '@/components/input/date-field';
 import LabelInput from '@/components/input/label-input';
 import {
 	OccupancyLabel,
@@ -107,8 +108,8 @@ export default function TenancyForm({
 	const submit = async () => {
 		const missing = {
 			unit: editing || chosenUnitId ? '' : 'Choose the unit being rented.',
-			start_date: DATE.test(start.trim()) ? '' : 'Use the format 2026-12-31.',
-			end_date: !end.trim() || DATE.test(end.trim()) ? '' : 'Use the format 2026-12-31.',
+			start_date: startReady ? '' : 'Choose the start date.',
+			end_date: !end.trim() || DATE.test(end.trim()) ? '' : 'Choose the end date again.',
 			rent_amount:
 				!rentShown.trim() || MONEY.test(rentShown.trim())
 					? ''
@@ -228,13 +229,11 @@ export default function TenancyForm({
 
 			<View style={styles.group}>
 				<SectionTitle title="Dates" />
-				<LabelInput
+				<DateField
 					label="Start date"
 					value={start}
-					onChangeText={clear(setStart)}
+					onChange={clear(setStart)}
 					errorMessage={errors.start_date}
-					helperText="Type it as year-month-day, or use a shortcut."
-					keyboardType="numbers-and-punctuation"
 				/>
 				<FadingScroll>
 					<Chip
@@ -253,13 +252,15 @@ export default function TenancyForm({
 						onPress={() => setStart(firstOfNextMonth())}
 					/>
 				</FadingScroll>
-				<LabelInput
+				<DateField
 					label="End date (optional)"
 					value={end}
-					onChangeText={clear(setEnd)}
+					onChange={clear(setEnd)}
 					errorMessage={errors.end_date}
 					helperText="Leave empty for a lease with no end date."
-					keyboardType="numbers-and-punctuation"
+					minDate={startReady ? addDays(start.trim(), 1) : null}
+					placeholder="No end date"
+					clearable
 				/>
 				<FadingScroll>
 					{leaseLengths.map((length) => (
