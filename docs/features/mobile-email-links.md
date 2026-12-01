@@ -4,7 +4,7 @@
 
 Built. Seen in Chrome against a throwaway copy of the database: a guest opening an invitation link, logging in and coming back to it, declining it (the sender got the notification), a password reset from a link, the same reset link refused the second time, and an expired verification link. 184 tenancy tests pass, including the new decline tests.
 
-**Not exercised:** the Decline button on the Tenancy tab card; creating an account from the invitation (the role step is skipped); the happy path of verify email; Accept from the new screen; the "Open in the app" button on the web pages (type-checked and linted only); anything on a phone. Opening a link from an email in the app needs a build and, for tapping the https link directly, the web domain set up for universal links.
+**Not exercised:** the Decline button on the Tenancy tab card; creating an account from the invitation (the role step is skipped); the happy path of verify email; Accept from the new screen; the "Open in the app" button and the new Decline button on the web accept page (both type-checked and linted only, not opened in a browser); anything on a phone. Opening a link from an email in the app needs a build and, for tapping the https link directly, the web domain set up for universal links.
 
 ## Goal
 
@@ -26,11 +26,10 @@ A tenant invited by email can join a tenancy from their phone: tap the link, cre
 
 - Back end: `back-end/tenancies/services/decline_invitation.py`, `tenant_views.py`, `tenant_urls.py`, `models.py` (`invitee_declined_at`), `tests/test_decline_invitation.py`; `notifications/models.py` (new kind)
 - Mobile: `mobile/app/(main)/invitations/accept.tsx`, `mobile/app/(auth)/verify-email.tsx`, `mobile/app/(auth)/reset-password.tsx`, `mobile/utils/pending-invitation.ts`, `mobile/hooks/usePendingInvitation.ts`, `mobile/components/app/invitation-card.tsx`
-- Web: `admin/components/common/open-in-app.tsx` on the verify-email, reset-password and invitations/accept pages
+- Web: `admin/components/common/open-in-app.tsx` on the verify-email, reset-password and invitations/accept pages; the Decline button and confirmation on `admin/app/(app)/invitations/accept/accept-invitation.tsx` (`hooks/form/useAcceptInvitation.ts`, `handleDeclineInvitation` in `api/services/tenancies/serve-action.ts`)
 
 ## Not done
 
 - Universal links and Android app links: the web app must be hosted and serve `/.well-known/apple-app-site-association` and `/.well-known/assetlinks.json`, and the app needs `associatedDomains` and intent filters for that host.
-- The web accept page has no Decline button.
 - Not run on a phone.
 - A guest cannot preview an invitation before signing in (the preview needs a tenant account), so the app cannot prefill the sign-up email.

@@ -120,6 +120,19 @@ export const handleAcceptInvitation = async (token: string) => {
   }
 };
 
+export const handleDeclineInvitation = async (token: string) => {
+  try {
+    const data = await ApiServiceServer<MyInvitation>({
+      url: EndPoints.tenant_invitations.decline,
+      method: "POST",
+      data: { token },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handlePreviewInvitation = async (token: string) => {
   try {
     const data = await ApiServiceServer<MyInvitation>({
