@@ -27,7 +27,7 @@ export default function TabBar({ state, descriptors, emitter, navigateToTab }: B
 	const items = routes.map((route) => {
 		const { options } = descriptors[route.key];
 		const focused = state.routes[state.index].key === route.key;
-		const color = focused ? theme.colors.Primary : theme.colors.TextSecondary;
+		const color = focused ? theme.colors.Primary : theme.colors.Text;
 		const label = options.title ?? route.name;
 		const onPress = () => {
 			const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -62,6 +62,7 @@ export default function TabBar({ state, descriptors, emitter, navigateToTab }: B
 				{glass ? (
 					<GlassView
 						glassEffectStyle="regular"
+						tintColor={theme.isDark ? 'rgba(14,26,46,0.66)' : 'rgba(255,255,255,0.62)'}
 						isInteractive
 						colorScheme={theme.isDark ? 'dark' : 'light'}
 						style={themeStyle.bar}
