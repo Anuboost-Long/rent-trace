@@ -49,7 +49,7 @@ People can browse as guests, and log in or create a tenant or landlord account o
 
 ## Not done
 
-- Sign up from an invitation link, the verification and reset links opening in the app, and two-step (authenticator code) sign-in.
+- Sign up from an invitation link, and the verification and reset links opening in the app. Two-step sign-in is admin-only, so it is not needed on mobile.
 - Verify the refreshed log-in screen on a phone-width viewport, including light and dark themes, keyboard avoidance, field errors and the
   footer actions.
 
