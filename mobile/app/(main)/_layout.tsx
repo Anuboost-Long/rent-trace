@@ -20,7 +20,10 @@ export default function MainLayout() {
 				name={ScreenName.Main.listing_screen}
 				options={{ title: 'Rental', headerTransparent: true }}
 			/>
-			<Stack.Screen name={ScreenName.Main.tenancy_screen} options={{ title: 'Tenancy' }} />
+			<Stack.Screen
+				name={ScreenName.Main.tenancy_screen}
+				options={{ title: 'Tenancy', headerTransparent: true }}
+			/>
 			<Stack.Screen
 				name={ScreenName.Main.notifications_screen}
 				options={{ title: 'Notifications' }}

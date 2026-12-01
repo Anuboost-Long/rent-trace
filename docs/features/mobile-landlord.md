@@ -81,3 +81,7 @@ Redesigned so the choices are visible, not typed.
 - **Repairs in the report:** how many repairs are open, a bar for each of the last 8 weeks showing how many were reported, and the open repairs by kind (the top four). Each property row also shows its open repairs, and a Ready to start chip when a tenancy there has a tenant but has not been started.
 - **Recent updates in the report:** the latest notifications. The web's "recent actions" feed is admin-only (the API returns none for landlords), so this is the landlord's equivalent.
 - **Not done:** the report does not chart rent over time, because RentTrace keeps no payment history; occupancy counts only units marked Occupied, which is why a started tenancy is what turns a unit occupied.
+
+## Landlord tenancy detail
+
+A photo hero (the property's cover photo, behind the status bar with a floating back button) shows the status, the property, the unit and the dates. Under it, a strip with rent, bond and the lease (days left, ongoing, or days until it starts) and an action row: Edit terms plus one action for the stage. A draft with a tenant says Start tenancy, a draft with none says Invite a tenant, and a current or finished tenancy has Edit terms only. The People tab shows a badge for invitations waiting and Condition shows one for reports to review. Tenants are listed with their initials. Ending and cancelling live in a Manage list at the bottom of Overview. Source: `app/(main)/landlord-tenancy/[id].tsx`. Seen in the browser.

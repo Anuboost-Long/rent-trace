@@ -19,11 +19,13 @@ import Banner from '@/components/common/banner';
 import { Confirm } from '@/components/common/confirm';
 import Container from '@/components/common/container';
 import EmptyState from '@/components/common/empty-state';
+import HeroBanner from '@/components/common/hero-banner';
 import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import SectionTitle from '@/components/common/section-title';
 import StatusPill from '@/components/common/status-pill';
 import TabSwitcher, { TabItem } from '@/components/common/tab-switcher';
+import { HeroInk, HeroProgress } from '@/components/home/hero-card';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
 import { Dimension, Radius, Space } from '@/constants/dimension';
 import { UnitTypeLabel } from '@/constants/resources/listing-resource';
@@ -37,11 +39,12 @@ import {
 	TenancyStatusLabel,
 	TenancyStatusTone,
 	formatMoney,
-	formatRent
+	rentPeriod
 } from '@/constants/resources/tenancy-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
+import { daysUntil } from '@/utils/rent-helper';
 import { TimeHelper } from '@/utils/time-helper';
 import { useLocalSearchParams } from 'expo-router';
 import { useAtomValue } from 'jotai';
@@ -159,7 +162,7 @@ export default function TenancyDetailScreen() {
 
 	if (!item && !tenancy.loaded) {
 		return (
-			<Container edges={['bottom']}>
+			<Container edges={['top', 'bottom']}>
 				<SkeletonBlock height={180} radius={Radius.card} />
 				<SkeletonBlock height={140} radius={Radius.card} />
 			</Container>
@@ -168,7 +171,7 @@ export default function TenancyDetailScreen() {
 
 	if (!item) {
 		return (
-			<Container edges={['bottom']}>
+			<Container edges={['top', 'bottom']}>
 				<EmptyState
 					icon={MagnifyingGlassIcon}
 					title="This tenancy isn't available"
@@ -179,11 +182,54 @@ export default function TenancyDetailScreen() {
 	}
 
 	const history = (detail?.term_history ?? []).filter((change) => changedTerms(change).length > 0);
+	const name = item.property.name ?? item.property.address_line_1;
+	const daysLeft = daysUntil(item.end_date);
+	const { current: month, total } = TimeHelper.monthsBetween(item.start_date, item.end_date);
+	const leaseLine = !item.end_date
+		? `Ongoing since ${TimeHelper.formatDate(item.start_date)}`
+		: daysLeft !== null && daysLeft < 0
+			? `Ended ${TimeHelper.formatDate(item.end_date)}`
+			: `Month ${Math.min(month, total ?? month)} of ${total} · ${daysLeft} days left`;
 
 	return (
 		<Container edges={['bottom']} onRefresh={refresh} refreshing={refreshing}>
 			{tenancy.error ? (
 				<Banner title={tenancy.error} actionLabel="Try again" onAction={loadAll} />
+			) : null}
+
+			<HeroBanner>
+				<StatusPill label={TenancyStatusLabel[item.status]} tone={TenancyStatusTone[item.status]} />
+				<Text accessibilityRole="header" style={themeStyle.heroTitle} numberOfLines={2}>
+					{name}
+				</Text>
+				<Text style={themeStyle.heroMeta} numberOfLines={1}>
+					{`${item.unit.name} · ${item.property.suburb} ${item.property.state} ${item.property.postcode}`}
+				</Text>
+				{item.end_date ? (
+					<HeroProgress fraction={TimeHelper.progress(item.start_date, item.end_date)} />
+				) : null}
+				<Text style={themeStyle.heroMeta}>{leaseLine}</Text>
+			</HeroBanner>
+
+			<View style={themeStyle.facts}>
+				<View style={themeStyle.fact}>
+					<Text style={themeStyle.factBig}>{formatMoney(item.rent_amount)}</Text>
+					<Text style={themeStyle.factSmall}>
+						{item.rent_amount ? `Rent per ${rentPeriod(item.rent_frequency)}` : 'Rent'}
+					</Text>
+				</View>
+				<View style={themeStyle.fact}>
+					<Text style={themeStyle.factBig}>{formatMoney(item.bond_amount)}</Text>
+					<Text style={themeStyle.factSmall}>Bond</Text>
+				</View>
+				<View style={themeStyle.fact}>
+					<Text style={themeStyle.factBig}>{item.people_count}</Text>
+					<Text style={themeStyle.factSmall}>{item.people_count === 1 ? 'Person' : 'People'}</Text>
+				</View>
+			</View>
+
+			{item.status === 'ACTIVE' && current ? (
+				<Button label="Report an issue" icon={WrenchIcon} onPress={() => setDialog('issue')} />
 			) : null}
 
 			{detail?.pending_change ? (
@@ -212,72 +258,35 @@ export default function TenancyDetailScreen() {
 					<View key={page.value} style={[themeStyle.page, { width: pageWidth }]}>
 						{page.value === 'overview' ? (
 							<View style={themeStyle.pane}>
-								{item.status === 'ACTIVE' && current ? (
-									<Button
-										label="Report an issue"
-										variant="tonal"
-										icon={WrenchIcon}
-										onPress={() => setDialog('issue')}
-									/>
-								) : null}
-
-								<View style={themeStyle.homeOverview}>
-									<StatusPill
-										label={TenancyStatusLabel[item.status]}
-										tone={TenancyStatusTone[item.status]}
-									/>
-									<Text style={themeStyle.eyebrow}>YOUR HOME</Text>
-									<Text style={themeStyle.homeTitle}>{item.unit.name}</Text>
-									<Text style={themeStyle.homeMeta}>
-										{UnitTypeLabel[item.unit.unit_type] ?? item.unit.unit_type}
-									</Text>
-									<Text style={themeStyle.address}>
-										{[
+								<ListGroup title="Your home">
+									<ListRow
+										title="Address"
+										subtitle={[
 											item.property.address_line_1,
 											item.property.address_line_2,
 											`${item.property.suburb} ${item.property.state} ${item.property.postcode}`
 										]
 											.filter(Boolean)
 											.join('\n')}
-									</Text>
-									{item.unit.description ? (
-										<Text style={themeStyle.description}>{item.unit.description}</Text>
-									) : null}
-									<Text
-										style={themeStyle.landlord}
-									>{`Managed by ${item.landlord ?? 'your landlord'}`}</Text>
-								</View>
+									/>
+									<ListRow
+										title="Kind of place"
+										value={UnitTypeLabel[item.unit.unit_type] ?? item.unit.unit_type}
+									/>
+									<ListRow title="Managed by" value={item.landlord ?? 'Your landlord'} />
+									<ListRow title="Started" value={TimeHelper.formatDate(item.start_date)} />
+									<ListRow
+										title={item.end_date ? 'Ends' : 'Term'}
+										value={item.end_date ? TimeHelper.formatDate(item.end_date) : 'Ongoing'}
+									/>
+									<ListRow title="Reference" value={item.reference_no} />
+								</ListGroup>
 
-								<View style={themeStyle.agreement}>
-									<Text style={themeStyle.eyebrow}>AGREEMENT</Text>
-									<View style={themeStyle.agreementGrid}>
-										<View style={themeStyle.agreementFact}>
-											<Text style={themeStyle.factLabel}>RENT</Text>
-											<Text style={themeStyle.rent}>
-												{formatRent(item.rent_amount, item.rent_frequency)}
-											</Text>
-										</View>
-										<View style={themeStyle.agreementFact}>
-											<Text style={themeStyle.factLabel}>BOND</Text>
-											<Text style={themeStyle.factValue}>{formatMoney(item.bond_amount)}</Text>
-										</View>
-										<View style={themeStyle.agreementFact}>
-											<Text style={themeStyle.factLabel}>STARTED</Text>
-											<Text style={themeStyle.factValue}>
-												{TimeHelper.formatDate(item.start_date)}
-											</Text>
-										</View>
-										<View style={themeStyle.agreementFact}>
-											<Text style={themeStyle.factLabel}>{item.end_date ? 'ENDS' : 'TERM'}</Text>
-											<Text style={themeStyle.factValue}>
-												{item.end_date ? TimeHelper.formatDate(item.end_date) : 'Ongoing'}
-											</Text>
-										</View>
-									</View>
-									<Text
-										style={themeStyle.reference}
-									>{`Reference ${item.reference_no} · Joined ${TimeHelper.formatDate(item.joined_at)}`}</Text>
-								</View>
+								{item.unit.description ? (
+									<ListGroup title="About the place">
+										<ListRow title={item.unit.description} titleLines={0} />
+									</ListGroup>
+								) : null}
 
 								{history.length > 0 ? (
 									<ListGroup title="Rent and bond history">
@@ -533,6 +542,19 @@ export default function TenancyDetailScreen() {
 
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
+		heroTitle: { ...Type.largeTitle, color: HeroInk.primary },
+		heroMeta: { ...Type.callout, color: HeroInk.secondary },
+		facts: {
+			flexDirection: 'row',
+			borderRadius: Radius.card,
+			backgroundColor: color.Surface,
+			borderWidth: StyleSheet.hairlineWidth,
+			borderColor: color.Border,
+			paddingVertical: 16
+		},
+		fact: { flex: 1, alignItems: 'center', gap: 2 },
+		factBig: { ...Type.title, color: color.Text },
+		factSmall: { ...Type.caption, color: color.TextSecondary },
 		homeOverview: { gap: 6, paddingHorizontal: 4 },
 		eyebrow: {
 			...Type.caption,

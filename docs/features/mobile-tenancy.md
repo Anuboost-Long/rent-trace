@@ -34,3 +34,9 @@ A tenant sees every tenancy they are in, and opens one to see: where, how long, 
 
 - Opening an invitation from an email link (needs link configuration), and declining an invitation (the API only accepts).
 - A landlord's view of any of this (phases 4 and 5).
+
+## Tenancy detail redesign (1 December 2026)
+
+- **Tenant screen:** a gradient hero (no photo is available to tenants) with the status, name, unit and address and the lease progress ("Month 2 of 12 · 40 days left", or "Ongoing since ..."); a strip with rent, bond and how many people live there; Report an issue as the one primary action when the tenancy is current; then the rent or bond change panel when one is waiting; then the same swipeable tabs. The Overview tab now holds a Your home list (address, kind of place, who manages it, start, end, reference) and the rent and bond history. Source: `app/(main)/tenancy/[id].tsx`, `components/common/hero-banner.tsx`.
+- **Landlord screen:** see [Mobile landlord](mobile-landlord.md): a photo hero, the same strip, one action that depends on the stage, tab badges, and End and Cancel in a Manage group.
+- Both screens run up behind the status bar with a floating back button. Seen in the browser; not on a phone.
