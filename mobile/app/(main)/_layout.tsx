@@ -40,7 +40,10 @@ export default function MainLayout() {
 				name={ScreenName.Main.requests_screen}
 				options={{ title: 'Contact requests' }}
 			/>
-			<Stack.Screen name={ScreenName.Main.property_screen} options={{ title: 'Property' }} />
+			<Stack.Screen
+				name={ScreenName.Main.property_screen}
+				options={{ title: 'Property', headerTransparent: true }}
+			/>
 			<Stack.Screen
 				name={ScreenName.Main.property_new_screen}
 				options={{ title: 'New property' }}

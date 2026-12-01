@@ -23,20 +23,29 @@ const MONEY = /^\d+(\.\d{1,2})?$/;
 
 type TenancyFormProp = {
 	tenancy?: LandlordTenancyDetail | null;
+	/** Starts the form on this property, for example when it is opened from the property's own screen. */
+	initialPropertyId?: number;
 	submitLabel: string;
 	onSubmit: (body: Record<string, string | number | null>) => Promise<unknown>;
 };
 
-export default function TenancyForm({ tenancy, submitLabel, onSubmit }: Readonly<TenancyFormProp>) {
+export default function TenancyForm({
+	tenancy,
+	initialPropertyId,
+	submitLabel,
+	onSubmit
+}: Readonly<TenancyFormProp>) {
 	const editing = Boolean(tenancy);
 	const properties = useAtomValue(LandlordPropertiesAtom);
 	const { detail } = useAtomValue(LandlordPropertyAtom);
-	const [propertyId, setPropertyId] = useState('');
+	const [propertyId, setPropertyId] = useState(initialPropertyId ? String(initialPropertyId) : '');
 	const [unitId, setUnitId] = useState('');
 	const [start, setStart] = useState(tenancy?.start_date ?? '');
 	const [end, setEnd] = useState(tenancy?.end_date ?? '');
-	const [rent, setRent] = useState(tenancy?.rent_amount ?? '');
-	const [frequency, setFrequency] = useState(tenancy?.rent_frequency ?? 'WEEKLY');
+	const [rent, setRent] = useState<string | null>(tenancy ? (tenancy.rent_amount ?? '') : null);
+	const [frequency, setFrequency] = useState<string | null>(
+		tenancy ? (tenancy.rent_frequency ?? 'WEEKLY') : null
+	);
 	const [bond, setBond] = useState(tenancy?.bond_amount ?? '');
 	const [notes, setNotes] = useState(tenancy?.notes ?? '');
 	const [errors, setErrors] = useState<Record<string, string>>({});
@@ -44,6 +53,10 @@ export default function TenancyForm({ tenancy, submitLabel, onSubmit }: Readonly
 	useEffect(() => {
 		if (!editing && properties.items.length === 0) void handleGetLandlordProperties({});
 	}, [editing, properties.items.length]);
+
+	useEffect(() => {
+		if (initialPropertyId) void handleGetLandlordProperty(initialPropertyId);
+	}, [initialPropertyId]);
 
 	const chooseProperty = (value: string) => {
 		setPropertyId(value);
@@ -53,12 +66,15 @@ export default function TenancyForm({ tenancy, submitLabel, onSubmit }: Readonly
 	};
 
 	const units = detail && String(detail.id) === propertyId ? detail.units : [];
+	const chosenUnitId = unitId || (units.length === 1 ? String(units[0].id) : '');
+	const chosenUnit = units.find((entry) => String(entry.id) === chosenUnitId);
+	const rentShown = rent ?? chosenUnit?.rent_amount ?? '';
+	const frequencyShown = frequency ?? chosenUnit?.rent_frequency ?? 'WEEKLY';
 	const chooseUnit = (value: string) => {
 		setUnitId(value);
+		setRent(null);
+		setFrequency(null);
 		setErrors({});
-		const unit = units.find((entry) => String(entry.id) === value);
-		if (unit?.rent_amount && !rent) setRent(unit.rent_amount);
-		if (unit?.rent_frequency) setFrequency(unit.rent_frequency);
 	};
 
 	const clear = (setter: (value: string) => void) => (value: string) => {
@@ -68,20 +84,22 @@ export default function TenancyForm({ tenancy, submitLabel, onSubmit }: Readonly
 
 	const submit = async () => {
 		const missing = {
-			unit: editing || unitId ? '' : 'Choose the unit being rented.',
+			unit: editing || chosenUnitId ? '' : 'Choose the unit being rented.',
 			start_date: DATE.test(start.trim()) ? '' : 'Use the format 2026-12-31.',
 			end_date: !end.trim() || DATE.test(end.trim()) ? '' : 'Use the format 2026-12-31.',
 			rent_amount:
-				!rent.trim() || MONEY.test(rent.trim()) ? '' : 'Enter an amount like 650 or 650.50.',
+				!rentShown.trim() || MONEY.test(rentShown.trim())
+					? ''
+					: 'Enter an amount like 650 or 650.50.',
 			bond_amount: !bond.trim() || MONEY.test(bond.trim()) ? '' : 'Enter an amount like 2600.'
 		};
 		if (Object.values(missing).some(Boolean)) return setErrors(missing);
 		const body = {
-			...(editing ? {} : { property_unit_id: Number(unitId) }),
+			...(editing ? {} : { property_unit_id: Number(chosenUnitId) }),
 			start_date: start.trim(),
 			end_date: end.trim() || null,
-			rent_amount: rent.trim() || null,
-			rent_frequency: rent.trim() ? frequency : null,
+			rent_amount: rentShown.trim() || null,
+			rent_frequency: rentShown.trim() ? frequencyShown : null,
 			bond_amount: bond.trim() || null,
 			notes: notes.trim() || null
 		};
@@ -126,7 +144,7 @@ export default function TenancyForm({ tenancy, submitLabel, onSubmit }: Readonly
 									value: String(unit.id),
 									label: unit.name
 								}))}
-								value={unitId}
+								value={chosenUnitId}
 								onChange={chooseUnit}
 								errorMessage={errors.unit ?? errors.property_unit_id}
 							/>
@@ -160,7 +178,7 @@ export default function TenancyForm({ tenancy, submitLabel, onSubmit }: Readonly
 				<SectionTitle title="Rent and bond" />
 				<LabelInput
 					label="Rent (optional)"
-					value={rent}
+					value={rentShown}
 					onChangeText={clear(setRent)}
 					errorMessage={errors.rent_amount}
 					keyboardType="decimal-pad"
@@ -168,7 +186,7 @@ export default function TenancyForm({ tenancy, submitLabel, onSubmit }: Readonly
 				<ChipField
 					label="Rent is paid"
 					options={options(RentFrequencyLabel)}
-					value={frequency}
+					value={frequencyShown}
 					onChange={clear(setFrequency)}
 					errorMessage={errors.rent_frequency}
 				/>

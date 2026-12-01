@@ -63,6 +63,7 @@ import {
 } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type TabKey = 'overview' | 'units' | 'files';
 const TABS: TabItem<TabKey>[] = [
@@ -80,12 +81,14 @@ const LANDLORD_LISTING = [
 ].map((value) => ({ value, label: ListingStatusLabel[value] }));
 const ADMIN_ONLY = ['SUSPENDED', 'ARCHIVED'];
 const GRID = 3;
+const HERO_HEIGHT = 300;
 const GAP = 8;
 
 export default function PropertyDetailScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const propertyId = Number(id);
 	const { themeStyle } = useThemeStyle(styles);
+	const { top } = useSafeAreaInsets();
 	const { detail, loading, error: loadError } = useAtomValue(LandlordPropertyAtom);
 	const property = detail?.id === propertyId ? detail : null;
 	const [tab, setTab] = useState<TabKey>('overview');
@@ -101,7 +104,7 @@ export default function PropertyDetailScreen() {
 
 	if (!property) {
 		return (
-			<Container edges={['bottom']}>
+			<Container edges={['top', 'bottom']}>
 				{loadError ? (
 					<Banner
 						title={loadError}
@@ -175,7 +178,7 @@ export default function PropertyDetailScreen() {
 			onRefresh={() => handleGetLandlordProperty(propertyId)}
 			refreshing={loading}
 		>
-			<View style={themeStyle.hero}>
+			<View style={[themeStyle.hero, { height: HERO_HEIGHT + top }]}>
 				<PropertyPhoto
 					propertyId={propertyId}
 					file={coverOf(property.files)}
@@ -187,7 +190,7 @@ export default function PropertyDetailScreen() {
 						accessibilityLabel={`${photos.length} photos, open files`}
 						feedback="scale"
 						onPress={() => setTab('files')}
-						style={themeStyle.photoCount}
+						style={[themeStyle.photoCount, { top: top + 12 }]}
 					>
 						<ImagesIcon size={16} color="#FFFFFF" weight="fill" />
 						<Text
@@ -255,7 +258,12 @@ export default function PropertyDetailScreen() {
 					label="New tenancy"
 					icon={KeyIcon}
 					buttonStyle={themeStyle.action}
-					onPress={() => NavigationHelper.push({ pathname: ScreenRoutes.Main.tenancy_new_screen })}
+					onPress={() =>
+						NavigationHelper.push({
+							pathname: ScreenRoutes.Main.tenancy_new_screen,
+							params: { propertyId: String(propertyId) }
+						})
+					}
 				/>
 			</View>
 
@@ -511,7 +519,6 @@ export default function PropertyDetailScreen() {
 const styles = (color: ThemeColors) =>
 	StyleSheet.create({
 		hero: {
-			height: 300,
 			marginHorizontal: -Space.screen,
 			marginTop: -12,
 			justifyContent: 'flex-end',
