@@ -90,6 +90,7 @@ export default function LandlordHome() {
 
 	return (
 		<Container
+			edges={['top']}
 			underTabBar
 			onRefresh={() => loadEverything(setReportsToReview)}
 			refreshing={overview.loading}

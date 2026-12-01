@@ -48,7 +48,7 @@ export default function TenantHome() {
 
 	if (!home && tenancy.loaded && tenancy.invitations.length === 0) {
 		return (
-			<Container underTabBar onRefresh={refresh} refreshing={refreshing}>
+			<Container edges={['top']} underTabBar onRefresh={refresh} refreshing={refreshing}>
 				<HomeGreeting />
 				<EmptyState
 					icon={KeyIcon}
@@ -62,7 +62,7 @@ export default function TenantHome() {
 	}
 
 	return (
-		<Container underTabBar onRefresh={refresh} refreshing={refreshing}>
+		<Container edges={['top']} underTabBar onRefresh={refresh} refreshing={refreshing}>
 			<HomeGreeting />
 
 			{home ? (
