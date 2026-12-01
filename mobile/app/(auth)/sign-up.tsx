@@ -17,8 +17,8 @@ import { KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View } from 
 
 export default function SignUpScreen() {
 	const { themeStyle } = useThemeStyle(styles);
-	const { redirect } = useLocalSearchParams<{ redirect?: string }>();
-	const form = useSignUpForm();
+	const { redirect, invited } = useLocalSearchParams<{ redirect?: string; invited?: string }>();
+	const form = useSignUpForm(invited === '1');
 	const goToLogin = () =>
 		NavigationHelper.replace({
 			pathname: ScreenRoutes.Auth.login_screen,
@@ -70,9 +70,11 @@ export default function SignUpScreen() {
 					<Text
 						style={themeStyle.roleText}
 					>{`Signing up as a ${form.role === 'TENANT' ? 'tenant' : 'landlord'}`}</Text>
-					<Touchable accessibilityRole="link" onPress={form.goToRole} style={themeStyle.link}>
-						<Text style={themeStyle.linkLabel}>Change</Text>
-					</Touchable>
+					{invited === '1' ? null : (
+						<Touchable accessibilityRole="link" onPress={form.goToRole} style={themeStyle.link}>
+							<Text style={themeStyle.linkLabel}>Change</Text>
+						</Touchable>
+					)}
 				</View>
 				{form.failure && !Object.values(form.errors).some(Boolean) ? (
 					<Banner title={form.failure} />

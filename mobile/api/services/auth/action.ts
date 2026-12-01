@@ -169,3 +169,23 @@ export const handleAuthResendVerification = async (email: string) => {
 
 export const handleAuthOnboarding = async (body: OnboardingBody) =>
 	saveProfileFrom(await ApiService({ url: EndPoints.auth_onboarding, method: 'POST', data: body }));
+
+export const handleAuthVerifyEmail = async (token: string) => {
+	const result = await ApiService({
+		url: EndPoints.auth_verify_email,
+		method: 'POST',
+		data: { token },
+		authorized: false
+	});
+	return isException(result) ? result : null;
+};
+
+export const handleAuthResetPassword = async (token: string, newPassword: string) => {
+	const result = await ApiService({
+		url: EndPoints.auth_reset_password,
+		method: 'POST',
+		data: { token, new_password: newPassword, sign_out_other_devices: true },
+		authorized: false
+	});
+	return isException(result) ? result : null;
+};

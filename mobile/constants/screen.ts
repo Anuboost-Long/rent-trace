@@ -5,7 +5,9 @@ export const ScreenName = {
 		login_screen: 'login',
 		sign_up_screen: 'sign-up',
 		onboarding_screen: 'onboarding',
-		forgot_password_screen: 'forgot-password'
+		forgot_password_screen: 'forgot-password',
+		verify_email_screen: 'verify-email',
+		reset_password_screen: 'reset-password'
 	},
 	Tab: {
 		index: '(tabs)',
@@ -29,6 +31,7 @@ export const ScreenName = {
 		tenancy_edit_screen: 'tenancy-edit/[id]',
 		landlord_tenancy_screen: 'landlord-tenancy/[id]',
 		landlord_requests_screen: 'landlord-requests',
+		invitation_accept_screen: 'invitations/accept',
 		providers_screen: 'providers',
 		portfolio_screen: 'portfolio',
 		provider_new_screen: 'provider/new',
@@ -75,6 +78,7 @@ export const ScreenRoutes = {
 		portfolio_screen: '/portfolio',
 		provider_new_screen: '/provider/new',
 		provider: (id: number) => `/provider/${id}`,
+		invitation_accept_screen: '/invitations/accept',
 		notifications_screen: '/notifications',
 		requests_screen: '/requests',
 		edit_profile_screen: '/edit-profile',

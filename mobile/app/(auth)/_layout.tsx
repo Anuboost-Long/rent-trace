@@ -23,6 +23,14 @@ export default function AuthLayout() {
 				name={ScreenName.Auth.forgot_password_screen}
 				options={{ title: 'Reset password' }}
 			/>
+			<Stack.Screen
+				name={ScreenName.Auth.verify_email_screen}
+				options={{ title: 'Verify email' }}
+			/>
+			<Stack.Screen
+				name={ScreenName.Auth.reset_password_screen}
+				options={{ title: 'New password' }}
+			/>
 		</Stack>
 	);
 }

@@ -1,9 +1,10 @@
 import { Invitation } from '@/@types/tenancy/type';
 import { isException } from '@/api/api-helper';
-import { handleAcceptInvitation } from '@/api/services/tenancy/action';
+import { handleAcceptInvitation, handleDeclineInvitation } from '@/api/services/tenancy/action';
 import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
 import Card from '@/components/common/card';
+import { Confirm } from '@/components/common/confirm';
 import IconTile from '@/components/common/icon-tile';
 import StatusPill from '@/components/common/status-pill';
 import { Permission } from '@/constants/permissions';
@@ -31,6 +32,18 @@ export default function InvitationCard({ invitation }: Readonly<{ invitation: In
 		if (result && isException(result)) setError(ErrorMessage(result).title);
 	};
 
+	const decline = () =>
+		Confirm.show({
+			title: 'Decline this invitation?',
+			message: `${invitation.invited_by ?? 'The sender'} is told you said no. They can invite you again.`,
+			confirmLabel: 'Decline',
+			tone: 'danger',
+			onConfirm: async () => {
+				const result = await handleDeclineInvitation(invitation.id);
+				if (result && isException(result)) setError(ErrorMessage(result).title);
+			}
+		});
+
 	return (
 		<Card>
 			<View style={themeStyle.top}>
@@ -53,10 +66,16 @@ export default function InvitationCard({ invitation }: Readonly<{ invitation: In
 			{error ? <Banner title={error} /> : null}
 			{canAccept ? (
 				mayAccept ? (
-					<Button label="Accept invitation" onPress={accept} />
+					<>
+						<Button label="Accept invitation" onPress={accept} />
+						<Button label="Decline" variant="quiet" onPress={decline} />
+					</>
 				) : null
 			) : (
-				<StatusPill label="You accepted. Waiting for the landlord" tone="warning" />
+				<>
+					<StatusPill label="You accepted. Waiting for the landlord" tone="warning" />
+					<Button label="Decline instead" variant="quiet" onPress={decline} />
+				</>
 			)}
 		</Card>
 	);

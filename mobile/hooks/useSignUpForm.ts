@@ -9,8 +9,8 @@ export type SignUpStep = 'role' | 'details' | 'verify';
 
 const RESEND_WAIT_SECONDS = 30;
 
-export default function useSignUpForm() {
-	const [step, setStep] = useState<SignUpStep>('role');
+export default function useSignUpForm(invitedAsTenant = false) {
+	const [step, setStep] = useState<SignUpStep>(invitedAsTenant ? 'details' : 'role');
 	const [role, setRole] = useState<Role>('TENANT');
 	const [first, setFirst] = useState('');
 	const [last, setLast] = useState('');

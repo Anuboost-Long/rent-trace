@@ -40,6 +40,10 @@ export default function MainLayout() {
 				options={{ title: 'Change password' }}
 			/>
 			<Stack.Screen
+				name={ScreenName.Main.invitation_accept_screen}
+				options={{ title: 'Invitation' }}
+			/>
+			<Stack.Screen
 				name={ScreenName.Main.requests_screen}
 				options={{ title: 'Contact requests' }}
 			/>

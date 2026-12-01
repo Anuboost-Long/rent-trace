@@ -11,20 +11,17 @@ import { NavigationHelper } from '@/utils/navigation-helper';
 import { readPushToken } from '@/utils/push-token';
 import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
 
 import useSession from './useSession';
 
-if (Platform.OS !== 'web') {
-	Notifications.setNotificationHandler({
-		handleNotification: async () => ({
-			shouldShowBanner: true,
-			shouldShowList: true,
-			shouldPlaySound: true,
-			shouldSetBadge: false
-		})
-	});
-}
+Notifications.setNotificationHandler({
+	handleNotification: async () => ({
+		shouldShowBanner: true,
+		shouldShowList: true,
+		shouldPlaySound: true,
+		shouldSetBadge: false
+	})
+});
 
 type PushData = { notification_id?: number; kind?: string; subject_id?: number | null };
 
@@ -44,7 +41,7 @@ export default function usePushNotifications() {
 	}, [isAuthenticated]);
 
 	useEffect(() => {
-		if (!isAuthenticated || Platform.OS === 'web') return;
+		if (!isAuthenticated) return;
 		const subscription = Notifications.addNotificationReceivedListener(() => {
 			void handleGetNotifications();
 		});

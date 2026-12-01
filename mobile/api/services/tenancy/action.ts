@@ -74,3 +74,34 @@ export const handleAcceptInvitation = async (id: number) => {
 	await Promise.all([handleGetInvitations(), handleGetTenancies()]);
 	return null;
 };
+
+export const handleDeclineInvitation = async (id: number) => {
+	const result = await ApiService({ url: EndPoints.invitation_decline(id), method: 'POST' });
+	if (isException(result)) return result;
+	await handleGetInvitations();
+	return null;
+};
+
+export const handlePreviewInvitation = async (token: string) => {
+	const result = await ApiService({
+		url: `${EndPoints.invitation_preview}?token=${encodeURIComponent(token)}`
+	});
+	return isException(result) ? result : (result.data as Invitation);
+};
+
+export const handleAnswerInvitationByToken = async (
+	token: string,
+	answer: 'accept' | 'decline'
+) => {
+	const result = await ApiService({
+		url:
+			answer === 'accept'
+				? EndPoints.invitation_accept_by_token
+				: EndPoints.invitation_decline_by_token,
+		method: 'POST',
+		data: { token }
+	});
+	if (isException(result)) return result;
+	await Promise.all([handleGetInvitations(), handleGetTenancies()]);
+	return result.data as Invitation;
+};

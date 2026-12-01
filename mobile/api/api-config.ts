@@ -15,6 +15,8 @@ export const EndPoints = {
 	auth_sign_out: byEndpoint('auth/sign-out/'),
 	auth_refresh: byEndpoint('auth/refresh/'),
 	auth_forgot_password: byEndpoint('auth/forgot-password/'),
+	auth_verify_email: byEndpoint('auth/verify-email/'),
+	auth_reset_password: byEndpoint('auth/reset-password/'),
 	auth_sign_up: byEndpoint('auth/sign-up/'),
 	auth_resend_verification: byEndpoint('auth/resend-verification/'),
 	auth_me: byEndpoint('auth/me/'),
@@ -34,6 +36,10 @@ export const EndPoints = {
 
 	tenancy_invitations: byEndpoint('tenant/invitations/'),
 	invitation_accept: (id: number) => byEndpoint(`tenant/invitations/${id}/accept/`),
+	invitation_decline: (id: number) => byEndpoint(`tenant/invitations/${id}/decline/`),
+	invitation_preview: byEndpoint('tenant/invitations/preview/'),
+	invitation_accept_by_token: byEndpoint('tenant/invitations/accept/'),
+	invitation_decline_by_token: byEndpoint('tenant/invitations/decline/'),
 	tenancy_list: byEndpoint('tenant/tenancies/'),
 	tenancy_detail: (id: number) => byId('tenant/tenancies', id),
 

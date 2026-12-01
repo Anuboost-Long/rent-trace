@@ -32,7 +32,7 @@ A tenant sees every tenancy they are in, and opens one to see: where, how long, 
 
 ## Not done
 
-- Opening an invitation from an email link (needs link configuration), and declining an invitation (the app only offers Accept).
+- Tapping an invitation's https link from an email opening the app directly (needs universal links); see [Email links and invitations](mobile-email-links.md). Declining and joining from the link are built.
 
 ## Tenancy detail redesign (1 December 2026)
 

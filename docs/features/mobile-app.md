@@ -111,8 +111,7 @@ This replaces the earlier approach of following the reference PDFs.
 ## Not done
 
 - Admin screens are not planned for mobile; an admin account that signs in sees "Admins use the web app".
-- Email links (verify email, reset password, tenancy invitation) opening in the app. They open the web app today; this needs deep links or universal links set up on the web side and in the app.
-- Signing up from an invitation link. (Two-step sign-in is admin-only, and admins use the web app, so mobile does not need it.)
+- Tapping an email link (verify email, reset password, tenancy invitation) opening the app directly. The app handles the links and the web pages offer "Open in the app" on a phone; tapping the https link itself needs universal links (see [Email links and invitations](mobile-email-links.md)). (Two-step sign-in is admin-only, and admins use the web app, so mobile does not need it.)
 - Push notifications: code written, not tested on a device (see [Push notifications and EAS](push-notifications.md)). Android needs Firebase.
 - Offline use.
 - Running on a phone or simulator: nothing has been run in the iPhone simulator or on a device. A simulator uses `http://localhost:8000/api`; a phone needs this computer's address and the back end started with `python manage.py runserver 0.0.0.0:8000`. A browser build cannot call the API on its own (no CORS headers).

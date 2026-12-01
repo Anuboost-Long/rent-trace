@@ -49,7 +49,7 @@ People can browse as guests, and log in or create a tenant or landlord account o
 
 ## Not done
 
-- Sign up from an invitation link, and the verification and reset links opening in the app. Two-step sign-in is admin-only, so it is not needed on mobile.
+- Tapping the https verification, reset and invitation links opening the app directly (universal links; see [Email links and invitations](mobile-email-links.md)). Two-step sign-in is admin-only, so it is not needed on mobile.
 - Verify the refreshed log-in screen on a phone-width viewport, including light and dark themes, keyboard avoidance, field errors and the
   footer actions.
 
