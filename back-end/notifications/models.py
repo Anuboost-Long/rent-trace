@@ -1,7 +1,7 @@
 from django.db import models
 from django.db.models import F, Q
 
-from common.models import EventRecord, enum_check
+from common.models import EventRecord, MutableRecord, enum_check, nonblank_check
 
 
 class DeliveryChannel(models.TextChoices):
@@ -180,3 +180,39 @@ class NotificationDeliveryAttempt(EventRecord):
                 name="uq_notification_delivery_attempts_no",
             ),
         ]
+
+
+class DevicePlatform(models.TextChoices):
+    IOS = "IOS"
+    ANDROID = "ANDROID"
+
+
+class PushDeviceQuerySet(models.QuerySet):
+    def registered(self):
+        return self.filter(deleted_at__isnull=True)
+
+    def for_users(self, users):
+        return self.registered().filter(user__in=users)
+
+    def holding(self, token):
+        return self.registered().filter(token=token)
+
+
+class PushDevice(MutableRecord):
+    """One phone that may be pushed to; a token belongs to one account at a time."""
+
+    user = models.ForeignKey("accounts.User", models.PROTECT, related_name="push_devices")
+    token = models.CharField(max_length=255, unique=True)
+    platform = models.TextField(choices=DevicePlatform)
+    last_seen_at = models.DateTimeField()
+
+    objects = PushDeviceQuerySet.as_manager()
+
+    class Meta(MutableRecord.Meta):
+        db_table = "push_devices"
+        constraints = [
+            *MutableRecord.Meta.constraints,
+            enum_check("push_devices", "platform", DevicePlatform),
+            nonblank_check("push_devices", "token"),
+        ]
+        indexes = [models.Index(fields=["user", "deleted_at"], name="ix_push_devices_user")]

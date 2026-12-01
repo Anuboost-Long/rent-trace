@@ -16,6 +16,7 @@ Two or more coding agents (Claude Code, Codex) can work in this repo at the same
 
 ## Done
 
+- Claude Code, 1 Dec 2026: push notifications and EAS project (back end `notifications/`, `mobile/app.json`, `eas.json`, push hook); Apple and build steps left for a person (`mobile/README.md`).
 - Codex, uncommitted, 1 Dec 2026: premium tenant tenancy-detail refresh (`admin/components/tenancies/my-tenancy-detail.tsx`, `docs/features/tenant-tenancies.md`); TypeScript and component ESLint pass, browser review remains outstanding.
 - Codex, uncommitted, 1 Dec 2026: premium tenant tenancies UI refresh (`admin/components/tenancies/my-tenancies.tsx`, `my-tenancy-card.tsx`, `docs/features/tenant-tenancies.md`); TypeScript and component ESLint pass, browser review remains outstanding.
 - Claude Code, 1 Dec 2026: Home tab for landlords and tenants (`mobile/app/(tabs)/home.tsx`, `mobile/components/home/`), slimmer Properties tab, sign in with Google, `back-end/tenancies/resources/tenancy_summary.py` returns rent. Codex's four files were left out of these commits.

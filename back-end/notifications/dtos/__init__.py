@@ -1,1 +1,2 @@
+from notifications.dtos.device import DeviceDto, DeviceTokenDto
 from notifications.dtos.notification_list_query import NotificationListQueryDto

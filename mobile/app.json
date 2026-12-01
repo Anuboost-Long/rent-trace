@@ -8,7 +8,10 @@
 		"scheme": "renttrace",
 		"userInterfaceStyle": "automatic",
 		"ios": {
-			"bundleIdentifier": "com.renttrace.mobile"
+			"bundleIdentifier": "com.renttrace.mobile",
+			"infoPlist": {
+				"ITSAppUsesNonExemptEncryption": false
+			}
 		},
 		"android": {
 			"package": "com.renttrace.mobile",
@@ -16,13 +19,20 @@
 				"backgroundImage": "./assets/images/android-icon-background.png",
 				"foregroundImage": "./assets/images/android-icon-foreground.png"
 			},
-			"predictiveBackGestureEnabled": false
+			"predictiveBackGestureEnabled": false,
+			"permissions": ["android.permission.RECORD_AUDIO"]
 		},
 		"web": {
 			"favicon": "./assets/images/favicon.png"
 		},
 		"plugins": [
 			"expo-router",
+			[
+				"expo-notifications",
+				{
+					"color": "#0A64D6"
+				}
+			],
 			[
 				"expo-image-picker",
 				{
@@ -47,6 +57,12 @@
 		"experiments": {
 			"typedRoutes": false,
 			"reactCompiler": true
+		},
+		"owner": "infinityinsuranceplc",
+		"extra": {
+			"eas": {
+				"projectId": "65eb9b1b-cd70-4494-95b0-3aad56e2179f"
+			}
 		}
 	}
 }

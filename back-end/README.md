@@ -134,17 +134,17 @@ Some apps have two initial migrations (`0001` and `0002`). That's expected: thei
 
 These are required: Django won't start if one is missing.
 
-| Variable                            | Purpose                                                                                 | Local value                               |
-| ----------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `DJANGO_SECRET_KEY`                 | Django signing key                                                                      | Generate (section 2)                      |
-| `DJANGO_DEBUG`                      | Debug mode                                                                              | `True`                                    |
-| `DJANGO_ALLOWED_HOSTS`              | Allowed host names                                                                      | `localhost,127.0.0.1`                     |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Database login                                                                          | `renttrace`                               |
-| `DB_HOST`, `DB_PORT`                | Database address                                                                        | `localhost`, `5433`                       |
-| `DB_SSLMODE`                        | SSL to the database                                                                     | `disable` locally, `require` for Supabase |
-| `REDIS_URL`                         | Cache and rate-limit store                                                              | `redis://localhost:6379/0`                |
-| `JWT_SIGNING_KEY`                   | Signs our access tokens                                                                 | Generate (section 2)                      |
-| `API_KEY`                           | Required in the `X-API-Key` header on every `/api/` request (the docs pages are exempt) | Empty: every `/api/` request is rejected  |
+| Variable                            | Purpose                                                                                                                                                  | Local value                               |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `DJANGO_SECRET_KEY`                 | Django signing key                                                                                                                                       | Generate (section 2)                      |
+| `DJANGO_DEBUG`                      | Debug mode                                                                                                                                               | `True`                                    |
+| `DJANGO_ALLOWED_HOSTS`              | Allowed host names                                                                                                                                       | `localhost,127.0.0.1`                     |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Database login                                                                                                                                           | `renttrace`                               |
+| `DB_HOST`, `DB_PORT`                | Database address                                                                                                                                         | `localhost`, `5433`                       |
+| `DB_SSLMODE`                        | SSL to the database                                                                                                                                      | `disable` locally, `require` for Supabase |
+| `REDIS_URL`                         | Cache and rate-limit store                                                                                                                               | `redis://localhost:6379/0`                |
+| `JWT_SIGNING_KEY`                   | Signs our access tokens                                                                                                                                  | Generate (section 2)                      |
+| `API_KEY`                           | Required in the `X-API-Key` header on every `/api/` request (the docs pages are exempt)                                                                  | Empty: every `/api/` request is rejected  |
 | `API_CLIENT_KEYS`                   | Optional named keys, `web:abc,mobile:def`, each accepted in `X-API-Key` and shown as `client=` in the request log. Remove an entry to revoke that client | Empty: only `API_KEY` is accepted         |
 
 Optional, with defaults (see `config/.env.example`):
@@ -161,6 +161,8 @@ Optional, with defaults (see `config/.env.example`):
 | `LOG_DIR`                                                                                              | Folder for the daily log file `renttrace-debug-YYYYMMDD.log`. Empty: console only                                                                                                                                               | `back-end/Log/Debug`                            |
 | `ADMIN_BOOTSTRAP_SECRET`                                                                               | Setup secret for `POST bootstrap-admin/`, which creates the first super admin once. Remove it afterwards                                                                                                                        | Empty: the endpoint answers 503                 |
 | `WEB_APP_URL`                                                                                          | The Next web app: verification emails link to its `/verify-email` page and reset emails to its `/reset-password` page                                                                                                           | `http://localhost:3000`                         |
+| `EXPO_PUSH_URL`                                                                                        | Where mobile pushes are sent                                                                                                                                                                                                    | `https://exp.host/--/api/v2/push/send`          |
+| `EXPO_ACCESS_TOKEN`                                                                                    | Only when push security is on for the Expo project                                                                                                                                                                              | empty                                           |
 
 `config/.env` is git-ignored. Never commit it. When you add a new variable, add it to `config/.env.example` too.
 

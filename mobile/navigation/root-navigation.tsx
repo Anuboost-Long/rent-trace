@@ -2,6 +2,7 @@ import { handleGetPersistStorage } from '@/api/services/persist/action';
 import { PersistAtom } from '@/api/services/persist/jotai';
 import { PushTransition } from '@/constants/transition';
 import useTheme from '@/core/theme/theme-context';
+import usePushNotifications from '@/hooks/usePushNotifications';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useAtomValue } from 'jotai';
@@ -10,6 +11,7 @@ import { useEffect } from 'react';
 export default function RootNavigation() {
 	const theme = useTheme();
 	const { loaded } = useAtomValue(PersistAtom);
+	usePushNotifications();
 
 	useEffect(() => {
 		handleGetPersistStorage();

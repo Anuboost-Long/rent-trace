@@ -9,6 +9,7 @@ import {
 } from '@/@types/auth/type';
 import { EndPoints } from '@/api/api-config';
 import { ApiService, Exception, isException } from '@/api/api-helper';
+import { handleUnregisterDevice } from '@/api/services/notification/device-action';
 import store from '@/api/store';
 import { Loading } from '@/components/common/loading';
 import { Platform } from 'react-native';
@@ -138,6 +139,7 @@ export const handleAuthChangePassword = async (body: ChangePasswordBody) => {
 
 export const handleAuthSignOut = async () => {
 	Loading.show();
+	await handleUnregisterDevice();
 	await ApiService({ url: EndPoints.auth_sign_out, method: 'POST' });
 	await handleClearPersistStorage();
 	Loading.hide();

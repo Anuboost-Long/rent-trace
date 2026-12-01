@@ -54,3 +54,18 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Builds (EAS and TestFlight)
+
+Builds run on Expo's servers under the Infinity Expo account (`infinityinsuranceplc`, project `rent-trace`) until RentTrace has its own. `eas.json` has three profiles: `development` (dev client, internal), `preview` (TestFlight) and `production`. Build numbers come from EAS.
+
+One-time, by a person (they need the Apple login):
+
+1. **App Store Connect:** create an app record with bundle id `com.renttrace.mobile` under the Apple team used for builds.
+2. **Variables:** set what the build needs, once per environment, for example
+   `eas env:create --environment preview --name EXPO_PUBLIC_API_BASE_URL --value https://<api host>/api --visibility plaintext`,
+   and the same for `EXPO_PUBLIC_API_KEY`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`).
+3. **First iOS build:** `eas build --platform ios --profile preview`. EAS asks you to sign in to Apple and creates the distribution certificate, provisioning profile and the push key. Say yes to push notifications.
+4. **Send to TestFlight:** `eas submit --platform ios --latest`. Add testers in App Store Connect.
+
+Push needs a real iPhone build: it does not work in a simulator or in Expo Go. Android push also needs a Firebase `google-services.json`, which is not set up yet.

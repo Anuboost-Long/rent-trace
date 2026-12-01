@@ -209,6 +209,9 @@ API_CLIENT_KEYS = parse_client_keys(env("API_CLIENT_KEYS", default=""))
 
 WEB_APP_URL = env("WEB_APP_URL", default="http://localhost:3000")
 
+EXPO_PUSH_URL = env("EXPO_PUSH_URL", default="https://exp.host/--/api/v2/push/send")
+EXPO_ACCESS_TOKEN = env("EXPO_ACCESS_TOKEN", default="")
+
 MFA_ENCRYPTION_KEY = env("MFA_ENCRYPTION_KEY", default="")
 ADMIN_BOOTSTRAP_SECRET = env("ADMIN_BOOTSTRAP_SECRET", default="")
 

@@ -142,6 +142,7 @@ export const EndPoints = {
 	landlord_request_action: (id: number, action: 'accept' | 'decline' | 'revoke') =>
 		byEndpoint(`landlord/contact-requests/${id}/${action}/`),
 
+	notification_devices: byEndpoint('notifications/devices/'),
 	notification_list: byEndpoint('notifications/'),
 	notification_read: (id: number) => byEndpoint(`notifications/${id}/read/`),
 	notification_read_all: byEndpoint('notifications/read-all/'),
