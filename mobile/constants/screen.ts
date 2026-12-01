@@ -9,6 +9,7 @@ export const ScreenName = {
 	},
 	Tab: {
 		index: '(tabs)',
+		home_screen: 'home',
 		explore_screen: 'explore',
 		tenancy_screen: 'tenancy',
 		properties_screen: 'properties',
@@ -50,6 +51,7 @@ export const ScreenRoutes = {
 		forgot_password_screen: '/forgot-password'
 	},
 	Tab: {
+		home_screen: '/home',
 		explore_screen: '/explore',
 		tenancy_screen: '/tenancy',
 		properties_screen: '/properties',

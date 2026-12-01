@@ -34,6 +34,8 @@ class ListTenanciesTests(TenancyApiTestCase):
         self.assertEqual(row["property"]["id"], self.property["id"])
         self.assertEqual((row["tenant_count"], row["pending_invitations"]), (1, 1))
         self.assertEqual(row["status"], "DRAFT")
+        self.assertIn("rent_amount", row)
+        self.assertIn("rent_frequency", row)
 
     def test_search_finds_a_reference_a_unit_or_a_tenant(self):
         self.add_tenant(self.first["id"], self.tina)

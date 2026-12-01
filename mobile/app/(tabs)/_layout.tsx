@@ -7,7 +7,7 @@ import useTheme from '@/core/theme/theme-context';
 import { refreshAppData } from '@/hooks/useAppData';
 import useSession from '@/hooks/useSession';
 import { BottomTabHeaderProps, Tabs } from 'expo-router/js-tabs';
-import { Buildings, ClipboardText, Compass, Key, UserCircle } from 'phosphor-react-native';
+import { Buildings, ClipboardText, Compass, House, Key, UserCircle } from 'phosphor-react-native';
 import { useEffect } from 'react';
 
 const ICON = 26;
@@ -50,6 +50,15 @@ export default function TabLayout() {
 				sceneStyle: { backgroundColor: colors.Background }
 			}}
 		>
+			<Tabs.Screen
+				name={ScreenName.Tab.home_screen}
+				options={{
+					title: 'Home',
+					headerShown: false,
+					href: isAuthenticated ? undefined : null,
+					tabBarIcon: iconFor(House)
+				}}
+			/>
 			<Tabs.Screen
 				name={ScreenName.Tab.explore_screen}
 				options={{

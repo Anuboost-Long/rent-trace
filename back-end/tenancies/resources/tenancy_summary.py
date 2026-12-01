@@ -19,6 +19,8 @@ class TenancySummaryResource(serializers.ModelSerializer):
             "status",
             "start_date",
             "end_date",
+            "rent_amount",
+            "rent_frequency",
             "unit",
             "property",
             "tenant_count",

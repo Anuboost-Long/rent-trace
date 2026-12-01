@@ -39,10 +39,10 @@ const authNavigate = ({ pathname, params }: Navigation) => {
 	login(`${pathname}${query}`);
 };
 
-/** After signing in: back to where the person was, or the Browse tab. */
+/** After signing in: back to where the person was, or the Home tab. */
 const afterSignIn = (redirect?: string) => {
 	if (redirect) router.dismissTo(redirect as never);
-	else router.dismissTo(ScreenRoutes.Tab.explore_screen as never);
+	else router.dismissTo(ScreenRoutes.Tab.home_screen as never);
 };
 
 export const NavigationHelper = {
