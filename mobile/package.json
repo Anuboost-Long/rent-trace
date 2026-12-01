@@ -59,7 +59,17 @@
 		"ios": "expo start --ios",
 		"web": "expo start --web",
 		"lint": "expo lint",
-		"test": "jest"
+		"test": "jest",
+		"preview:all": "eas build --profile preview",
+		"preview:ios": "eas build --platform ios --profile preview",
+		"preview:android": "eas build --platform android --profile preview",
+		"prod:ios": "eas build --platform ios --profile production",
+		"prod:android": "eas build --platform android --profile production",
+		"dev:ios": "eas build --platform ios --profile development",
+		"dev:android": "eas build --platform android --profile development",
+		"submit:ios": "eas submit --platform ios --latest",
+		"submit:android": "eas submit --platform android --latest",
+		"build:version:set": "eas build:version:set --platform ios"
 	},
 	"private": true,
 	"jest": {

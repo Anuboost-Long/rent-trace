@@ -65,7 +65,7 @@ One-time, by a person (they need the Apple login):
 2. **Variables:** set what the build needs, once per environment, for example
    `eas env:create --environment preview --name EXPO_PUBLIC_API_BASE_URL --value https://<api host>/api --visibility plaintext`,
    and the same for `EXPO_PUBLIC_API_KEY`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`).
-3. **First iOS build:** `eas build --platform ios --profile preview`. EAS asks you to sign in to Apple and creates the distribution certificate, provisioning profile and the push key. Say yes to push notifications.
-4. **Send to TestFlight:** `eas submit --platform ios --latest`. Add testers in App Store Connect.
+3. **First iOS build:** `yarn preview:ios` (`eas build --platform ios --profile preview`). EAS asks you to sign in to Apple and creates the distribution certificate, provisioning profile and the push key. Say yes to push notifications.
+4. **Send to TestFlight:** `yarn submit:ios` (`eas submit --platform ios --latest`). Add testers in App Store Connect.
 
 Push needs a real iPhone build: it does not work in a simulator or in Expo Go. Android push also needs a Firebase `google-services.json`, which is not set up yet.
