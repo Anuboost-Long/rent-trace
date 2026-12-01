@@ -56,3 +56,12 @@ Redesigned to lead with the property's photo.
 - **Source:** `components/landlord/property-card.tsx`, `property-photo.tsx`, `property-form.tsx`, `components/input/type-tiles.tsx`, `app/(main)/property/[id].tsx`, and `hooks/usePropertyCover.ts`, which looks up and remembers each property's cover photo (cleared whenever photos change).
 - **Seen in the browser** with a property with two photos and one without, and a property created through the form. **Not yet seen on a phone or simulator.** Editing a property through the redesigned form and the units tab were not re-checked after the redesign.
 - **New tenancy from a property:** the New tenancy button on the property screen opens the form with that property already chosen. If the property has one unit, that unit is chosen too and the rent and frequency fill from it. Opened from Home or the Tenancies list, the form starts empty as before. The property screen's photo also runs up behind the status bar with a floating back button, so there is no header seam across the image.
+
+## New and edit tenancy form
+
+Redesigned so the choices are visible, not typed.
+
+- **What is being rented:** the property is a card with its cover photo, name and address, with a "Choose a different property" chip when there is more than one. Its units are selectable cards showing the unit's kind, rent, and whether it is occupied. A property with one unit has it chosen already. This section is hidden when editing.
+- **Dates:** the start date has Today, In a week and Next month shortcuts; the end date has 6 months, 12 months, 2 years and No end date, worked out from the start (choosing one with no start date sets the start to today). Both dates can still be typed as year-month-day, because the project has no date picker yet.
+- **Rent and bond:** a dollar icon on both amounts, a segmented control for weekly, fortnightly or monthly, and bond shortcuts for 2 or 4 weeks' rent worked out from the rent.
+- **Source:** `components/landlord/tenancy-form.tsx`, `choice-card.tsx`, and `utils/date-helper.ts` (tested). Seen in the browser for new and edit; not seen on a phone. Creating the tenancy from the redesigned form was not submitted, and the Today, In a week and Next month shortcuts were not each exercised.
