@@ -25,7 +25,7 @@ import SectionTitle from '@/components/common/section-title';
 import StatusPill from '@/components/common/status-pill';
 import TabSwitcher, { TabItem } from '@/components/common/tab-switcher';
 import SkeletonBlock from '@/components/skeleton/skeleton-block';
-import { Radius, Space } from '@/constants/dimension';
+import { Dimension, Radius, Space } from '@/constants/dimension';
 import { UnitTypeLabel } from '@/constants/resources/listing-resource';
 import {
 	EvidenceStatus,
@@ -47,14 +47,14 @@ import { useLocalSearchParams } from 'expo-router';
 import { useAtomValue } from 'jotai';
 import { MagnifyingGlassIcon, WrenchIcon } from 'phosphor-react-native';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
-	ReduceMotion,
-	SlideInLeft,
-	SlideInRight,
-	SlideOutLeft,
-	SlideOutRight
+	scrollTo,
+	useAnimatedRef,
+	useAnimatedScrollHandler,
+	useSharedValue
 } from 'react-native-reanimated';
+import { runOnUI } from 'react-native-worklets';
 
 type TabKey = 'overview' | 'people' | 'papers' | 'conditions';
 
@@ -67,6 +67,7 @@ const TABS: TabItem<TabKey>[] = [
 
 export default function TenancyDetailScreen() {
 	const { themeStyle } = useThemeStyle(styles);
+	const { width } = useWindowDimensions();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const tenancyId = Number(id);
 	const tenancy = useAtomValue(TenancyAtom);
@@ -78,13 +79,15 @@ export default function TenancyDetailScreen() {
 	const [refreshing, setRefreshing] = useState(false);
 	const [dialog, setDialog] = useState<'issue' | 'condition' | null>(null);
 	const [tab, setTab] = useState<TabKey>('overview');
-	const [forward, setForward] = useState(true);
-	const enterFrom = (forward ? SlideInRight : SlideInLeft)
-		.duration(280)
-		.reduceMotion(ReduceMotion.System);
-	const leaveTo = (forward ? SlideOutLeft : SlideOutRight)
-		.duration(280)
-		.reduceMotion(ReduceMotion.System);
+	const tabIndex = TABS.findIndex((item) => item.value === tab);
+	const tabProgress = useSharedValue(tabIndex);
+	const pager = useAnimatedRef<Animated.ScrollView>();
+	const pageWidth = Math.min(width, Dimension.ContentMaxWidth);
+	const pagerScroll = useAnimatedScrollHandler({
+		onScroll: (event) => {
+			tabProgress.value = event.contentOffset.x / pageWidth;
+		}
+	});
 	const waitingPapers = (extras?.papers ?? []).filter(
 		(paper) =>
 			paper.versions.find((version) => version.id === paper.current_version_id)?.confirmation ===
@@ -104,10 +107,19 @@ export default function TenancyDetailScreen() {
 		badge: badges[item.value]
 	}));
 	const changeTab = (next: TabKey) => {
-		setForward(
-			TABS.findIndex((item) => item.value === next) > TABS.findIndex((item) => item.value === tab)
-		);
+		const nextIndex = TABS.findIndex((item) => item.value === next);
+		if (nextIndex === tabIndex) return;
+
 		setTab(next);
+		runOnUI(() => {
+			scrollTo(pager, nextIndex * pageWidth, 0, true);
+		})();
+	};
+	const settleTab = (offset: number) => {
+		const nextIndex = Math.max(0, Math.min(TABS.length - 1, Math.round(offset / pageWidth)));
+		if (nextIndex === tabIndex) return;
+
+		setTab(TABS[nextIndex].value);
 	};
 	const [correcting, setCorrecting] = useState<Condition | null>(null);
 	const [openReport, setOpenReport] = useState<number | null>(null);
@@ -183,284 +195,285 @@ export default function TenancyDetailScreen() {
 				tabs={tabsWithBadges}
 				value={tab}
 				onChange={changeTab}
+				progress={tabProgress}
 			/>
 
-			<View style={themeStyle.panes}>
-				{tab === 'overview' ? (
-					<Animated.View
-						key="overview"
-						entering={enterFrom}
-						exiting={leaveTo}
-						style={themeStyle.pane}
-					>
-						{item.status === 'ACTIVE' && current ? (
-							<Button
-								label="Report an issue"
-								variant="tonal"
-								icon={WrenchIcon}
-								onPress={() => setDialog('issue')}
-							/>
-						) : null}
-
-						<View style={themeStyle.homeOverview}>
-							<StatusPill
-								label={TenancyStatusLabel[item.status]}
-								tone={TenancyStatusTone[item.status]}
-							/>
-							<Text style={themeStyle.eyebrow}>YOUR HOME</Text>
-							<Text style={themeStyle.homeTitle}>{item.unit.name}</Text>
-							<Text style={themeStyle.homeMeta}>
-								{UnitTypeLabel[item.unit.unit_type] ?? item.unit.unit_type}
-							</Text>
-							<Text style={themeStyle.address}>
-								{[
-									item.property.address_line_1,
-									item.property.address_line_2,
-									`${item.property.suburb} ${item.property.state} ${item.property.postcode}`
-								]
-									.filter(Boolean)
-									.join('\n')}
-							</Text>
-							{item.unit.description ? (
-								<Text style={themeStyle.description}>{item.unit.description}</Text>
-							) : null}
-							<Text
-								style={themeStyle.landlord}
-							>{`Managed by ${item.landlord ?? 'your landlord'}`}</Text>
-						</View>
-
-						<View style={themeStyle.agreement}>
-							<Text style={themeStyle.eyebrow}>AGREEMENT</Text>
-							<View style={themeStyle.agreementGrid}>
-								<View style={themeStyle.agreementFact}>
-									<Text style={themeStyle.factLabel}>RENT</Text>
-									<Text style={themeStyle.rent}>
-										{formatRent(item.rent_amount, item.rent_frequency)}
-									</Text>
-								</View>
-								<View style={themeStyle.agreementFact}>
-									<Text style={themeStyle.factLabel}>BOND</Text>
-									<Text style={themeStyle.factValue}>{formatMoney(item.bond_amount)}</Text>
-								</View>
-								<View style={themeStyle.agreementFact}>
-									<Text style={themeStyle.factLabel}>STARTED</Text>
-									<Text style={themeStyle.factValue}>{TimeHelper.formatDate(item.start_date)}</Text>
-								</View>
-								<View style={themeStyle.agreementFact}>
-									<Text style={themeStyle.factLabel}>{item.end_date ? 'ENDS' : 'TERM'}</Text>
-									<Text style={themeStyle.factValue}>
-										{item.end_date ? TimeHelper.formatDate(item.end_date) : 'Ongoing'}
-									</Text>
-								</View>
-							</View>
-							<Text
-								style={themeStyle.reference}
-							>{`Reference ${item.reference_no} · Joined ${TimeHelper.formatDate(item.joined_at)}`}</Text>
-						</View>
-
-						{history.length > 0 ? (
-							<ListGroup title="Rent and bond history">
-								{history.map((change) => (
-									<ListRow
-										key={change.id}
-										title={changedTerms(change)
-											.map((row) => `${row.label} ${row.before} to ${row.after}`)
-											.join('\n')}
-										subtitle={`${TimeHelper.formatDate(change.decided_at ?? change.created_at)}${change.proposed_by ? ` by ${change.proposed_by}` : ''}`}
-										trailing={
-											<StatusPill label={TermChangeStatusLabel[change.status] ?? change.status} />
-										}
+			<Animated.ScrollView
+				ref={pager}
+				horizontal
+				pagingEnabled
+				onScroll={pagerScroll}
+				onMomentumScrollEnd={(event) => settleTab(event.nativeEvent.contentOffset.x)}
+				scrollEventThrottle={16}
+				showsHorizontalScrollIndicator={false}
+				style={themeStyle.pager}
+			>
+				{TABS.map((page) => (
+					<View key={page.value} style={[themeStyle.page, { width: pageWidth }]}>
+						{page.value === 'overview' ? (
+							<View style={themeStyle.pane}>
+								{item.status === 'ACTIVE' && current ? (
+									<Button
+										label="Report an issue"
+										variant="tonal"
+										icon={WrenchIcon}
+										onPress={() => setDialog('issue')}
 									/>
-								))}
-							</ListGroup>
-						) : null}
-					</Animated.View>
-				) : null}
+								) : null}
 
-				{tab === 'people' ? (
-					<Animated.View
-						key="people"
-						entering={enterFrom}
-						exiting={leaveTo}
-						style={themeStyle.pane}
-					>
-						{detail ? (
-							<HousematesSection
-								tenancyId={tenancyId}
-								housemates={detail.housemates}
-								requests={detail.housemate_requests}
-								canInvite={current}
-								current={current}
-								maxPeople={detail.max_occupants}
-								peopleCount={detail.people_count}
-							/>
-						) : (
-							<SkeletonBlock height={120} radius={Radius.card} />
-						)}
-
-						{current ? (
-							<ListGroup
-								title="Tradespeople"
-								footer={
-									extras && extras.providers.length === 0
-										? "Your landlord hasn't added any yet. Report a repair and they'll arrange someone."
-										: 'Contacts your landlord uses for this property.'
-								}
-							>
-								{(extras?.providers ?? []).map((provider) => (
-									<ListRow
-										key={provider.id}
-										title={provider.business_name}
-										subtitle={[
-											provider.categories.map((category) => category.name).join(', '),
-											provider.description,
-											provider.contact_name,
-											provider.phone_number,
-											provider.email
+								<View style={themeStyle.homeOverview}>
+									<StatusPill
+										label={TenancyStatusLabel[item.status]}
+										tone={TenancyStatusTone[item.status]}
+									/>
+									<Text style={themeStyle.eyebrow}>YOUR HOME</Text>
+									<Text style={themeStyle.homeTitle}>{item.unit.name}</Text>
+									<Text style={themeStyle.homeMeta}>
+										{UnitTypeLabel[item.unit.unit_type] ?? item.unit.unit_type}
+									</Text>
+									<Text style={themeStyle.address}>
+										{[
+											item.property.address_line_1,
+											item.property.address_line_2,
+											`${item.property.suburb} ${item.property.state} ${item.property.postcode}`
 										]
 											.filter(Boolean)
 											.join('\n')}
-										trailing={
-											provider.is_recommended ? (
-												<StatusPill label="Preferred" tone="primary" />
-											) : undefined
-										}
-									/>
-								))}
-							</ListGroup>
-						) : null}
-					</Animated.View>
-				) : null}
-
-				{tab === 'papers' ? (
-					<Animated.View
-						key="papers"
-						entering={enterFrom}
-						exiting={leaveTo}
-						style={themeStyle.pane}
-					>
-						{extras && (extras.papers.length > 0 || current) ? (
-							<PaperList
-								papers={extras.papers}
-								tenancyId={tenancyId}
-								title="Papers"
-								canUpload={current}
-								onChanged={reloadExtras}
-							/>
-						) : null}
-					</Animated.View>
-				) : null}
-
-				{tab === 'conditions' ? (
-					<Animated.View
-						key="conditions"
-						entering={enterFrom}
-						exiting={leaveTo}
-						style={themeStyle.pane}
-					>
-						{detail ? (
-							detail.unit_conditions.length === 0 ? (
-								<EmptyState
-									icon={MagnifyingGlassIcon}
-									title="No condition notes shared yet"
-									message="Your landlord chooses which condition notes you can see."
-								/>
-							) : (
-								<ListGroup title="Condition of the unit">
-									{detail.unit_conditions.map((note) => (
-										<ListRow
-											key={note.id}
-											title={note.title}
-											subtitle={[
-												note.description,
-												`Checked ${TimeHelper.formatDate(note.observed_at)}`
-											]
-												.filter(Boolean)
-												.join('\n')}
-											trailing={
-												waitingIds.includes(note.id) ? (
-													<StatusPill label="Waiting for an admin" tone="warning" />
-												) : current ? (
-													<Button
-														label="Correct"
-														variant="quiet"
-														buttonStyle={themeStyle.smallAction}
-														onPress={() => setCorrecting(note)}
-													/>
-												) : undefined
-											}
-										/>
-									))}
-								</ListGroup>
-							)
-						) : null}
-
-						{extras && (extras.reported.length > 0 || current) ? (
-							<View style={themeStyle.stack}>
-								<SectionTitle
-									title="Conditions you reported"
-									actionLabel={current ? 'Report a condition' : undefined}
-									onAction={current ? () => setDialog('condition') : undefined}
-								/>
-								{extras.reported.length === 0 ? (
-									<Text style={themeStyle.note}>
-										Photos and notes you send your landlord about the state of the place appear
-										here.
 									</Text>
+									{item.unit.description ? (
+										<Text style={themeStyle.description}>{item.unit.description}</Text>
+									) : null}
+									<Text
+										style={themeStyle.landlord}
+									>{`Managed by ${item.landlord ?? 'your landlord'}`}</Text>
+								</View>
+
+								<View style={themeStyle.agreement}>
+									<Text style={themeStyle.eyebrow}>AGREEMENT</Text>
+									<View style={themeStyle.agreementGrid}>
+										<View style={themeStyle.agreementFact}>
+											<Text style={themeStyle.factLabel}>RENT</Text>
+											<Text style={themeStyle.rent}>
+												{formatRent(item.rent_amount, item.rent_frequency)}
+											</Text>
+										</View>
+										<View style={themeStyle.agreementFact}>
+											<Text style={themeStyle.factLabel}>BOND</Text>
+											<Text style={themeStyle.factValue}>{formatMoney(item.bond_amount)}</Text>
+										</View>
+										<View style={themeStyle.agreementFact}>
+											<Text style={themeStyle.factLabel}>STARTED</Text>
+											<Text style={themeStyle.factValue}>
+												{TimeHelper.formatDate(item.start_date)}
+											</Text>
+										</View>
+										<View style={themeStyle.agreementFact}>
+											<Text style={themeStyle.factLabel}>{item.end_date ? 'ENDS' : 'TERM'}</Text>
+											<Text style={themeStyle.factValue}>
+												{item.end_date ? TimeHelper.formatDate(item.end_date) : 'Ongoing'}
+											</Text>
+										</View>
+									</View>
+									<Text
+										style={themeStyle.reference}
+									>{`Reference ${item.reference_no} · Joined ${TimeHelper.formatDate(item.joined_at)}`}</Text>
+								</View>
+
+								{history.length > 0 ? (
+									<ListGroup title="Rent and bond history">
+										{history.map((change) => (
+											<ListRow
+												key={change.id}
+												title={changedTerms(change)
+													.map((row) => `${row.label} ${row.before} to ${row.after}`)
+													.join('\n')}
+												subtitle={`${TimeHelper.formatDate(change.decided_at ?? change.created_at)}${change.proposed_by ? ` by ${change.proposed_by}` : ''}`}
+												trailing={
+													<StatusPill
+														label={TermChangeStatusLabel[change.status] ?? change.status}
+													/>
+												}
+											/>
+										))}
+									</ListGroup>
+								) : null}
+							</View>
+						) : null}
+
+						{page.value === 'people' ? (
+							<View style={themeStyle.pane}>
+								{detail ? (
+									<HousematesSection
+										tenancyId={tenancyId}
+										housemates={detail.housemates}
+										requests={detail.housemate_requests}
+										canInvite={current}
+										current={current}
+										maxPeople={detail.max_occupants}
+										peopleCount={detail.people_count}
+									/>
 								) : (
-									<ListGroup>
-										{extras.reported.map((report) => {
-											const status = EvidenceStatus[report.status] ?? EvidenceStatus.PENDING_REVIEW;
-											return (
+									<SkeletonBlock height={120} radius={Radius.card} />
+								)}
+
+								{current ? (
+									<ListGroup
+										title="Tradespeople"
+										footer={
+											extras && extras.providers.length === 0
+												? "Your landlord hasn't added any yet. Report a repair and they'll arrange someone."
+												: 'Contacts your landlord uses for this property.'
+										}
+									>
+										{(extras?.providers ?? []).map((provider) => (
+											<ListRow
+												key={provider.id}
+												title={provider.business_name}
+												subtitle={[
+													provider.categories.map((category) => category.name).join(', '),
+													provider.description,
+													provider.contact_name,
+													provider.phone_number,
+													provider.email
+												]
+													.filter(Boolean)
+													.join('\n')}
+												trailing={
+													provider.is_recommended ? (
+														<StatusPill label="Preferred" tone="primary" />
+													) : undefined
+												}
+											/>
+										))}
+									</ListGroup>
+								) : null}
+							</View>
+						) : null}
+
+						{page.value === 'papers' ? (
+							<View style={themeStyle.pane}>
+								{extras && (extras.papers.length > 0 || current) ? (
+									<PaperList
+										papers={extras.papers}
+										tenancyId={tenancyId}
+										title="Papers"
+										canUpload={current}
+										onChanged={reloadExtras}
+									/>
+								) : null}
+							</View>
+						) : null}
+
+						{page.value === 'conditions' ? (
+							<View style={themeStyle.pane}>
+								{detail ? (
+									detail.unit_conditions.length === 0 ? (
+										<EmptyState
+											icon={MagnifyingGlassIcon}
+											title="No condition notes shared yet"
+											message="Your landlord chooses which condition notes you can see."
+										/>
+									) : (
+										<ListGroup title="Condition of the unit">
+											{detail.unit_conditions.map((note) => (
 												<ListRow
-													key={report.id}
-													title={report.title}
+													key={note.id}
+													title={note.title}
 													subtitle={[
-														`Seen ${TimeHelper.formatDate(report.observed_at)}`,
-														report.rejection_reason,
-														report.admin_reason
+														note.description,
+														`Checked ${TimeHelper.formatDate(note.observed_at)}`
 													]
 														.filter(Boolean)
 														.join('\n')}
-													trailing={<StatusPill {...status} />}
-													onPress={() => setOpenReport(report.id)}
+													trailing={
+														waitingIds.includes(note.id) ? (
+															<StatusPill label="Waiting for an admin" tone="warning" />
+														) : current ? (
+															<Button
+																label="Correct"
+																variant="quiet"
+																buttonStyle={themeStyle.smallAction}
+																onPress={() => setCorrecting(note)}
+															/>
+														) : undefined
+													}
+												/>
+											))}
+										</ListGroup>
+									)
+								) : null}
+
+								{extras && (extras.reported.length > 0 || current) ? (
+									<View style={themeStyle.stack}>
+										<SectionTitle
+											title="Conditions you reported"
+											actionLabel={current ? 'Report a condition' : undefined}
+											onAction={current ? () => setDialog('condition') : undefined}
+										/>
+										{extras.reported.length === 0 ? (
+											<Text style={themeStyle.note}>
+												Photos and notes you send your landlord about the state of the place appear
+												here.
+											</Text>
+										) : (
+											<ListGroup>
+												{extras.reported.map((report) => {
+													const status =
+														EvidenceStatus[report.status] ?? EvidenceStatus.PENDING_REVIEW;
+													return (
+														<ListRow
+															key={report.id}
+															title={report.title}
+															subtitle={[
+																`Seen ${TimeHelper.formatDate(report.observed_at)}`,
+																report.rejection_reason,
+																report.admin_reason
+															]
+																.filter(Boolean)
+																.join('\n')}
+															trailing={<StatusPill {...status} />}
+															onPress={() => setOpenReport(report.id)}
+														/>
+													);
+												})}
+											</ListGroup>
+										)}
+									</View>
+								) : null}
+
+								{extras && extras.requests.length > 0 ? (
+									<ListGroup title="Your requests">
+										{extras.requests.map((request) => {
+											const status = RequestStatus[request.status] ?? RequestStatus.PENDING_REVIEW;
+											return (
+												<ListRow
+													key={request.key}
+													title={request.heading}
+													subtitle={[request.detail, request.admin_reason]
+														.filter(Boolean)
+														.join('\n')}
+													trailing={
+														request.status === 'PENDING_REVIEW' ? (
+															<Button
+																label="Withdraw"
+																variant="quiet"
+																buttonStyle={themeStyle.smallAction}
+																onPress={() => withdrawRequest(request)}
+															/>
+														) : (
+															<StatusPill {...status} />
+														)
+													}
 												/>
 											);
 										})}
 									</ListGroup>
-								)}
+								) : null}
 							</View>
 						) : null}
-
-						{extras && extras.requests.length > 0 ? (
-							<ListGroup title="Your requests">
-								{extras.requests.map((request) => {
-									const status = RequestStatus[request.status] ?? RequestStatus.PENDING_REVIEW;
-									return (
-										<ListRow
-											key={request.key}
-											title={request.heading}
-											subtitle={[request.detail, request.admin_reason].filter(Boolean).join('\n')}
-											trailing={
-												request.status === 'PENDING_REVIEW' ? (
-													<Button
-														label="Withdraw"
-														variant="quiet"
-														buttonStyle={themeStyle.smallAction}
-														onPress={() => withdrawRequest(request)}
-													/>
-												) : (
-													<StatusPill {...status} />
-												)
-											}
-										/>
-									);
-								})}
-							</ListGroup>
-						) : null}
-					</Animated.View>
-				) : null}
-			</View>
+					</View>
+				))}
+			</Animated.ScrollView>
 
 			{correcting ? (
 				<RequestSheet
@@ -552,11 +565,8 @@ const styles = (color: ThemeColors) =>
 		rent: { ...Type.callout, color: color.Primary, fontWeight: '600' },
 		reference: { ...Type.footnote, color: color.TextSecondary },
 		end: { height: 4 },
-		panes: {
-			overflow: 'hidden',
-			marginHorizontal: -Space.screen,
-			paddingHorizontal: Space.screen
-		},
+		pager: { marginHorizontal: -Space.screen },
+		page: { paddingHorizontal: Space.screen },
 		pane: { gap: Space.section },
 		smallAction: { height: 36, paddingHorizontal: 12 },
 		stack: { gap: 12 },

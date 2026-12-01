@@ -73,6 +73,7 @@ This replaces the earlier approach of following the reference PDFs.
 - **Components:** `Button` (primary, tonal, quiet, danger), `Touchable`, `Card`, `ListGroup` and `ListRow` (inset grouped lists), `Chip`,
   `SegmentedControl`, `TabSwitcher`, `Banner`, `EmptyState`, `IconTile`, `StatusPill`, `SectionTitle`, `LabelInput`, `SearchInput`, `BottomSheet`,
   `SkeletonBlock`, `FadingScroll`, `RemoteImage`, `ActivityBar`.
+- **Tab headers:** Tenancy, Properties, Records and Me share a compact icon-led header: a screen glyph, small section label, title and notification utility. Explore owns its separate expanding and collapsing search header.
 - **Rules for every screen**
   - Every tappable element is `Touchable`; a lint rule bans raw `Pressable`. A press always shows (fade, scale or row highlight), scale
     presses give a light haptic, and an async `onPress` shows a spinner and ignores further taps.

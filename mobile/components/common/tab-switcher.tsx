@@ -6,7 +6,9 @@ import { useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import Animated, {
 	Easing,
+	interpolate,
 	ReduceMotion,
+	SharedValue,
 	useAnimatedStyle,
 	withTiming
 } from 'react-native-reanimated';
@@ -26,20 +28,24 @@ type TabSwitcherProp<T extends string> = {
 	value: T;
 	onChange: (value: T) => void;
 	label: string;
+	progress?: SharedValue<number>;
 };
 
 type Slot = { x: number; width: number };
 
-/** Underline tabs like the web app's tab bar: one line under the selected tab that slides and resizes to the next. */
 export default function TabSwitcher<T extends string>({
 	tabs,
 	value,
 	onChange,
-	label
+	label,
+	progress
 }: Readonly<TabSwitcherProp<T>>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
 	const [slots, setSlots] = useState<Record<string, Slot>>({});
-	const slot = slots[value];
+	const selectedIndex = tabs.findIndex((tab) => tab.value === value);
+	const tabIndexes = tabs.map((_, index) => index);
+	const tabStarts = tabs.map((tab) => slots[tab.value]?.x ?? 0);
+	const tabWidths = tabs.map((tab) => slots[tab.value]?.width ?? 0);
 
 	const lineStyle = useAnimatedStyle(() => {
 		const timing = {
@@ -47,10 +53,11 @@ export default function TabSwitcher<T extends string>({
 			easing: Easing.out(Easing.cubic),
 			reduceMotion: ReduceMotion.System
 		};
+		const position = progress ? progress.value : withTiming(selectedIndex, timing);
 		return {
-			width: withTiming(slot?.width ?? 0, timing),
-			opacity: slot ? 1 : 0,
-			transform: [{ translateX: withTiming(slot?.x ?? 0, timing) }]
+			width: interpolate(position, tabIndexes, tabWidths),
+			opacity: tabWidths[selectedIndex] ? 1 : 0,
+			transform: [{ translateX: interpolate(position, tabIndexes, tabStarts) }]
 		};
 	});
 

@@ -20,6 +20,7 @@ import * as SystemUI from 'expo-system-ui';
 import { Provider, useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 import { Appearance, Platform, useColorScheme, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 SplashScreen.preventAutoHideAsync();
@@ -68,9 +69,11 @@ function Themed() {
 export default function RootLayout() {
 	return (
 		<Provider store={store}>
-			<SafeAreaProvider>
-				<Themed />
-			</SafeAreaProvider>
+			<GestureHandlerRootView style={{ flex: 1 }}>
+				<SafeAreaProvider>
+					<Themed />
+				</SafeAreaProvider>
+			</GestureHandlerRootView>
 		</Provider>
 	);
 }
