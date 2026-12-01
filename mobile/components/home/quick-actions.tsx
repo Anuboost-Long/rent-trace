@@ -2,16 +2,21 @@ import Touchable from '@/components/button/touchable';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
-import { Icon } from 'phosphor-react-native';
+import { Icon, IconWeight } from 'phosphor-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-export type QuickAction = { icon: Icon; label: string; onPress: () => void };
+export type QuickAction = {
+	icon: Icon;
+	label: string;
+	onPress: () => void;
+	weight?: IconWeight;
+};
 
 export default function QuickActions({ actions }: Readonly<{ actions: QuickAction[] }>) {
 	const { themeStyle, theme } = useThemeStyle(styles);
 	return (
 		<View style={themeStyle.row}>
-			{actions.map(({ icon: Glyph, label, onPress }) => (
+			{actions.map(({ icon: Glyph, label, onPress, weight = 'duotone' }) => (
 				<Touchable
 					key={label}
 					feedback="scale"
@@ -21,7 +26,7 @@ export default function QuickActions({ actions }: Readonly<{ actions: QuickActio
 					style={themeStyle.item}
 				>
 					<View style={themeStyle.circle}>
-						<Glyph size={26} color={theme.colors.Primary} weight="duotone" />
+						<Glyph size={26} color={theme.colors.Primary} weight={weight} />
 					</View>
 					<Text style={themeStyle.label} numberOfLines={1}>
 						{label}

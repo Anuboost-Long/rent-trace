@@ -121,7 +121,12 @@ export default function LandlordHome() {
 
 			<QuickActions
 				actions={[
-					{ icon: PlusIcon, label: 'Property', onPress: go(ScreenRoutes.Main.property_new_screen) },
+					{
+						icon: PlusIcon,
+						label: 'Property',
+						weight: 'bold',
+						onPress: go(ScreenRoutes.Main.property_new_screen)
+					},
 					{ icon: KeyIcon, label: 'Tenancy', onPress: go(ScreenRoutes.Main.tenancy_new_screen) },
 					{
 						icon: WrenchIcon,
