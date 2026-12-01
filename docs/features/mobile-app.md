@@ -127,3 +127,11 @@ Not everything is a bottom sheet. Pick by the job:
 - `components/common/confirm.tsx`: yes/no confirmations.
 
 Ported from the modal patterns in the Infinity app. Checked in the browser (date picker); the selection modal is built but no screen uses it yet; device behaviour unverified.
+
+## Records and repair screens
+
+- Records, Maintenance: a three-tile summary (open, in progress, closed), then repair cards under "Needs action" and "Closed". Each card has an icon tile that turns red for high or urgent repairs and green when closed, the status, and the kind of problem. Status filter chips show only with more than five repairs. `components/records/repair-card.tsx`, `records-summary.tsx`.
+- Repair detail: a header card with a four-step progress strip (reported, seen, in progress, closed) and a timeline for the history, newest first. `components/records/repair-progress.tsx`, `history-timeline.tsx`.
+- "Report an issue" on Records is hidden without `maintenance.report`.
+
+Checked in the browser as a tenant at phone width. Not checked: landlord view, closed and urgent repairs, device.
