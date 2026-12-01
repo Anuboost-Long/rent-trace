@@ -1,11 +1,11 @@
 import { isException } from '@/api/api-helper';
 import { handleInviteTenant } from '@/api/services/landlord/tenancy-action';
-import BottomSheet from '@/components/bottomsheet/bottom-sheet';
 import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
 import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import LabelInput from '@/components/input/label-input';
+import ModalCard from '@/components/modal/modal-card';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
@@ -36,7 +36,7 @@ export default function InviteTenantSheet({
 	};
 
 	return (
-		<BottomSheet
+		<ModalCard
 			visible
 			title="Invite a tenant"
 			onClose={onClose}
@@ -75,6 +75,6 @@ export default function InviteTenantSheet({
 					}
 				/>
 			</ListGroup>
-		</BottomSheet>
+		</ModalCard>
 	);
 }

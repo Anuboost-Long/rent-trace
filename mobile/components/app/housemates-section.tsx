@@ -4,13 +4,13 @@ import {
 	handleInviteHousemate,
 	handleWithdrawHousemate
 } from '@/api/services/tenancy/extra-action';
-import BottomSheet from '@/components/bottomsheet/bottom-sheet';
 import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
 import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import StatusPill from '@/components/common/status-pill';
 import LabelInput from '@/components/input/label-input';
+import ModalCard from '@/components/modal/modal-card';
 import { InvitationStatus } from '@/constants/resources/tenancy-detail-resource';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
@@ -118,7 +118,7 @@ export default function HousematesSection({
 				/>
 			) : null}
 			{inviting ? (
-				<BottomSheet
+				<ModalCard
 					visible
 					title="Invite a housemate"
 					onClose={() => {
@@ -138,7 +138,7 @@ export default function HousematesSection({
 						textContentType="emailAddress"
 						helperText="Your landlord and the other tenants approve before they join."
 					/>
-				</BottomSheet>
+				</ModalCard>
 			) : null}
 		</View>
 	);

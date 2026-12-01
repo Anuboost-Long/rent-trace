@@ -1,5 +1,5 @@
-import BottomSheet from '@/components/bottomsheet/bottom-sheet';
 import Button from '@/components/button/button';
+import ModalCard from '@/components/modal/modal-card';
 import { isDayOutOfBounds, toIsoDate } from '@/utils/calendar-grid';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -17,7 +17,7 @@ type DatePickerSheetProp = {
 	clearable?: boolean;
 };
 
-/** A calendar in a bottom sheet. Nothing changes until the person taps Confirm. */
+/** A calendar in a centred modal. Nothing changes until the person taps Confirm. */
 export default function DatePickerSheet({
 	title,
 	value,
@@ -32,7 +32,7 @@ export default function DatePickerSheet({
 	const todayAllowed = !isDayOutOfBounds(todayIso, { min: minDate, max: maxDate });
 
 	return (
-		<BottomSheet
+		<ModalCard
 			visible
 			title={title}
 			onClose={onClose}
@@ -76,6 +76,6 @@ export default function DatePickerSheet({
 				minDate={minDate}
 				maxDate={maxDate}
 			/>
-		</BottomSheet>
+		</ModalCard>
 	);
 }

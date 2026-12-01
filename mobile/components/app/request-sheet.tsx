@@ -1,8 +1,8 @@
 import { isException } from '@/api/api-helper';
-import BottomSheet from '@/components/bottomsheet/bottom-sheet';
 import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
 import LabelInput from '@/components/input/label-input';
+import ModalCard from '@/components/modal/modal-card';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
@@ -69,7 +69,7 @@ export default function RequestSheet({
 	const shownFieldError = fields.some((field) => errors[field.key]);
 
 	return (
-		<BottomSheet
+		<ModalCard
 			visible
 			title={title}
 			onClose={onClose}
@@ -91,7 +91,7 @@ export default function RequestSheet({
 					isMultiline
 				/>
 			))}
-		</BottomSheet>
+		</ModalCard>
 	);
 }
 

@@ -116,3 +116,14 @@ This replaces the earlier approach of following the reference PDFs.
 - Running on a phone or simulator. A simulator uses `http://localhost:8000/api`; a phone needs this computer's address and the back end
   started with `python manage.py runserver 0.0.0.0:8000`. A browser build cannot call the API on its own (no CORS headers).
 - Admin accounts cannot sign in to the app (they see "Admins use the web app").
+
+## Modals and sheets
+
+Not everything is a bottom sheet. Pick by the job:
+
+- `components/modal/modal-card.tsx`: a centred card over a dimmed backdrop, for a short task (date picker, one-field reason, invite by email). Same props as `BottomSheet`.
+- `components/modal/selection-modal.tsx`: a full-screen searchable list to choose one item from, for long lists.
+- `components/bottomsheet/bottom-sheet.tsx`: long forms and action lists that benefit from scrolling and a drag handle.
+- `components/common/confirm.tsx`: yes/no confirmations.
+
+Ported from the modal patterns in the Infinity app. Checked in the browser (date picker); the selection modal is built but no screen uses it yet; device behaviour unverified.
