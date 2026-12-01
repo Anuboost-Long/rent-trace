@@ -22,6 +22,8 @@ export default function PropertyCard({ property, onPress }: Readonly<PropertyCar
 	const cover = usePropertyCover(property.id);
 	const name = property.property_name ?? property.address_line_1;
 	const units = `${property.unit_count} unit${property.unit_count === 1 ? '' : 's'}`;
+	const taken = property.occupied_unit_count;
+	const allTaken = property.unit_count > 0 && taken === property.unit_count;
 
 	return (
 		<Touchable
@@ -39,6 +41,20 @@ export default function PropertyCard({ property, onPress }: Readonly<PropertyCar
 						tone={ListingTone[property.listing_status]}
 					/>
 				</View>
+				{property.unit_count > 0 ? (
+					<View style={themeStyle.taken}>
+						<StatusPill
+							label={
+								allTaken
+									? 'Occupied'
+									: taken > 0
+										? `${taken} of ${property.unit_count} occupied`
+										: 'Vacant'
+							}
+							tone={allTaken ? 'success' : taken > 0 ? 'primary' : 'neutral'}
+						/>
+					</View>
+				) : null}
 			</View>
 			<View style={themeStyle.body}>
 				<Text style={themeStyle.title} numberOfLines={1}>
@@ -66,6 +82,7 @@ const styles = (color: ThemeColors) =>
 		},
 		photo: { height: 168, backgroundColor: color.PrimarySoft },
 		pill: { position: 'absolute', top: 12, left: 12 },
+		taken: { position: 'absolute', top: 12, right: 12 },
 		body: { padding: 14, gap: 2 },
 		title: { ...Type.headline, color: color.Text },
 		note: { ...Type.footnote, color: color.TextSecondary },

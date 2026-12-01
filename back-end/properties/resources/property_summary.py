@@ -7,6 +7,7 @@ from properties.resources.owner import OwnerOptionResource
 class PropertySummaryResource(serializers.ModelSerializer):
     owner = serializers.SerializerMethodField()
     unit_count = serializers.IntegerField()
+    occupied_unit_count = serializers.IntegerField()
 
     class Meta:
         model = Property
@@ -24,6 +25,7 @@ class PropertySummaryResource(serializers.ModelSerializer):
             "listing_status",
             "owner",
             "unit_count",
+            "occupied_unit_count",
             "created_at",
         ]
 

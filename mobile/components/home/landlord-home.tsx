@@ -1,3 +1,5 @@
+import { EndPoints } from '@/api/api-config';
+import { ApiService, isException } from '@/api/api-helper';
 import {
 	handleGetLandlordOverview,
 	handleGetLandlordProperties,
@@ -22,17 +24,20 @@ import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { NavigationHelper } from '@/utils/navigation-helper';
 import { monthlyRent } from '@/utils/rent-helper';
+import { useFocusEffect } from 'expo-router';
 import { useAtomValue } from 'jotai';
 import {
+	CaretRightIcon,
 	ChatCircleDotsIcon,
 	CompassIcon,
 	EnvelopeOpenIcon,
 	KeyIcon,
 	ListChecksIcon,
+	PlayCircleIcon,
 	PlusIcon,
 	WrenchIcon
 } from 'phosphor-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import AttentionList from './attention-list';
@@ -44,7 +49,10 @@ import RecentUpdates from './recent-updates';
 
 const ACTIVE = { status: 'ACTIVE' };
 
-const loadEverything = async (setReportsToReview: (count: number) => void) => {
+const loadEverything = async (
+	setReportsToReview: (count: number) => void,
+	setReadyToStart: (count: number) => void
+) => {
 	await Promise.all([
 		handleGetLandlordOverview(),
 		handleGetLandlordProperties({}),
@@ -60,6 +68,16 @@ const loadEverything = async (setReportsToReview: (count: number) => void) => {
 		[...unitIds].map((unitId) => handleGetLandlordEvidence(unitId))
 	);
 	setReportsToReview(reports.flat().filter((report) => report.status === 'PENDING_REVIEW').length);
+	const drafts = await ApiService({
+		url: EndPoints.landlord_tenancies,
+		params: { status: 'DRAFT' }
+	});
+	setReadyToStart(
+		isException(drafts)
+			? 0
+			: (drafts.data.results as { tenant_count: number }[]).filter((item) => item.tenant_count > 0)
+					.length
+	);
 };
 
 const go = (pathname: string) => () => NavigationHelper.push({ pathname });
@@ -72,10 +90,14 @@ export default function LandlordHome() {
 	const requests = useAtomValue(LandlordRequestsAtom);
 	const records = useAtomValue(RecordsAtom);
 	const [reportsToReview, setReportsToReview] = useState(0);
+	const [readyToStart, setReadyToStart] = useState(0);
+	const reload = () => loadEverything(setReportsToReview, setReadyToStart);
 
-	useEffect(() => {
-		void loadEverything(setReportsToReview);
-	}, []);
+	useFocusEffect(
+		useCallback(() => {
+			void loadEverything(setReportsToReview, setReadyToStart);
+		}, [])
+	);
 
 	const active = tenancies.items.filter((item) => item.status === 'ACTIVE');
 	const propertyCount = overview.data?.properties?.properties ?? 0;
@@ -89,15 +111,13 @@ export default function LandlordHome() {
 	const openRepairs = records.maintenance.filter((issue) => issue.status !== 'CLOSED').length;
 
 	return (
-		<Container
-			edges={['top']}
-			underTabBar
-			onRefresh={() => loadEverything(setReportsToReview)}
-			refreshing={overview.loading}
-		>
+		<Container edges={['top']} underTabBar onRefresh={reload} refreshing={overview.loading}>
 			<HomeGreeting />
 
-			<HeroCard>
+			<HeroCard
+				onPress={go(ScreenRoutes.Main.portfolio_screen)}
+				accessibilityLabel="Open the portfolio report"
+			>
 				<Text style={themeStyle.eyebrow}>RENT EACH MONTH</Text>
 				<View style={themeStyle.figureRow}>
 					<Text style={themeStyle.figure}>{formatMoney(String(Math.round(income)))}</Text>
@@ -117,6 +137,10 @@ export default function LandlordHome() {
 					<HeroStat label="Units" value={units} />
 					<HeroStat label="Tenancies" value={active.length} />
 				</HeroStats>
+				<View style={themeStyle.reportLink}>
+					<Text style={themeStyle.reportText}>Full portfolio report</Text>
+					<CaretRightIcon size={16} color={HeroInk.primary} weight="bold" />
+				</View>
 			</HeroCard>
 
 			<QuickActions
@@ -144,6 +168,13 @@ export default function LandlordHome() {
 						title: 'Reports to review',
 						subtitle: 'Tenants are waiting for your decision',
 						count: reportsToReview,
+						onPress: go(ScreenRoutes.Main.tenancies_screen)
+					},
+					{
+						icon: PlayCircleIcon,
+						title: 'Ready to start',
+						subtitle: 'A tenant has joined. Start the tenancy.',
+						count: readyToStart,
 						onPress: go(ScreenRoutes.Main.tenancies_screen)
 					},
 					{
@@ -191,5 +222,7 @@ const styles = (_color: ThemeColors) =>
 		per: { ...Type.callout, color: HeroInk.secondary },
 		occupancy: { gap: 8 },
 		occupancyLine: { flexDirection: 'row', justifyContent: 'space-between' },
-		occupancyText: { ...Type.footnote, color: HeroInk.secondary }
+		occupancyText: { ...Type.footnote, color: HeroInk.secondary },
+		reportLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 },
+		reportText: { ...Type.callout, fontWeight: '600', color: HeroInk.primary }
 	});

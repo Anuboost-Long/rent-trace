@@ -69,6 +69,10 @@ export default function MainLayout() {
 			/>
 			<Stack.Screen name={ScreenName.Main.provider_screen} options={{ title: 'Tradesperson' }} />
 			<Stack.Screen name={ScreenName.Main.providers_screen} options={{ title: 'Tradespeople' }} />
+			<Stack.Screen
+				name={ScreenName.Main.portfolio_screen}
+				options={{ title: 'Portfolio report' }}
+			/>
 		</Stack>
 	);
 }

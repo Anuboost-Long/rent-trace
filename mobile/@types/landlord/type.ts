@@ -39,6 +39,7 @@ export type PropertySummary = {
 	listing_status: ListingStatus;
 	owner: Owner;
 	unit_count: number;
+	occupied_unit_count: number;
 	created_at: string;
 };
 

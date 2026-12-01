@@ -6,11 +6,12 @@ import { formatMoney, rentPeriod } from '@/constants/resources/tenancy-resource'
 import { ScreenRoutes } from '@/constants/screen';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
-import useAppData from '@/hooks/useAppData';
+import useAppData, { refreshAppData } from '@/hooks/useAppData';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { NavigationHelper } from '@/utils/navigation-helper';
 import { daysUntil } from '@/utils/rent-helper';
 import { TimeHelper } from '@/utils/time-helper';
+import { useFocusEffect } from 'expo-router';
 import { useAtomValue } from 'jotai';
 import {
 	ClipboardTextIcon,
@@ -20,7 +21,7 @@ import {
 	KeyIcon,
 	WrenchIcon
 } from 'phosphor-react-native';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import AttentionList from './attention-list';
@@ -39,6 +40,12 @@ export default function TenantHome() {
 	useEffect(() => {
 		void handleGetRecords(home?.id ?? null);
 	}, [home?.id]);
+
+	useFocusEffect(
+		useCallback(() => {
+			void refreshAppData(true);
+		}, [])
+	);
 
 	const openTab = (pathname: string) => () => NavigationHelper.navigate({ pathname });
 	const openHome = () =>

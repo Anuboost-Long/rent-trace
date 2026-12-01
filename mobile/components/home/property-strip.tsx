@@ -33,7 +33,7 @@ function StripCard({ property }: Readonly<{ property: PropertySummary }>) {
 					{name}
 				</Text>
 				<Text style={themeStyle.place} numberOfLines={1}>
-					{`${property.suburb} ${property.state} · ${property.unit_count} unit${property.unit_count === 1 ? '' : 's'}`}
+					{`${property.suburb} ${property.state} · ${property.occupied_unit_count} of ${property.unit_count} occupied`}
 				</Text>
 			</View>
 		</Touchable>

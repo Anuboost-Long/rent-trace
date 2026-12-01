@@ -214,6 +214,15 @@ export default function LandlordTenancyScreen() {
 			</View>
 
 			{error ? <Banner title={error} /> : null}
+			{tenancy.status === 'DRAFT' && tenancy.tenants.length > 0 ? (
+				<Banner
+					tone="success"
+					title={`${tenancy.tenants.map((person) => person.first_name).join(' and ')} joined`}
+					message="Start the tenancy to make it current and mark the unit as occupied."
+					actionLabel="Start tenancy"
+					onAction={() => confirmLifecycle('activate')}
+				/>
+			) : null}
 			<TabSwitcher label="Tenancy sections" tabs={TABS} value={tab} onChange={setTab} />
 
 			{tab === 'overview' ? (

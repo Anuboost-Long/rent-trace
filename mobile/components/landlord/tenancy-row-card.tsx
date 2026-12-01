@@ -15,6 +15,7 @@ export default function TenancyRowCard({
 	onPress
 }: Readonly<{ tenancy: LandlordTenancySummary; onPress: () => void }>) {
 	const { themeStyle } = useThemeStyle(styles);
+	const readyToStart = tenancy.status === 'DRAFT' && tenancy.tenant_count > 0;
 	return (
 		<Card onPress={onPress} accessibilityLabel={`Tenancy ${tenancy.reference_no}`}>
 			<View style={themeStyle.head}>
@@ -30,8 +31,8 @@ export default function TenancyRowCard({
 					</Text>
 				</View>
 				<StatusPill
-					label={TenancyStatusLabel[tenancy.status]}
-					tone={TenancyStatusTone[tenancy.status]}
+					label={readyToStart ? 'Ready to start' : TenancyStatusLabel[tenancy.status]}
+					tone={readyToStart ? 'success' : TenancyStatusTone[tenancy.status]}
 				/>
 			</View>
 			<View style={themeStyle.pills}>
