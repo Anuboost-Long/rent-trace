@@ -61,4 +61,3 @@ the listing afterwards.
 ## Not done
 
 - Saved searches, a map, suburb suggestions (the places endpoint exists), sharing a listing.
-- Listing a tenant's contact requests and cancelling one (phase 2).

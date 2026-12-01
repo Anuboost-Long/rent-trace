@@ -23,4 +23,4 @@ A tenant sees every rental they asked a landlord about, what the landlord answer
 
 ## Not done
 
-- Landlord side: reviewing, accepting, declining and revoking requests (phase 4).
+- No known gaps on the tenant side. The landlord side (accept, decline, revoke) is in [Mobile landlord](mobile-landlord.md).

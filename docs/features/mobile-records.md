@@ -20,7 +20,7 @@ repair, confirming or flagging a paper and the rest of phases 3 and 5 build on t
   - Papers: documents for the selected tenancy (`GET tenant/tenancies/<id>/documents/`), the current version's title, version number, date,
     who it is from, and a pill for the confirmation (Needs your answer, Confirmed, Flagged, Expired, With an admin, Replaced). The Papers list is the same one the tenancy detail uses: tap a paper for its versions and files, upload a paper, add a version, confirm, flag or ask an admin to decide.
   - Condition: the condition notes the landlord shared, from the tenancy detail already loaded for Tenancy.
-- **Landlords** see only the repairs list, since papers and condition notes need the property screens that come in phase 4 and 5.
+- **Landlords** see Maintenance and Reports (tenant condition reports to review); papers and condition notes are on the landlord tenancy and property screens.
 - States: skeleton on first load, error banner with Try again, an empty state per segment, pull to refresh. Data reloads when the tab opens.
 
 ## Source locations
@@ -31,6 +31,4 @@ repair, confirming or flagging a paper and the rest of phases 3 and 5 build on t
 
 ## Not done
 
-- Repairs, papers and condition reports are built on the tenancy detail and the repair screen: see [Mobile repairs](mobile-repairs.md) and [Mobile tenancy](mobile-tenancy.md).
-- Landlord actions on repairs and papers, and the landlord's own Properties tab (phases 4 and 5).
-- Showing a count badge on the tab when something needs the person's answer.
+- Showing a count badge on the Records tab when something needs the person's answer.

@@ -32,8 +32,7 @@ A tenant sees every tenancy they are in, and opens one to see: where, how long, 
 
 ## Not done
 
-- Opening an invitation from an email link (needs link configuration), and declining an invitation (the API only accepts).
-- A landlord's view of any of this (phases 4 and 5).
+- Opening an invitation from an email link (needs link configuration), and declining an invitation (the app only offers Accept).
 
 ## Tenancy detail redesign (1 December 2026)
 

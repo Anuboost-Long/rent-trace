@@ -38,9 +38,9 @@ Landlords run their properties from the phone with the same actions as the web a
 
 ## Not done
 
-- Dates are typed as year-month-day (for example 2026-12-31); there is no date picker yet.
-- Linked tradespeople on the property screen, deleting a property, and changing a property's owners.
-- Admin screens, and push notifications.
+- Deleting a property, changing a property's owners, and showing linked tradespeople on the property screen.
+- A separate unit screen: units are edited in a sheet on the property screen.
+- Admin screens are not planned for mobile. Push notifications are in [Push notifications and EAS](push-notifications.md).
 
 ## Choosing a suburb
 

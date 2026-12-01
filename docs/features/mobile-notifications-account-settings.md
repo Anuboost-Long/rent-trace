@@ -44,8 +44,8 @@ The Edit profile screen ends with an Account details group, as on the web accoun
 
 ## Not done
 
-- **Sign in with Google and the role choice that follows it.** The web uses a Supabase project for this. The mobile app needs that project's URL and key, plus a redirect address registered with Supabase and Google, before it can be built and tested.
-
-- Opening the thing a notification is about (needs the destination screens), filtering unread, push notifications, change password, profile picture.
+- Filtering to unread only in the notifications list.
+- Push notifications: code written, not tested on a device (see [Push notifications and EAS](push-notifications.md)).
+- A successful Google sign-in round trip has not been run on a device.
 - The Terms and Privacy text is a plain-language draft written for the demo and has not had legal review.
-- Change email and Google account picture. The change password screen was seen with a wrong current password only; a successful change was not run because it emails the account owner.
+- Change email and the Google account picture. The change password screen was seen with a wrong current password only; a successful change was not run because it emails the account owner.

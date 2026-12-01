@@ -110,12 +110,13 @@ This replaces the earlier approach of following the reference PDFs.
 
 ## Not done
 
-- Phases 2 to 6 above. Admin screens are not planned for mobile.
-- Google sign-in, sign up from an invitation, email verification and reset links opening in the app (needs the web app hosted and link
-  settings on both sides), push notifications, and offline use.
-- Running on a phone or simulator. A simulator uses `http://localhost:8000/api`; a phone needs this computer's address and the back end
-  started with `python manage.py runserver 0.0.0.0:8000`. A browser build cannot call the API on its own (no CORS headers).
-- Admin accounts cannot sign in to the app (they see "Admins use the web app").
+- Admin screens are not planned for mobile; an admin account that signs in sees "Admins use the web app".
+- Email links (verify email, reset password, tenancy invitation) opening in the app. They open the web app today; this needs deep links or universal links set up on the web side and in the app.
+- Two-step (authenticator code) sign-in, and signing up from an invitation link.
+- Push notifications: code written, not tested on a device (see [Push notifications and EAS](push-notifications.md)). Android needs Firebase.
+- Offline use.
+- Running on a phone or simulator: nothing has been run in the iPhone simulator or on a device. A simulator uses `http://localhost:8000/api`; a phone needs this computer's address and the back end started with `python manage.py runserver 0.0.0.0:8000`. A browser build cannot call the API on its own (no CORS headers).
+- Screens still on plain list rows, not yet redesigned: Notifications, both contact-request screens, Explore, the Tenancy tab, the auth screens, Settings, Tradespeople and Edit profile.
 
 ## Modals and sheets
 

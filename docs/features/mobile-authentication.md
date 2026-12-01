@@ -49,7 +49,7 @@ People can browse as guests, and log in or create a tenant or landlord account o
 
 ## Not done
 
-- Google sign-in, sign up from an invitation link, the verification and reset links opening in the app, two-step sign-in, change password.
+- Sign up from an invitation link, the verification and reset links opening in the app, and two-step (authenticator code) sign-in.
 - Verify the refreshed log-in screen on a phone-width viewport, including light and dark themes, keyboard avoidance, field errors and the
   footer actions.
 

@@ -27,5 +27,5 @@ A tenant reports a problem with their home, follows it until it is fixed, and ag
 
 ## Not done
 
-- Landlord actions on repairs (acknowledge, start, book a tradesperson, mark the visit done, close a vacant unit) and the admin view.
-- Photo captions, and pagination of long repair lists.
+- The admin view of repairs is not planned for mobile.
+- Photo captions when adding a photo, and pagination of long repair lists.
