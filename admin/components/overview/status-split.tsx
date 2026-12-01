@@ -23,6 +23,8 @@ const ISSUE_ORDER = [
 type StatusSplitProp = Readonly<{
   tenancies: NonNullable<Overview["tenancies"]>["by_status"] | null;
   issues: NonNullable<Overview["maintenance"]>["by_status"] | null;
+  tenanciesHref?: string;
+  issuesHref?: string;
 }>;
 
 function Block({
@@ -46,12 +48,17 @@ function Block({
   );
 }
 
-export default function StatusSplit({ tenancies, issues }: StatusSplitProp) {
+export default function StatusSplit({
+  tenancies,
+  issues,
+  tenanciesHref = Route.admin.tenancies,
+  issuesHref = Route.admin.maintenance,
+}: StatusSplitProp) {
   return (
     <Section title="Where things stand" flush>
       <div className="divide-y divide-default overflow-hidden rounded-xl border border-default bg-background">
         {tenancies && (
-          <Block title="Tenancies" href={Route.admin.tenancies}>
+          <Block title="Tenancies" href={tenanciesHref}>
             <SegmentedBar
               name="Tenancies by status"
               parts={TENANCY_ORDER.map((status) => ({
@@ -63,7 +70,7 @@ export default function StatusSplit({ tenancies, issues }: StatusSplitProp) {
           </Block>
         )}
         {issues && (
-          <Block title="Maintenance issues" href={Route.admin.maintenance}>
+          <Block title="Maintenance issues" href={issuesHref}>
             <SegmentedBar
               name="Maintenance issues by status"
               parts={ISSUE_ORDER.map((status) => ({

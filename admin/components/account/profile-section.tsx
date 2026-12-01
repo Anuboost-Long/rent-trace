@@ -1,6 +1,7 @@
 "use client";
 import Avatar from "@/components/common/avatar";
 import Button from "@/components/common/button";
+import Card from "@/components/common/card";
 import TextInput from "@/components/common/inputs/text-input";
 import useUpdateProfile, {
   type PictureChange,
@@ -67,24 +68,22 @@ export default function ProfileSection({ user }: ProfileSectionProp) {
     preview !== null || (user.picture_id !== null && !removing);
 
   return (
-    <section aria-labelledby="profile-heading">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="profile-heading" className="text-section">
-          Profile
-        </h2>
-        {!editing && (
+    <Card
+      title="Profile"
+      action={
+        !editing && (
           <Button
             variant="quiet"
             size="sm"
-            className="gap-2"
+            className="shrink-0 gap-2"
             onClick={() => setEditing(true)}
           >
             <Pencil aria-hidden className="size-4" />
             Edit
           </Button>
-        )}
-      </div>
-
+        )
+      }
+    >
       {editing ? (
         <form
           onSubmit={(event) => {
@@ -99,7 +98,7 @@ export default function ProfileSection({ user }: ProfileSectionProp) {
               pictureChange,
             );
           }}
-          className="mt-3 flex flex-col gap-4 rounded-xl border border-default p-4"
+          className="flex flex-col gap-4"
         >
           <div className="flex flex-wrap items-center gap-4">
             {preview ? (
@@ -118,7 +117,7 @@ export default function ProfileSection({ user }: ProfileSectionProp) {
                 className="size-16 text-section"
               />
             )}
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap gap-2">
                 <input
                   ref={picker}
@@ -162,7 +161,7 @@ export default function ProfileSection({ user }: ProfileSectionProp) {
                 JPEG or PNG, up to 10 MB. It changes when you save.
               </p>
               {pictureProblem && (
-                <p role="alert" className="mt-1 text-sm text-error">
+                <p role="alert" className="mt-1 text-body-sm text-error">
                   {pictureProblem}
                 </p>
               )}
@@ -194,15 +193,15 @@ export default function ProfileSection({ user }: ProfileSectionProp) {
             defaultValue={user.phone_number ?? ""}
             error={error?.fields.phone_number}
           />
-          <p className="text-sm text-fg-secondary">
+          <p className="text-body-sm text-fg-secondary">
             Your email is how you sign in, so it can&apos;t be changed here.
           </p>
           {error && Object.keys(error.fields).length === 0 && (
-            <p role="alert" className="text-sm text-error">
+            <p role="alert" className="text-body-sm text-error">
               {error.message}
             </p>
           )}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button type="submit" pending={pending}>
               {pending ? "Saving…" : "Save changes"}
             </Button>
@@ -217,7 +216,7 @@ export default function ProfileSection({ user }: ProfileSectionProp) {
           </div>
         </form>
       ) : (
-        <dl className="mt-3 divide-y divide-default rounded-xl border border-default">
+        <dl className="-my-3 divide-y divide-default">
           <Row label="Photo">
             <Avatar
               firstName={user.first_name}
@@ -233,7 +232,7 @@ export default function ProfileSection({ user }: ProfileSectionProp) {
           <Row label="Phone number">{user.phone_number ?? "Not added"}</Row>
         </dl>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -242,9 +241,9 @@ function Row({
   children,
 }: Readonly<{ label: string; children: React.ReactNode }>) {
   return (
-    <div className="grid gap-1 p-4 sm:grid-cols-[12rem_1fr]">
-      <dt className="text-sm text-fg-secondary">{label}</dt>
-      <dd>{children}</dd>
+    <div className="grid gap-1 py-3 sm:grid-cols-[12rem_1fr] sm:gap-4">
+      <dt className="text-body-sm text-fg-secondary">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
     </div>
   );
 }

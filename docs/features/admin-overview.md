@@ -24,7 +24,7 @@ The phone layout (390px) was walked top to bottom in Chrome as a super admin: qu
   passed the dataviz validator (lightness, step gaps, light-end contrast, single hue).
 - **Recent admin actions** moves to the end on phones.
 
-Not done: a date range control, the Figma "Email delivery" panel, and the same rework for the landlord overview.
+Not done: a date range control, the Figma "Email delivery" panel, and weekly trends for the landlord overview.
 
 ## Status — 25 November 2026 (Figma layout, earlier)
 
@@ -83,14 +83,24 @@ real numbers, and what needs a follow-up.
 
 ## Landlord overview
 
-- `/landlord` shows the same dashboard, limited to the landlord's own properties, with its own
-  four cards (see the status above).
-- `GET /api/landlord/overview/` is for landlords only (admins and tenants get 403).
-  It returns the same shape as the admin endpoint. **Properties** (`properties.view`)
-  and **Tenancies** (`tenancies.view`) are filled in for the landlord's own properties;
-  people, bans and activity are always `null`, so the screen leaves them out.
+Reworked 1 December 2026 to put what needs doing first. Admin typecheck, lint and unit tests pass and
+ruff is clean. **Not run:** the 2 new back-end tests (the leftover `test_renttrace` database needs a
+"yes" at the prompt) and **not seen in a browser**, including phone width.
+
+- `/landlord` opens with a line under the greeting ("3 things need your attention" or "Nothing needs your
+  attention."), then **Needs your attention**: four rows with a count, a hint and a link: open maintenance
+  issues (reported, acknowledged, in progress), contact requests to answer, invitations waiting, and
+  tenancies ending in 60 days. A row with nothing waiting stays, greyed, so the list doesn't jump.
+- Below it: **Portfolio** (properties and units, "See all"), **Where things stand** (tenancy and
+  maintenance status bars, the same piece the admin overview uses) and **Recent updates** (the latest
+  five notifications, "See all" to the notifications page). Two columns from `lg`, one on phones.
+- `GET /api/landlord/overview/` is for landlords only (admins and tenants get 403). Same shape as the
+  admin endpoint. **Properties** (`properties.view`), **Tenancies** (`tenancies.view`) and **Maintenance**
+  (`maintenance.view`, issues on the landlord's own properties) are filled in; the new
+  **`contact_requests`** (`contact_requests.respond`) is the number of pending requests on their
+  properties (an integer, `null` for admins). People, bans, activity and weekly figures are `null`.
 - Invitation counts cover only invitations on the landlord's own tenancies.
-- "See all" links to the landlord's tenancy list.
+- Not done: filters on the links (they open the full lists), and weekly trends for landlords.
 
 ## Source locations
 

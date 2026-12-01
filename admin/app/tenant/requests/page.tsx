@@ -24,12 +24,7 @@ const columns: Column<TenantContactRequest>[] = [
     header: "Place",
     cell: (request) => (
       <>
-        <Link
-          href={Route.listing(request.listing.id)}
-          className="font-medium underline-offset-2 hover:underline"
-        >
-          {request.listing.title}
-        </Link>
+        <span className="font-medium">{request.listing.title}</span>
         <p className="text-xs text-fg-tertiary">
           {request.unit ? `${request.unit.name}, ` : ""}
           {request.listing.suburb} {request.listing.state}
@@ -66,6 +61,7 @@ const columns: Column<TenantContactRequest>[] = [
   {
     header: "Actions",
     className: "text-right",
+    interactive: true,
     cell: (request) =>
       request.status === "PENDING" && (
         <RequestActions requestId={request.id} actions={["cancel"]} />
@@ -115,6 +111,7 @@ async function Requests({
             columns={columns}
             rows={data.results}
             rowKey={(request) => request.id}
+            rowHref={(request) => Route.listing(request.listing.id)}
             empty={
               <>
                 <p className="font-medium">No requests yet</p>

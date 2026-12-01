@@ -5,6 +5,8 @@ export type Column<T> = {
   header: string;
   cell: (row: T) => React.ReactNode;
   className?: string;
+  // Keeps buttons and links in this cell above the whole-row link overlay.
+  interactive?: boolean;
 };
 
 type DataTableProp<T> = Readonly<{
@@ -67,7 +69,11 @@ export default function DataTable<T>({
                 {columns.map((column, index) => (
                   <td
                     key={column.header}
-                    className={clsx("px-4 py-3", column.className)}
+                    className={clsx(
+                      "px-4 py-3",
+                      column.className,
+                      href && column.interactive && "relative z-10",
+                    )}
                   >
                     {href && index === 0 ? (
                       <Link

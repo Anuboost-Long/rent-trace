@@ -27,7 +27,7 @@ export default function CreateBanButton() {
         <ConfirmDialog
           open
           title="Ban"
-          message="Banned people are signed out and can't sign in or sign up. You can lift a ban later."
+          message="Banned people are logged out and can't sign in or sign up. You can lift a ban later."
           confirmLabel="Ban"
           pending={ban.pending}
           confirmDisabled={!ban.canSubmit}

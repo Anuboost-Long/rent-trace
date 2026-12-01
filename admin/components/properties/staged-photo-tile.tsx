@@ -15,7 +15,7 @@ export default function StagedPhotoTile({
   onRemove,
 }: StagedPhotoTileProp) {
   return (
-    <li className="group relative aspect-4/3 overflow-hidden rounded-xl border border-dashed border-strong bg-subtle">
+    <li className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-dashed border-strong bg-subtle">
       {item.previewUrl && (
         <Image
           src={item.previewUrl}

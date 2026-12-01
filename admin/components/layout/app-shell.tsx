@@ -1,7 +1,6 @@
 "use client";
 import { UserAtom } from "@/api/services/auth/jotai";
-import { handleSignOut } from "@/api/services/auth/serve-action";
-import ConfirmDialog from "@/components/common/modal/confirm-dialog";
+import LogOutDialog from "@/components/common/modal/log-out-dialog";
 import {
   Navigation,
   SIDEBAR_COOKIE,
@@ -12,7 +11,7 @@ import clsx from "clsx";
 import { createStore, Provider } from "jotai";
 import { X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import Navbar from "./navbar";
 import PageTransition from "./page-transition";
@@ -44,7 +43,6 @@ export default function AppShell({
   }, [store, user]);
   const [collapsed, setCollapsed] = useState(sidebarCollapsed);
   const [signOutOpen, setSignOutOpen] = useState(false);
-  const [signingOut, startSignOut] = useTransition();
   const menuRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
   const section = pathname.split("/")[1];
@@ -60,9 +58,7 @@ export default function AppShell({
     menuRef.current?.close();
     setSignOutOpen(true);
   }, []);
-  const closeSignOut = useCallback(() => {
-    if (!signingOut) setSignOutOpen(false);
-  }, [signingOut]);
+  const closeSignOut = useCallback(() => setSignOutOpen(false), []);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 768px)");
@@ -86,7 +82,7 @@ export default function AppShell({
           id="sidebar"
           data-collapsed={collapsed || undefined}
           className={clsx(
-            "group hidden shrink-0 md:flex md:flex-col",
+            "group relative z-20 hidden shrink-0 overflow-visible md:flex md:flex-col",
             "sticky top-0 h-screen",
             "w-60 data-collapsed:w-16",
             "transition-[width] duration-150 motion-reduce:transition-none",
@@ -101,7 +97,7 @@ export default function AppShell({
             user={user}
             items={items}
             onSignOut={openSignOut}
-            profileAction={
+            collapseToggle={
               <SidebarToggle
                 collapsed={collapsed}
                 tone={tone}
@@ -154,19 +150,12 @@ export default function AppShell({
         </dialog>
         <div className="flex min-w-0 flex-1 flex-col">
           <Navbar onOpenMenu={() => menuRef.current?.showModal()} />
-          <main className="flex-1 bg-subtle p-4 md:p-8"><PageTransition>{children}</PageTransition></main>
+          <main className="flex-1 bg-subtle p-4 md:p-8">
+            <PageTransition>{children}</PageTransition>
+          </main>
         </div>
       </div>
-      <ConfirmDialog
-        open={signOutOpen}
-        title="Log out?"
-        message="You'll be signed out on this device and have to sign in again."
-        confirmLabel="Log out"
-        confirmVariant="danger"
-        pending={signingOut}
-        onConfirm={() => startSignOut(() => handleSignOut())}
-        onCancel={closeSignOut}
-      />
+      <LogOutDialog open={signOutOpen} onClose={closeSignOut} />
     </Provider>
   );
 }

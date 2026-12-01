@@ -1,5 +1,16 @@
 # Admin app shell
 
+## Status — 1 December 2026 (date picker overlay)
+
+The month calendar on DateInput is `position: fixed`, so it overlays a confirm dialog instead of
+stretching the dialog. Checked on the admin new-tenancy form in Chrome; evidence and condition
+dialogs use the same input.
+
+## Status — 30 November 2026 (collapsed account menu)
+
+The account dropdown keeps labelled rows (Account settings, Log out) when the sidebar is collapsed;
+it no longer switches to icon-only. Checked in Chrome as an admin: expanded and collapsed both show the labels.
+
 ## Status — 29 November 2026 (page transitions)
 
 Signed-in pages fade in their route content over 320ms; the sidebar stays in place. The previous page is not retained over the loading skeleton. The transition is disabled when reduced motion is requested. Navigation behavior and URLs are unchanged. The Accounts list-to-detail and return links were checked in the browser; the overlap fix still needs a browser check.
@@ -9,8 +20,8 @@ Signed-in pages fade in their route content over 320ms; the sidebar stays in pla
 Layout changed 29 November 2026: **no top bar on desktop.** Each page owns one header row (`PageHeader`:
 title and description on the left, the main action on the right). On phones a slim bar remains with the
 menu button, the RentTrace mark and, for landlords, the bell. The sidebar bottom is one account chip that
-opens a menu (email, MFA status, Account settings, Log out); the bell sits next to the brand for landlords.
-Seen in Chrome as an admin (desktop and phone width); the landlord bell and its dropdown were not re-viewed.
+opens a menu (email, MFA status, Account settings, Log out). On desktop the sidebar header holds the brand and the collapse toggle (stacked under the logo when collapsed); the role (Admin, Landlord) shows as a small caption under the app name; landlords and admins reach notifications through a **Notifications** row pinned below the scrolling menu (so it stays in view on short screens) that shows the unread count (a dot when the sidebar is collapsed). Pinned rows come from `pinned: true` on a nav item. Not seen in a browser. The phone top bar still has the bell dropdown for landlords.
+Seen in Chrome as an admin (desktop and phone width); the landlord Notifications item and its unread badge were not re-viewed in a browser.
 This departs from the Figma frames, which have a top bar with the title, an MFA pill and an avatar.
 
 Restyled to the Figma design on 25 November 2026 (see
@@ -42,9 +53,11 @@ navigation and permissions, built from shared components.
   shell. No page renders the sidebar itself.
 - **Look (25 Nov 2026):** the admin sidebar is navy (`bg-admin`) with a white "R" logo, the
   RentTrace name and an `ADMIN` tag; the landlord sidebar uses the same layout in white. The
-  sidebar footer shows the person's name and "Role · email", with an icon-only collapse toggle at
-  the top right of that block, then **Log out**. **Log out** asks first ("Log out?") and only
-  signs out if they confirm. The top bar shows the active nav item's name as
+  sidebar footer has an account button (avatar, name, email, chevron) with the menu opening
+  directly above it, an icon-only **Collapse sidebar** at the top right of that button, and
+  labelled menu rows (Account settings, Log out) whether the sidebar is collapsed or expanded. When
+  the sidebar is collapsed the menu keeps that width and overlaps the page. **Log out** is shown in red, asks first
+  ("Log out?"), and only signs out if they confirm. The top bar shows the active nav item's name as
   the page title, an "MFA verified" badge once the admin has entered their code, and an initials
   avatar linking to `/account`. On a small screen the top bar has a **Menu** control that
   opens the same sidebar as a full-height drawer: the links scroll, the profile and **Log
@@ -61,7 +74,7 @@ navigation and permissions, built from shared components.
 - **Shared components** (`components/common/`): button, text, select, check,
   radio, text-area, combobox and date inputs (the date input is our own month
   calendar, not the browser's; it keeps its value in a hidden field and takes a
-  `min` date), data table with pagination, confirm
+  `min` date; the calendar overlays its field and any dialog behind it), data table with pagination, confirm
   dialog, loading host, modal, spinner and skeletons.
 - **Loading:** a global loading state (`useLoading`, `api/services/loading/`)
   plus route-level `loading.tsx` skeletons.

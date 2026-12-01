@@ -4,7 +4,7 @@ import TextInput from "@/components/common/inputs/text-input";
 import { Route } from "@/constants/web-routes";
 import useAuth from "@/hooks/form/useAuth";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 const EMAIL_UNVERIFIED = 403;
 
@@ -16,6 +16,7 @@ export default function SignInForm({
   sessionEnded,
 }: Readonly<{ redirectTo?: string; sessionEnded?: boolean }>) {
   const formRef = useRef<HTMLFormElement>(null);
+  const [formKey, setFormKey] = useState(0);
   const { pending, error, notice, signIn, resendVerification } = useAuth();
 
   const readForm = () => {
@@ -28,10 +29,13 @@ export default function SignInForm({
 
   return (
     <form
+      key={formKey}
       ref={formRef}
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
-        signIn(readForm(), redirectTo);
+        await signIn(readForm(), redirectTo, () =>
+          setFormKey((key) => key + 1),
+        );
       }}
       className="flex flex-col gap-4"
     >
@@ -43,7 +47,7 @@ export default function SignInForm({
           <p className="font-semibold">Your session ended</p>
           <p className="mt-1">
             For security, sessions end after a period of inactivity or when your
-            permissions change. Log in again to continue.
+            permissions change. Sign in again to continue.
           </p>
         </div>
       )}
@@ -70,7 +74,7 @@ export default function SignInForm({
       )}
       {notice && <p role="status">{notice}</p>}
       <Button type="submit" pending={pending}>
-        {pending ? "Logging in…" : "Log in"}
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
       {error?.status === EMAIL_UNVERIFIED && (
         <Button

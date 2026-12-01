@@ -41,8 +41,12 @@ const columns: Column<UserSummary>[] = [
       <div className="flex min-w-0 items-center gap-3">
         <Avatar firstName={user.first_name} lastName={user.last_name} />
         <div className="min-w-0">
-          <span className="block font-medium">{user.first_name} {user.last_name}</span>
-          <span className="block text-caption font-normal text-fg-secondary">{user.email}</span>
+          <span className="block font-medium">
+            {user.first_name} {user.last_name}
+          </span>
+          <span className="block text-caption font-normal text-fg-secondary">
+            {user.email}
+          </span>
         </div>
       </div>
     ),
@@ -91,24 +95,29 @@ async function UsersList({
           <div>
             <h2 className="text-section">Account directory</h2>
             <p className="mt-1 text-body-sm text-fg-secondary">
-              {error ? "Search and filter accounts" : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "account" : "accounts"} found`}
+              {error
+                ? "Search and filter accounts"
+                : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "account" : "accounts"} found`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-          <Can permission="accounts.create">
-            <ButtonLink
-              href={Route.admin.users_new}
-              variant="secondary"
-              className="gap-2"
-            >
-              <Plus aria-hidden className="size-4" />
-              Add account
-            </ButtonLink>
-          </Can>
+            <Can permission="accounts.create">
+              <ButtonLink
+                href={Route.admin.users_new}
+                variant="secondary"
+                className="gap-2"
+              >
+                <Plus aria-hidden className="size-4" />
+                Add account
+              </ButtonLink>
+            </Can>
           </div>
         </div>
         <div className="px-5 py-4">
-          <UsersFilter key={`${filters.q ?? ""}:${filters.role ?? ""}:${filters.status ?? ""}`} {...filters} />
+          <UsersFilter
+            key={`${filters.q ?? ""}:${filters.role ?? ""}:${filters.status ?? ""}`}
+            {...filters}
+          />
         </div>
       </div>
       {error ? (
@@ -142,7 +151,6 @@ async function UsersList({
               </>
             }
           />
-
         </>
       )}
     </>

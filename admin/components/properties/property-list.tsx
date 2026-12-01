@@ -1,5 +1,6 @@
 import { handleGetProperties } from "@/api/services/properties/serve-action";
 import ButtonLink from "@/components/common/button-link";
+import LoadError from "@/components/common/load-error";
 import Can from "@/components/common/can";
 import StatusBadge from "@/components/common/status-badge";
 import DataTable, { type Column } from "@/components/common/table/data-table";
@@ -22,6 +23,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import PropertiesFilter from "./properties-filter";
+import PropertyCard from "./property-card";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -125,55 +127,77 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
       <section className="mb-6 rounded-xl border border-default bg-background">
         <div className="border-b border-default px-5 py-4">
           <h2 className="text-section">Property directory</h2>
-          <p className="mt-1 text-body-sm text-fg-secondary">{error ? "Search and filter properties" : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "property" : "properties"} found`}</p>
+          <p className="mt-1 text-body-sm text-fg-secondary">
+            {error
+              ? "Search and filter properties"
+              : `${data.count.toLocaleString("en-GB")} ${data.count === 1 ? "property" : "properties"} found`}
+          </p>
         </div>
         <div className="px-5 pt-4">
           <PropertiesFilter audience={audience} {...filters} />
         </div>
       </section>
       {error ? (
-        <p role="alert" className="text-error">
-          {error.message}
-        </p>
-      ) : (
+        <LoadError error={error} />
+      ) : audience === "landlord" && data.results.length > 0 ? (
         <>
-          <DataTable
-            caption="Properties"
-            columns={columnsFor(audience)}
-            rows={data.results}
-            rowKey={(property) => property.id}
-            rowHref={(property) => PropertyRoutes[audience].detail(property.id)}
-            footer={<Pagination embedded page={data.page} totalPages={data.total_pages} count={data.count} hrefForPage={hrefForPage} />}
-            empty={
-              hasFilter(filters) ? (
-                <>
-                  <p className="font-medium">
-                    No properties match these filters
-                  </p>
-                  <Link
-                    href={PropertyRoutes[audience].list}
-                    className="mt-2 inline-block text-sm underline"
-                  >
-                    Clear filters
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <p className="font-medium">No properties yet</p>
-                  <Can permission={PropertyAccess[audience].create}>
-                    <ButtonLink
-                      href={PropertyRoutes[audience].create}
-                      variant="quiet"
-                      className="mt-2"
-                    >
-                      Add your first property
-                    </ButtonLink>
-                  </Can>
-                </>
-              )
-            }
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {data.results.map((property) => (
+              <li key={property.id}>
+                <PropertyCard audience={audience} property={property} />
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            page={data.page}
+            totalPages={data.total_pages}
+            count={data.count}
+            hrefForPage={hrefForPage}
           />
         </>
+      ) : (
+        <DataTable
+          caption="Properties"
+          columns={columnsFor(audience)}
+          rows={data.results}
+          rowKey={(property) => property.id}
+          rowHref={(property) => PropertyRoutes[audience].detail(property.id)}
+          footer={
+            <Pagination
+              embedded
+              page={data.page}
+              totalPages={data.total_pages}
+              count={data.count}
+              hrefForPage={hrefForPage}
+            />
+          }
+          empty={
+            hasFilter(filters) ? (
+              <>
+                <p className="font-medium">No properties match these filters</p>
+                <Link
+                  href={PropertyRoutes[audience].list}
+                  className="mt-2 inline-block text-sm underline"
+                >
+                  Clear filters
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="font-medium">No properties yet</p>
+                <Can permission={PropertyAccess[audience].create}>
+                  <ButtonLink
+                    href={PropertyRoutes[audience].create}
+                    variant="quiet"
+                    className="mt-2"
+                  >
+                    Add your first property
+                  </ButtonLink>
+                </Can>
+              </>
+            )
+          }
+        />
       )}
     </>
   );

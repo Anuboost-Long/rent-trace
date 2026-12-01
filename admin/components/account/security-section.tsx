@@ -1,5 +1,6 @@
 "use client";
 import Button from "@/components/common/button";
+import Card from "@/components/common/card";
 import CheckInput from "@/components/common/inputs/check-input";
 import TextInput from "@/components/common/inputs/text-input";
 import useChangePassword from "@/hooks/form/useChangePassword";
@@ -13,11 +14,7 @@ export default function SecuritySection({ user }: SecuritySectionProp) {
   const hasAuthenticator = user.mfa_status === "VERIFIED";
 
   return (
-    <section aria-labelledby="security-heading">
-      <h2 id="security-heading" className="text-section">
-        Security
-      </h2>
-
+    <Card title="Security">
       {hasPassword ? (
         <form
           onSubmit={async (event) => {
@@ -35,9 +32,9 @@ export default function SecuritySection({ user }: SecuritySectionProp) {
             });
             if (changed) form.reset();
           }}
-          className="mt-3 flex flex-col gap-4 rounded-xl border border-default p-4"
+          className="flex flex-col gap-4"
         >
-          <h3 className="text-sm font-semibold">Change password</h3>
+          <h3 className="text-body font-semibold">Change password</h3>
           <TextInput
             label="Current password"
             name="current_password"
@@ -66,31 +63,38 @@ export default function SecuritySection({ user }: SecuritySectionProp) {
           )}
           <CheckInput
             name="sign_out_other_devices"
-            label="Sign me out of my other devices"
+            label="Log me out of my other devices"
           />
           {error && Object.keys(error.fields).length === 0 && (
-            <p role="alert" className="text-sm text-error">
+            <p role="alert" className="text-body-sm text-error">
               {error.message}
             </p>
           )}
-          {notice && <p role="status">{notice}</p>}
+          {notice && (
+            <p
+              role="status"
+              className="rounded-lg border border-success-border bg-success-background px-3 py-2 text-body-sm text-success"
+            >
+              {notice}
+            </p>
+          )}
           <Button type="submit" pending={pending} className="self-start">
             {pending ? "Changing password…" : "Change password"}
           </Button>
         </form>
       ) : (
-        <p className="mt-3 rounded-xl border border-default p-4 text-fg-secondary">
+        <p className="text-body-sm text-fg-secondary">
           You sign in with Google, so there is no RentTrace password to change.
           Manage your password in your Google account.
         </p>
       )}
 
       {user.is_admin && (
-        <p className="mt-3 rounded-xl border border-default p-4 text-fg-secondary">
+        <p className="mt-4 border-t border-default pt-4 text-body-sm text-fg-secondary">
           Two-step verification is required for admin accounts and is on for
           this account.
         </p>
       )}
-    </section>
+    </Card>
   );
 }

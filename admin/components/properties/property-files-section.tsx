@@ -49,7 +49,7 @@ export default function PropertyFilesSection({
   );
 
   return (
-    <section aria-labelledby={headingId} className="mt-10">
+    <section aria-labelledby={headingId}>
       <h2 id={headingId} className="text-section">
         Photos and files
       </h2>

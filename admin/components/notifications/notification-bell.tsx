@@ -1,21 +1,17 @@
 "use client";
-import {
-  handleGetNotifications,
-  handleGetUnreadCount,
-} from "@/api/services/notifications/serve-action";
+import { handleGetNotifications } from "@/api/services/notifications/serve-action";
 import Spinner from "@/components/common/loading/spinner";
 import type { Audience } from "@/constants/audience";
 import { notificationHref } from "@/constants/notifications";
+import useUnreadCount from "@/hooks/useUnreadCount";
 import type { AppNotification } from "@/types/notifications/models";
 import clsx from "clsx";
 import { Bell } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import NotificationItem from "./notification-item";
 
-const POLL_MS = 60_000;
 const PREVIEW_COUNT = 5;
 
 type NotificationBellProp = Readonly<{
@@ -29,28 +25,10 @@ export default function NotificationBell({
   audience,
   placement = "below",
 }: NotificationBellProp) {
-  const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [unread, setUnread] = useState(0);
+  const unread = useUnreadCount();
   const [open, setOpen] = useState(false);
   const [recent, setRecent] = useState<AppNotification[] | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const refresh = async () => {
-      if (document.hidden) return;
-      const count = await handleGetUnreadCount().catch(() => null);
-      if (active && count !== null) setUnread(count);
-    };
-    refresh();
-    const timer = setInterval(refresh, POLL_MS);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      active = false;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;

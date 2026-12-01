@@ -64,7 +64,7 @@ export default function RevokeTokenButton({
         <ConfirmDialog
           open
           title={`Revoke ${person}'s session?`}
-          message="They are signed out on this device straight away and have to sign in again."
+          message="They are logged out on this device straight away and need to sign in again."
           confirmLabel="Revoke"
           pending={pending}
           error={error?.message}

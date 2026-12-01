@@ -83,7 +83,7 @@ export default function ResetAuthenticatorButton({
         <ConfirmDialog
           open
           title={`Reset ${name}'s authenticator?`}
-          message="They are signed out everywhere and emailed. Next time they sign in they set up a new authenticator. Confirm who is asking outside the app first."
+          message="They are logged out everywhere and emailed. Next time they sign in they set up a new authenticator. Confirm who is asking outside the app first."
           confirmLabel="Reset authenticator"
           confirmDisabled={reason.trim() === ""}
           pending={pending}

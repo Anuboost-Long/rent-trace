@@ -67,7 +67,7 @@ export default function ResetPasswordForm({
           />
         )}
         <CheckInput
-          label="Sign me out of my other devices"
+          label="Log me out of my other devices"
           name="sign_out_other_devices"
           defaultChecked
         />

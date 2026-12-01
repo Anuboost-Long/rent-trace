@@ -23,7 +23,7 @@ const columns: Column<AdminServiceProvider>[] = [
     header: "Business",
     cell: (provider) => (
       <>
-        <p className="font-medium">{provider.business_name}</p>
+        <span className="font-medium">{provider.business_name}</span>
         {provider.contact_name && (
           <p className="text-xs text-fg-tertiary">{provider.contact_name}</p>
         )}
@@ -119,6 +119,7 @@ async function Providers({
             columns={columns}
             rows={data.results}
             rowKey={(provider) => provider.id}
+            rowHref={(provider) => Route.admin.user(provider.owner.id)}
             empty={<p className="font-medium">No tradespeople found</p>}
           />
           <Pagination

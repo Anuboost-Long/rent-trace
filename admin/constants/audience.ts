@@ -26,3 +26,8 @@ export const homePathFor = (member: Member) => {
   const audience = audienceFor(member);
   return audience ? `/${audience}` : Route.auth.onboarding;
 };
+
+// Account settings stay inside the person's own layout: tenants have theirs in the
+// tenant area, everyone else uses the sidebar shell's page.
+export const accountPathFor = (member: Member) =>
+  audienceFor(member) === "tenant" ? Route.tenant.account : Route.account;

@@ -14,7 +14,6 @@ import type {
   IssueSummary,
   MaintenanceAudience,
 } from "@/types/maintenance/models";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import IssuesFilter from "./issues-filter";
@@ -34,12 +33,7 @@ const columnsFor = (audience: MaintenanceAudience): Column<IssueSummary>[] => [
     header: "Issue",
     cell: (issue) => (
       <>
-        <Link
-          href={IssueRoutes[audience].detail(issue.id)}
-          className="font-medium underline-offset-2 hover:underline"
-        >
-          {issue.title}
-        </Link>
+        <span className="font-medium">{issue.title}</span>
         <p className="text-xs text-fg-tertiary">
           {issue.property.name ?? issue.property.suburb} · {issue.unit.name}
         </p>
@@ -115,6 +109,7 @@ async function IssueList({ audience, searchParams }: IssueListProp) {
             columns={columnsFor(audience)}
             rows={data.results}
             rowKey={(issue) => issue.id}
+            rowHref={(issue) => IssueRoutes[audience].detail(issue.id)}
             empty={
               <>
                 <p className="font-medium">

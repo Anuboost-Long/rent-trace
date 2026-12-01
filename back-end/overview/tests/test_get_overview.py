@@ -3,6 +3,7 @@ from datetime import date, timedelta
 from django.utils import timezone
 
 from accounts.models import AccountAccessHistory, Ban, User
+from maintenance.tests.base import MaintenanceApiTestCase
 from properties.models import PropertyUnit
 from tenancies.models import Tenancy, TenancyInvitation
 from tenancies.tests.base import TenancyApiTestCase
@@ -195,3 +196,25 @@ class LandlordOverviewTests(TenancyApiTestCase):
         self.assertEqual(self.client.get(self.URL).status_code, 403)
         self.as_user(self.tina)
         self.assertEqual(self.client.get(self.URL).status_code, 403)
+
+
+class LandlordWaitingWorkTests(MaintenanceApiTestCase):
+    URL = "/api/landlord/overview/"
+
+    def test_a_landlord_sees_issue_and_request_counts_for_their_own_properties(self):
+        self.report()
+        self.as_user(self.lou)
+
+        response = self.client.get(self.URL)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["maintenance"]["by_status"]["REPORTED"], 1)
+        self.assertEqual(response.data["contact_requests"], 0)
+
+    def test_another_landlord_sees_none_of_it(self):
+        self.report()
+        self.as_user(self.amy)
+
+        response = self.client.get(self.URL)
+
+        self.assertEqual(response.data["maintenance"]["by_status"]["REPORTED"], 0)

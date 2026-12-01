@@ -90,7 +90,7 @@ export const getQueues = cache(async (): Promise<Queue[]> => {
     ),
     toQueue(
       "removals",
-      "Removal requests",
+      "Removal requests and requests",
       Route.admin.removal_requests,
       removals.data,
       (removals.data?.results ?? []).map((item) => ({
