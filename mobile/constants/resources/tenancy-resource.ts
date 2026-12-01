@@ -23,6 +23,8 @@ const PER: Record<string, string> = {
 	MONTHLY: 'month'
 };
 
+export const rentPeriod = (frequency: string | null) => PER[frequency ?? 'WEEKLY'] ?? 'week';
+
 const dollars = new Intl.NumberFormat('en-AU', {
 	style: 'currency',
 	currency: 'AUD',
