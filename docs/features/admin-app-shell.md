@@ -1,5 +1,13 @@
 # Admin app shell
 
+## Status — 1 December 2026 (sidebar bell and toggle)
+
+Desktop sidebar: the header's collapse toggle is now a bell linking to Notifications with a
+small dot when there are unread notifications (the count shows only on the Notifications row). The collapse toggle is full size (32px) and floats over the top right edge of the account chip (not inside it); only the chip has a
+background. Collapsed, the toggle stacks above the avatar inside that same background. The
+Notifications row is back in the scrolling menu (no longer pinned). The phone drawer keeps its close
+button. Type-checked and linted; not seen in a browser.
+
 ## Status — 1 December 2026 (date picker overlay)
 
 The month calendar on DateInput is `position: fixed`, so it overlays a confirm dialog instead of
