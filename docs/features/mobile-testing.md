@@ -2,7 +2,7 @@
 
 ## Status — 1 December 2026
 
-Automated unit tests exist for the mobile app's logic (20 tests, all passing). A write-action walkthrough was run in Chrome against a throwaway copy of the database. **Not tested:** anything that needs a real phone or simulator.
+Automated unit tests exist for the mobile app's logic (20 tests, all passing). Two write-action walkthroughs were run in Chrome against throwaway copies of the database, covering nearly every action the tenant and landlord screens offer, including uploads. **Not tested:** anything that needs a real phone or simulator, and the two items under Not done.
 
 ## Goal
 
@@ -31,10 +31,19 @@ Landlord: create a property (empty form showed every required message, then crea
 
 Tenant: see the rent proposal with each tenant's answer, approve it (shows "You approved this change"), reply to the landlord's question on a report, and report a condition.
 
+### Second walkthrough: uploads and decisions (1 December 2026)
+
+The browser's file picker cannot be driven, so a small script handed the page a generated PNG or PDF whenever the app opened its picker. The app's own code still ran end to end: pick, build the multipart form, upload, refresh.
+
+- **Tenant:** added a profile photo (it showed in the avatar with a Remove link); uploaded a paper with a PDF (empty form rejected first), then added version 2 to it; reported a repair with priority, kind of problem and a photo (empty form rejected first); added a receipt to that repair; removed the repair's photo after a confirmation; sent a contact request to a public listing (empty message rejected first) and saw it as Waiting with a Cancel button.
+- **Landlord:** created a property and a unit, switched the unit's occupancy and back, published the listing; uploaded a property photo (made the cover automatically) and a document; accepted the tenant's contact request (the tenant's email then showed) and revoked it; published a notice paper with a PDF and a date; created, edited and removed a tradesperson (the phone change persisted); edited the property's name; rejected a condition report with a reason.
+
 ### Bugs this found and fixed
 
 - Every 400, 401 or 403 from the API showed sign-in wording ("That email and password don't match"), for example when starting a tenancy without a tenant. Errors now show the server's message; the sign-in screens keep their own wording.
 - The landlord's repair screen asked for receipts through the tenant endpoint, so none showed. It now uses the landlord's papers, filtered to the repair.
+- The property's photo grid sized its tiles from the whole window, so on a wide screen one photo filled the page. It now sizes from the content width (at most 560 points).
+- The receipt form's button said "Upload paper" and the landlord's publish form said "Upload a paper". They now say "Add receipt", "Publish paper" and "Publish a paper".
 - The receipts section was labelled "Papers" and "Publish a paper" for landlords.
 
 ## Source locations
@@ -44,6 +53,6 @@ Tenant: see the rent proposal with each tenant's answer, approve it (shows "You 
 
 ## Not done
 
-- Not exercised in the walkthrough: uploads (photos, papers, property files, the profile picture), accepting or declining a contact request, publishing a paper, editing a property, unit or tradesperson, declining a rent change, decisions on reports, and removing things.
+- Still not exercised: declining a rent change, editing a unit, the correction and removal requests, the unit condition notes, replying with a new photo, and Resend on an invitation.
 - Anything on a real device: the liquid-glass tab bar, haptics, native pickers and the share sheet, safe areas, the white edge during navigation, deep links.
 - Component tests and an end-to-end tool for the app.

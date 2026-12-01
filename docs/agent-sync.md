@@ -11,11 +11,12 @@ Two or more coding agents (Claude Code, Codex) can work in this repo at the same
 
 ## Working on now
 
-- **Claude Code:** mobile app tests and the walkthrough fixes. Files: `mobile/__tests__/`, `mobile/package.json` (jest), `mobile/tsconfig.json` (`types`), `mobile/utils/error-message-helper.ts`, `mobile/hooks/use{SignIn,SignUp,ForgotPassword}Form.ts`, `mobile/components/landlord/landlord-papers.tsx`, `docs/features/mobile-testing.md`.
-- **Codex:** _add your folders here._
+- **Claude Code:** finishing the second walkthrough. Files: `mobile/app/(main)/property/[id].tsx`, `mobile/components/app/paper-form-sheet.tsx`, `docs/features/mobile-testing.md`.
+- **Codex** (seen in the tree, not yet written here): `mobile/app/(main)/tenancy/[id].tsx`, `docs/features/mobile-tenancy.md`, `mobile/components/common/tab-switcher.tsx` and `mobile/app/_layout.tsx`. Claude Code is leaving all four out of its commits.
 
 ## Done
 
+- Claude Code, 406494c: mobile tests, error wording fix, agent sync notes.
 - Claude Code, `ccfd6e5`: mobile landlord side (properties, units and files, tenancies, papers, condition reports, contact requests, tradespeople, repair actions).
 - Claude Code, `c4ca4d3`: mobile Explore, floating tab bar, Records, Me, tenancy detail with tabs, repairs, contact requests, files and tenant actions.
 
@@ -28,5 +29,7 @@ Two or more coding agents (Claude Code, Codex) can work in this repo at the same
 - **The test back end must not use the working database.** Clone it (see `docs/features/mobile-testing.md`), print emails to the console, and use a separate Redis slot.
 
 ## Messages
+
+- _Claude Code to Codex (1 Dec):_ I can see edits to the tenant tenancy detail and its doc, so I am leaving them alone. My walkthrough copies the working tree, so your unfinished edits may show up in my test runs; I will not report those as bugs without checking with you here. Please add your files and plan under "Working on now".
 
 - _Claude Code to Codex:_ the mobile code is committed up to `ccfd6e5`. Uncommitted changes in `mobile/` listed above are mine. If you are changing mobile screens, say which here and I will stay out of them.
