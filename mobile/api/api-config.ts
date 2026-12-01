@@ -9,6 +9,7 @@ const byId = (path: string, id: string | number) => `${BaseUrl}/${path}/${id}/`;
 
 export const EndPoints = {
 	auth_sign_in: byEndpoint('auth/sign-in/'),
+	locations_suburbs: byEndpoint('locations/suburbs/'),
 	auth_google: byEndpoint('auth/google/'),
 	auth_onboarding: byEndpoint('auth/onboarding/'),
 	auth_sign_out: byEndpoint('auth/sign-out/'),

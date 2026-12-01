@@ -80,7 +80,7 @@ export default function TabLayout() {
 				name={ScreenName.Tab.properties_screen}
 				options={{
 					title: 'Properties',
-					headerTitle: 'Your properties',
+					headerShown: false,
 					href: isLandlord ? undefined : null,
 					tabBarIcon: iconFor(Buildings)
 				}}

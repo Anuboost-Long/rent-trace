@@ -6,6 +6,7 @@ import Container from '@/components/common/container';
 import SectionTitle from '@/components/common/section-title';
 import ChipField from '@/components/input/chip-field';
 import LabelInput from '@/components/input/label-input';
+import SuburbField from '@/components/input/suburb-field';
 import {
 	PropertyStatusLabel,
 	PropertyTypeLabel,
@@ -71,7 +72,7 @@ export default function PropertyForm({
 			address_line_1: FormValidation.isFilled(values.address_line_1)
 				? ''
 				: 'Enter the street address.',
-			suburb: FormValidation.isFilled(values.suburb) ? '' : 'Enter the suburb.',
+			suburb: FormValidation.isFilled(values.suburb) ? '' : 'Choose the suburb from the list.',
 			state: values.state ? '' : 'Choose the state.',
 			postcode: /^\d{4}$/.test(values.postcode.trim()) ? '' : 'Enter a 4 digit postcode.',
 			property_type: values.property_type ? '' : 'Choose what kind of property it is.'
@@ -125,18 +126,27 @@ export default function PropertyForm({
 					onChangeText={set('address_line_2')}
 					errorMessage={errors.address_line_2}
 				/>
-				<LabelInput
-					label="Suburb"
-					value={values.suburb}
-					onChangeText={set('suburb')}
-					errorMessage={errors.suburb}
-				/>
 				<ChipField
 					label="State"
 					options={STATES}
 					value={values.state}
-					onChange={set('state')}
+					onChange={(state) => {
+						if (state === values.state) return;
+						setValues((previous) => ({ ...previous, state, suburb: '', postcode: '' }));
+						setErrors({});
+					}}
 					errorMessage={errors.state}
+				/>
+				<SuburbField
+					key={values.state}
+					state={values.state}
+					value={values.suburb}
+					onPick={({ suburb, postcode }) => {
+						setValues((previous) => ({ ...previous, suburb, postcode }));
+						setErrors({});
+					}}
+					onClear={() => setValues((previous) => ({ ...previous, suburb: '' }))}
+					errorMessage={errors.suburb}
 				/>
 				<LabelInput
 					label="Postcode"

@@ -26,13 +26,14 @@ Tab order for signed-in people: Home, Explore, Tenancy (tenants) or Properties (
 - Recent updates and Shortcuts: repairs and papers, contact requests, browse rentals.
 - With no tenancy yet: an empty state with a Browse rentals button.
 
-The Properties tab no longer carries the stat tiles or the Manage list. It shows one summary line, search, filters and the property list.
+The Properties tab no longer carries the stat tiles or the Manage list. Like Explore, it has a header that shrinks as the list scrolls: the title, summary line and status chips fade away and the search bar slides up beside the logo, with a New property button and the notification bell kept in view. Below it is the property list, which loads more as you reach the end.
 
 ## Source locations
 
 - `mobile/app/(tabs)/home.tsx`: picks the landlord or tenant Home by role.
 - `mobile/components/home/`: `landlord-home.tsx`, `tenant-home.tsx`, `home-greeting.tsx`, `attention-list.tsx`, `recent-updates.tsx`.
 - `mobile/utils/rent-helper.ts`: monthly rent and days-until helpers (tested in `__tests__/rent-helper.test.ts`).
+- `mobile/app/(tabs)/properties.tsx`, `mobile/components/header/properties-header.tsx`: the Properties tab and its collapsing header (same animation values as `explore-header.tsx`). The collapse was not triggered in the browser test because the test account has one property.
 - `mobile/app/(tabs)/_layout.tsx`, `mobile/app/index.tsx`, `mobile/utils/navigation-helper.ts`: tab order and where the app lands.
 - Back end: `back-end/tenancies/resources/tenancy_summary.py` now returns `rent_amount` and `rent_frequency` on the landlord's tenancy list.
 

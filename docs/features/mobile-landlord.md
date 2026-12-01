@@ -41,3 +41,8 @@ Landlords run their properties from the phone with the same actions as the web a
 - Dates are typed as year-month-day (for example 2026-12-31); there is no date picker yet.
 - Linked tradespeople on the property screen, deleting a property, and changing a property's owners.
 - Admin screens, and push notifications.
+
+## Choosing a suburb
+
+In the property form the State chips come first. The Suburb field is switched off until a state is chosen, then searches that state's suburbs through `GET locations/suburbs/?state=&q=` and lists up to six matches with their postcodes. Picking one fills the suburb and postcode (the postcode can still be edited). Changing the state clears both. A suburb typed but not picked is refused with "Choose the suburb from the list." Source: `mobile/components/input/suburb-field.tsx`, used by `components/landlord/property-form.tsx` for both new and edit property. Seen working in the browser for new property; the empty-pick message and edit property were not exercised.
+
