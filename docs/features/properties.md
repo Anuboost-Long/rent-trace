@@ -1,5 +1,14 @@
 # Properties, units, photos and files
 
+## Status — 1 December 2026 (landlord directory layout)
+
+Landlord property cards let the name, address and occupancy wrap. Status and
+listing badges sit below the cover, with one card per row on phones and two
+from tablet width. The directory distinguishes an empty portfolio, a search
+with no matches, and a failed request. Landlords can clear a search or add
+their first property if they have permission. Typecheck and scoped lint pass.
+The populated sample directory fit at 320, 768 and 1440 pixels. Empty, filter and error states remain unverified in the browser.
+
 ## Status — 1 December 2026 (photo tile layout)
 
 Property photo tiles use a fixed `4/3` preview (`object-cover`), and caption edit is a single

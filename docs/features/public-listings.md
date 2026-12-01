@@ -1,5 +1,16 @@
 # Public listings
 
+## Status — 1 December 2026 (public browsing layout)
+
+The rental browse, detail and home layouts have been updated for phones and
+tablets. Browse shows search and the results action above the listings. Secondary
+filters are expandable on smaller screens and start open when applied. The detail
+page shows the title, gallery, and rent enquiry before the description and units
+on smaller screens. Gallery thumbnails scroll in one row and the gallery arrows
+have 44px touch targets. The featured rental caption sits below the cover on
+smaller screens so longer listing names can wrap. Desktop keeps the full filter
+form and sticky enquiry card. Browser checks used local sample listings. Browse and detail had no page-wide horizontal overflow at 320, 768 and 1440 pixels. At 320 pixels, a collapsed filter value survived submission, the gallery advanced to the next photo, and the enquiry panel appeared before the units. The featured listing loaded on the home page at phone and desktop widths. The live Django API and signed-in enquiry submission remain unverified.
+
 ## Status — 13 November 2026
 
 Built. Back-end tests (`listings/tests/test_public_listings_api.py`) pass in the full

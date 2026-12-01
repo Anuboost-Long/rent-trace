@@ -1,15 +1,17 @@
 import { handleGetIssueCategories } from "@/api/services/maintenance/serve-action";
 import { handleGetMyTenancies } from "@/api/services/tenancies/serve-action";
 import ButtonLink from "@/components/common/button-link";
+import StatusBadge from "@/components/common/status-badge";
 import ReportIssueButton from "@/components/maintenance/report-issue-button";
 import { UnitTypeLabel } from "@/constants/properties";
+import { TenancyStatusTone, toneFor } from "@/constants/status-tones";
 import { TenantTenancyStatusLabel } from "@/constants/tenancies";
 import { Route } from "@/constants/web-routes";
 import type { ServiceCategory } from "@/types/providers/models";
 import type { MyTenancy } from "@/types/tenancies/models";
 import { formatDate } from "@/utils/format-date";
 import { formatMoney, formatRent } from "@/utils/rent";
-import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 import { addressText, placeName } from "./my-tenancy-card";
 
@@ -31,7 +33,7 @@ export default async function TenantHome() {
 
   return (
     <section aria-labelledby="home-heading">
-      <h2 id="home-heading" className="sr-only">
+      <h2 id="home-heading" className="mb-3 text-section">
         Where you live
       </h2>
       {current.length === 0 ? (
@@ -46,15 +48,14 @@ export default async function TenantHome() {
         </ul>
       )}
       {hasHistory && (
-        <p className="mt-6 text-sm text-fg-secondary">
-          Looking for somewhere you lived before?{" "}
-          <Link
-            href={Route.tenant.tenancies}
-            className="font-medium text-foreground underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border"
-          >
-            See your rental history
-          </Link>
-        </p>
+        <ButtonLink
+          href={Route.tenant.tenancies}
+          variant="quiet"
+          className="mt-4 gap-2"
+        >
+          Rental history
+          <ArrowRight aria-hidden className="size-4" />
+        </ButtonLink>
       )}
     </section>
   );
@@ -62,13 +63,12 @@ export default async function TenantHome() {
 
 function NoTenancy() {
   return (
-    <div className="rounded-2xl border border-default p-8">
+    <div className="rounded-2xl border border-default bg-subtle p-4 sm:p-6">
       <p className="text-section">No current tenancy yet</p>
       <p className="mt-1 max-w-prose text-fg-secondary">
-        When a landlord adds you to a tenancy, your home shows up here. Looking
-        for a place?
+        When a landlord adds you to a tenancy, your home shows up here.
       </p>
-      <ButtonLink href={Route.listings} className="mt-6">
+      <ButtonLink href={Route.listings} className="mt-4 max-sm:w-full">
         Browse rentals
       </ButtonLink>
     </div>
@@ -95,16 +95,20 @@ function HomePanel({
   ];
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-default">
-      <div className="p-6 sm:p-8">
-        <p className="text-sm text-fg-tertiary">
-          {TenantTenancyStatusLabel[tenancy.status]}
+    <article className="overflow-hidden rounded-2xl border border-default bg-background">
+      <div className="bg-brand-subtle p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h3 className="min-w-0 text-heading wrap-anywhere sm:text-display">
+            {placeName(tenancy)}
+          </h3>
+          <StatusBadge tone={toneFor(TenancyStatusTone, tenancy.status)}>
+            {TenantTenancyStatusLabel[tenancy.status]}
+          </StatusBadge>
+        </div>
+        <p className="mt-2 wrap-anywhere text-fg-secondary">
+          {addressText(tenancy)}
         </p>
-        <h3 className="mt-1 text-heading tracking-tight sm:text-3xl">
-          {placeName(tenancy)}
-        </h3>
-        <p className="mt-1 text-fg-secondary">{addressText(tenancy)}</p>
-        <p className="mt-4 text-sm">
+        <p className="mt-2 text-body-sm wrap-anywhere">
           <span className="font-medium">{tenancy.unit.name}</span>
           <span className="text-fg-tertiary">
             {" "}
@@ -112,15 +116,17 @@ function HomePanel({
           </span>
         </p>
       </div>
-      <dl className="grid grid-cols-2 gap-px border-t border-default bg-muted sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px border-t border-default bg-default sm:grid-cols-4">
         {facts.map(([label, value]) => (
-          <div key={label} className="bg-background p-4 sm:p-5">
-            <dt className="text-sm text-fg-tertiary">{label}</dt>
-            <dd className="mt-1 font-medium">{value}</dd>
+          <div key={label} className="min-w-0 bg-background p-3 sm:p-5">
+            <dt className="text-body-sm text-fg-secondary">{label}</dt>
+            <dd className="mt-1 text-body-sm font-medium wrap-anywhere sm:text-body">
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
-      <div className="flex flex-wrap items-center gap-3 border-t border-default p-4 sm:px-8">
+      <div className="grid gap-2 border-t border-default p-4 sm:flex sm:flex-wrap sm:items-center sm:px-6">
         {tenancy.status === "ACTIVE" && (
           <ReportIssueButton
             categories={categories}
@@ -132,7 +138,7 @@ function HomePanel({
             ]}
           />
         )}
-        <ButtonLink href={Route.tenant.tenancy(tenancy.id)} variant="quiet">
+        <ButtonLink href={Route.tenant.tenancy(tenancy.id)} variant="secondary">
           View tenancy
         </ButtonLink>
       </div>

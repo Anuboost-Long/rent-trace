@@ -55,7 +55,7 @@ export default function ListingGallery({
               type="button"
               aria-label="Previous photo"
               onClick={() => go(-1)}
-              className="absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-background hover:bg-brand hover:text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border"
+              className="absolute top-1/2 left-3 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-background hover:bg-brand hover:text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border"
             >
               <ChevronLeft aria-hidden className="size-5" />
             </button>
@@ -63,7 +63,7 @@ export default function ListingGallery({
               type="button"
               aria-label="Next photo"
               onClick={() => go(1)}
-              className="absolute top-1/2 right-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-background hover:bg-brand hover:text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border"
+              className="absolute top-1/2 right-3 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-default bg-background hover:bg-brand hover:text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border"
             >
               <ChevronRight aria-hidden className="size-5" />
             </button>
@@ -74,9 +74,9 @@ export default function ListingGallery({
         )}
       </div>
       {photos.length > 1 && (
-        <ul className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6">
+        <ul className="mt-2 flex gap-2 overflow-x-auto overscroll-x-contain p-1 sm:mt-3">
           {photos.map((photo, position) => (
-            <li key={photo.id}>
+            <li key={photo.id} className="w-12 shrink-0 sm:w-16">
               <button
                 type="button"
                 aria-label={`Show photo ${position + 1}`}
@@ -95,7 +95,7 @@ export default function ListingGallery({
                   alt=""
                   fill
                   unoptimized
-                  sizes="120px"
+                  sizes="(min-width: 640px) 64px, 48px"
                   className="object-cover"
                 />
               </button>

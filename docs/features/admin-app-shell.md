@@ -1,5 +1,12 @@
 # Admin app shell
 
+## Status — 1 December 2026 (responsive navigation)
+
+Admin and landlord pages use the drawer below 1024px and the sidebar on wider screens. The closed
+drawer is hidden from keyboard navigation. Below 640px the public and tenant header uses the
+RentTrace emblem, and the notification panel aligns to the header gutters. Opening a tenant tab
+from a direct link brings the active tab into view within the tab strip. Local sample screens fit at 320, 768 and 1440 pixels. Escape closed the admin drawer, and the tenant notification panel fit within the 320-pixel viewport. Direct-link tab scrolling remains unverified.
+
 ## Status — 1 December 2026 (date picker overlay)
 
 The month calendar on DateInput is `position: fixed`, so it overlays a confirm dialog instead of

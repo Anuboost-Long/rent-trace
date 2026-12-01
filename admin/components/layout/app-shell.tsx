@@ -61,7 +61,7 @@ export default function AppShell({
   const closeSignOut = useCallback(() => setSignOutOpen(false), []);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
+    const desktop = window.matchMedia("(min-width: 64rem)");
     const closeOnDesktop = (event: MediaQueryListEvent) => {
       if (event.matches) closeMenu();
     };
@@ -82,7 +82,7 @@ export default function AppShell({
           id="sidebar"
           data-collapsed={collapsed || undefined}
           className={clsx(
-            "group relative z-20 hidden shrink-0 overflow-visible md:flex md:flex-col",
+            "group relative z-20 hidden shrink-0 overflow-visible lg:flex lg:flex-col",
             "sticky top-0 h-screen",
             "w-60 data-collapsed:w-16",
             "transition-[width] duration-150 motion-reduce:transition-none",
@@ -107,12 +107,14 @@ export default function AppShell({
           />
         </aside>
         <dialog
+          id="app-navigation"
+          aria-label={`${label} navigation`}
           ref={menuRef}
           onClick={(event) => {
             if (event.target === event.currentTarget) closeMenu();
           }}
           className={clsx(
-            "m-0 flex h-dvh max-h-dvh w-64 flex-col overflow-hidden p-0",
+            "m-0 hidden h-dvh max-h-dvh w-64 max-w-full flex-col overflow-hidden p-0 open:flex",
             tone === "admin"
               ? "bg-admin text-on-brand"
               : "border-r border-default bg-background text-foreground",
@@ -150,7 +152,7 @@ export default function AppShell({
         </dialog>
         <div className="flex min-w-0 flex-1 flex-col">
           <Navbar onOpenMenu={() => menuRef.current?.showModal()} />
-          <main className="flex-1 bg-subtle p-4 md:p-8">
+          <main className="flex-1 bg-subtle px-4 py-5 sm:px-6 lg:p-8">
             <PageTransition>{children}</PageTransition>
           </main>
         </div>

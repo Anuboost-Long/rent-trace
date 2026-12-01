@@ -53,7 +53,7 @@ export default function NotificationBell({
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="sm:relative">
       <button
         type="button"
         aria-haspopup="true"
@@ -83,8 +83,8 @@ export default function NotificationBell({
           role="region"
           aria-label="Recent notifications"
           className={clsx(
-            "absolute z-40 w-88 max-w-[calc(100vw-2rem)] animate-panel-in overflow-hidden rounded-xl border border-default bg-background shadow-medium motion-reduce:animate-none",
-            placement === "below-start" ? "left-0 mt-2" : "right-0 mt-2",
+            "absolute inset-x-4 top-full z-40 mt-2 animate-panel-in overflow-hidden rounded-xl border border-default bg-background shadow-medium motion-reduce:animate-none sm:inset-x-auto sm:w-88",
+            placement === "below-start" ? "sm:left-0" : "sm:right-0",
           )}
         >
           <div className="flex items-center justify-between border-b border-default px-4 py-3">
@@ -102,7 +102,7 @@ export default function NotificationBell({
               You&apos;re all caught up.
             </p>
           ) : (
-            <ul className="max-h-96 divide-y divide-default overflow-y-auto">
+            <ul className="max-h-[min(24rem,calc(100dvh-12rem))] divide-y divide-default overflow-y-auto overscroll-contain">
               {recent.map((item) => (
                 <li key={item.id}>
                   <NotificationItem

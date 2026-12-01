@@ -124,9 +124,10 @@ export function DashboardSkeleton() {
 export function CardsSkeleton({ count = 3 }: Readonly<{ count?: number }>) {
   return (
     <Busy>
+      <Skeleton className="mb-3 h-6 w-36" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: count }, (_, index) => (
-          <div key={index} className="rounded-xl border border-default p-5">
+          <div key={index} className="rounded-xl border border-default p-4 sm:p-5">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="mt-3 h-6 w-3/4" />
             <Skeleton className="mt-2 h-4 w-1/2" />
@@ -144,24 +145,27 @@ export function CardsSkeleton({ count = 3 }: Readonly<{ count?: number }>) {
 export function HomePanelSkeleton() {
   return (
     <Busy>
+      <Skeleton className="mb-3 h-6 w-32" />
       <div className="overflow-hidden rounded-2xl border border-default">
-        <div className="p-6 sm:p-8">
-          <Skeleton className="h-4 w-16" />
-          <Skeleton className="mt-3 h-9 w-2/3" />
-          <Skeleton className="mt-3 h-4 w-1/2" />
-          <Skeleton className="mt-5 h-4 w-40" />
+        <div className="bg-brand-subtle p-4 sm:p-6">
+          <div className="flex items-center justify-between gap-4">
+            <Skeleton className="h-7 w-1/2 sm:h-9" />
+            <Skeleton className="h-6 w-16" />
+          </div>
+          <Skeleton className="mt-2 h-5 w-2/3" />
+          <Skeleton className="mt-2 h-4 w-40 max-w-full" />
         </div>
-        <div className="grid grid-cols-2 gap-px border-t border-default bg-muted sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px border-t border-default bg-default sm:grid-cols-4">
           {[0, 1, 2, 3].map((index) => (
-            <div key={index} className="bg-background p-4 sm:p-5">
+            <div key={index} className="min-w-0 bg-background p-3 sm:p-5">
               <Skeleton className="h-4 w-14" />
-              <Skeleton className="mt-2 h-5 w-24" />
+              <Skeleton className="mt-1 h-5 w-24 max-w-full" />
             </div>
           ))}
         </div>
-        <div className="flex gap-3 border-t border-default p-4 sm:px-8">
-          <Skeleton className="h-11 w-40" />
-          <Skeleton className="h-11 w-32" />
+        <div className="grid gap-2 border-t border-default p-4 sm:flex sm:flex-wrap sm:px-6">
+          <Skeleton className="h-11 w-full sm:w-40" />
+          <Skeleton className="h-11 w-full sm:w-32" />
         </div>
       </div>
     </Busy>

@@ -19,24 +19,30 @@ import SiteNav, { type RoleLink } from "./site-nav";
 export default function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-default bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-2">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           <Link
             href={Route.home}
-            className="mr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border"
+            className="grid min-h-11 min-w-11 shrink-0 place-items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border sm:mr-2"
           >
             <BrandLogo
               variant="wordmark"
               tone="light"
               alt="RentTrace"
-              className="h-8 w-auto"
+              className="hidden h-8 w-auto sm:block"
+            />
+            <BrandLogo
+              variant="emblem"
+              tone="blue"
+              alt="RentTrace"
+              className="size-8 sm:hidden"
             />
           </Link>
           <Suspense fallback={<SiteNav roleLink={null} />}>
             <RoleNav />
           </Suspense>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Suspense fallback={<div className="h-10 w-24" />}>
             <HeaderActions />
           </Suspense>

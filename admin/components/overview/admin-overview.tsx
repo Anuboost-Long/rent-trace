@@ -1,6 +1,9 @@
 import { handleGetOverview } from "@/api/services/overview/serve-action";
 import Section from "@/components/common/section";
 import { Route } from "@/constants/web-routes";
+import clsx from "clsx";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
 import { getQueues, waitingTotal } from "./admin-queues";
 import KpiStrip, { type Kpi } from "./kpi-strip";
@@ -100,59 +103,72 @@ export default async function AdminOverview() {
 
   const flags = [
     {
-      label: "suspended accounts",
+      label: "Suspended accounts",
       value: people?.suspended ?? 0,
       href: `${Route.admin.users}?status=SUSPENDED`,
     },
-    { label: "active bans", value: active_bans ?? 0, href: Route.admin.bans },
+    { label: "Active bans", value: active_bans ?? 0, href: Route.admin.bans },
     {
-      label: "invitations waiting",
+      label: "Waiting invitations",
       value: tenancies?.pending_invitations ?? 0,
       href: Route.admin.tenancies,
     },
     {
-      label: "tenancies ending within 60 days",
+      label: "Tenancies ending within 60 days",
       value: tenancies?.ending_soon ?? 0,
       href: Route.admin.tenancies,
     },
   ].filter((flag) => flag.value > 0);
+  const showTrend = weekly && series.length > 0;
+  const showSidebar = tenancies || maintenance || activity;
 
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
-      {queues.length > 0 && (
-        <div className="xl:col-start-1 xl:row-start-1">
-          <QueueList queues={queues} />
-        </div>
-      )}
-      {activity && (
-        <div className="order-last xl:order-none xl:col-start-2 xl:row-start-1">
-          <RecentActions activity={activity} />
-        </div>
-      )}
-
+    <div className="grid min-w-0 gap-8">
+      {queues.length > 0 && <QueueList queues={queues} />}
       {kpis.length > 0 && (
-        <div className="xl:col-span-2">
+        <div className="min-w-0">
           <Section
             title="The last four weeks"
             hint="Each figure is the last four weeks, and the change is against the four weeks before."
             flush
           >
             <KpiStrip items={kpis} />
-            <p className="mt-3 text-body-sm text-fg-secondary">
-              {flags.length === 0
-                ? "No suspended accounts, active bans, waiting invitations or tenancies ending soon."
-                : "Also needs a look: " +
-                  flags
-                    .map((flag) => `${flag.value} ${flag.label}`)
-                    .join(", ") +
-                  "."}
-            </p>
           </Section>
         </div>
       )}
 
-      {weekly && series.length > 0 && (
-        <div className="xl:col-start-1">
+      {flags.length > 0 && (
+        <Section title="Operational alerts" flush>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {flags.map(({ label, value, href }) => (
+              <li key={label} className="min-w-0">
+                <Link
+                  href={href}
+                  className="flex min-h-11 items-center gap-3 rounded-lg border border-default bg-background px-3 py-2 text-body-sm hover:border-brand-border focus-visible:outline-2 focus-visible:outline-brand-border"
+                >
+                  <span className="min-w-0 wrap-anywhere">{label}</span>
+                  <span className="ml-auto rounded-md bg-subtle px-2 py-0.5 font-semibold tabular-nums">
+                    {value}
+                  </span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-fg-secondary"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <div
+        className={clsx(
+          "grid min-w-0 gap-8",
+          showTrend && showSidebar &&
+            "xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start",
+        )}
+      >
+        {showTrend && (
           <Section
             title="Week by week"
             hint="Twelve weeks, Monday to Sunday."
@@ -162,16 +178,19 @@ export default async function AdminOverview() {
               <TrendChart weeks={weekly.week_starts} series={series} />
             </div>
           </Section>
-        </div>
-      )}
-      {(tenancies || maintenance) && (
-        <div className="xl:col-start-2">
-          <StatusSplit
-            tenancies={tenancies?.by_status ?? null}
-            issues={maintenance?.by_status ?? null}
-          />
-        </div>
-      )}
+        )}
+        {showSidebar && (
+          <div className="grid min-w-0 gap-8">
+            {(tenancies || maintenance) && (
+              <StatusSplit
+                tenancies={tenancies?.by_status ?? null}
+                issues={maintenance?.by_status ?? null}
+              />
+            )}
+            {activity && <RecentActions activity={activity} />}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
