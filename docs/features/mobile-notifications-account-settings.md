@@ -38,7 +38,13 @@ A signed-in person reads updates, keeps their details, and chooses how the app l
 - `mobile/api/services/notification/`, `mobile/hooks/useProfileForm.ts`, `mobile/@types/notification/`.
 - Web equivalents: [Notifications](notifications.md), [Account and onboarding](account-and-onboarding.md).
 
+## Account details
+
+The Edit profile screen ends with an Account details group, as on the web account page: role, sign-in method, email verified, member since and last sign-in. Not yet seen running against the back end.
+
 ## Not done
+
+- **Sign in with Google and the role choice that follows it.** The web uses a Supabase project for this. The mobile app needs that project's URL and key, plus a redirect address registered with Supabase and Google, before it can be built and tested.
 
 - Opening the thing a notification is about (needs the destination screens), filtering unread, push notifications, change password, profile picture.
 - The Terms and Privacy text is a plain-language draft written for the demo and has not had legal review.

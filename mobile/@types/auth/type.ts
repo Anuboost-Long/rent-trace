@@ -9,6 +9,10 @@ export type User = {
 	is_admin: boolean;
 	picture_id: number | null;
 	mfa_status?: string;
+	role_names?: string[];
+	email_verified_at?: string | null;
+	created_at?: string;
+	last_login_at?: string | null;
 };
 
 export type SignedIn = {

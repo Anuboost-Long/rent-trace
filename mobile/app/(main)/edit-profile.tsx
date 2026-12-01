@@ -15,6 +15,7 @@ import useProfileForm from '@/hooks/useProfileForm';
 import useSession from '@/hooks/useSession';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
+import { TimeHelper } from '@/utils/time-helper';
 import * as ImagePicker from 'expo-image-picker';
 import { CameraIcon, EnvelopeSimpleIcon } from 'phosphor-react-native';
 import { useState } from 'react';
@@ -127,6 +128,30 @@ export default function EditProfileScreen() {
 					icon={EnvelopeSimpleIcon}
 					title={profile?.email ?? ''}
 					subtitle="Your email can't be changed here"
+				/>
+			</ListGroup>
+
+			<ListGroup title="Account details">
+				<ListRow title="Role" value={profile?.role_names?.join(', ') || 'None yet'} />
+				<ListRow
+					title="Sign-in method"
+					value={profile?.auth_method === 'GOOGLE' ? 'Google' : 'Email and password'}
+				/>
+				<ListRow
+					title="Email verified"
+					value={
+						profile?.email_verified_at
+							? TimeHelper.formatDate(profile.email_verified_at)
+							: 'Not yet'
+					}
+				/>
+				<ListRow
+					title="Member since"
+					value={profile?.created_at ? TimeHelper.formatDate(profile.created_at) : ''}
+				/>
+				<ListRow
+					title="Last sign-in"
+					value={profile?.last_login_at ? TimeHelper.formatDate(profile.last_login_at) : 'Never'}
 				/>
 			</ListGroup>
 		</Container>
