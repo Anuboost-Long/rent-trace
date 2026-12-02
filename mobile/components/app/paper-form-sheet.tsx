@@ -10,6 +10,7 @@ import Banner from '@/components/common/banner';
 import Chip from '@/components/common/chip';
 import FadingScroll from '@/components/common/fading-scroll';
 import AttachmentField from '@/components/input/attachment-field';
+import DateField from '@/components/input/date-field';
 import LabelInput from '@/components/input/label-input';
 import useSourcePrompt from '@/hooks/useSourcePrompt';
 import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
@@ -58,7 +59,8 @@ export default function PaperFormSheet({
 		const missing = {
 			title: FormValidation.isFilled(title) ? '' : 'Enter a title.',
 			file: file ? '' : 'Choose a PDF, JPEG or PNG file up to 10 MB.',
-			document_date: !date || /^\d{4}-\d{2}-\d{2}$/.test(date) ? '' : 'Use the format 2026-12-31.'
+			document_date:
+				!date || /^\d{4}-\d{2}-\d{2}$/.test(date) ? '' : 'Choose the date on the paper.'
 		};
 		if (Object.values(missing).some(Boolean) || !file) return setErrors(missing);
 		const fields = {
@@ -146,13 +148,12 @@ export default function PaperFormSheet({
 				onChangeText={setDescription}
 				isMultiline
 			/>
-			<LabelInput
+			<DateField
 				label="Date on the paper (optional)"
 				value={date}
-				onChangeText={setDate}
+				onChange={setDate}
 				errorMessage={errors.document_date}
-				helperText="Year, month, day, for example 2026-12-31."
-				keyboardType="numbers-and-punctuation"
+				clearable
 			/>
 			<AttachmentField
 				label="File"

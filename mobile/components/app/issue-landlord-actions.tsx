@@ -10,8 +10,10 @@ import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
 import { Confirm } from '@/components/common/confirm';
 import ChipField from '@/components/input/chip-field';
+import DateField from '@/components/input/date-field';
 import LabelInput from '@/components/input/label-input';
 import { ClosureOutcomeLabel } from '@/constants/resources/tenancy-detail-resource';
+import { isoToday } from '@/utils/date-helper';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -54,8 +56,6 @@ export default function IssueLandlordActions({
 
 	const book = async () => {
 		if (!provider) return setError('Choose who is coming.');
-		if (visit && !/^\d{4}-\d{2}-\d{2}$/.test(visit))
-			return setError('Use the format 2026-12-31 for the visit date.');
 		if (
 			await run(
 				handleBookProvider(
@@ -140,12 +140,13 @@ export default function IssueLandlordActions({
 							onChange={setProvider}
 						/>
 					)}
-					<LabelInput
+					<DateField
 						label="Date they are coming (optional)"
 						value={visit}
-						onChangeText={setVisit}
-						keyboardType="numbers-and-punctuation"
+						onChange={setVisit}
 						helperText="Your tenants are told who is coming, with their contact details."
+						minDate={isoToday()}
+						clearable
 					/>
 				</BottomSheet>
 			) : null}

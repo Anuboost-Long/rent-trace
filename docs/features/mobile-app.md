@@ -7,6 +7,7 @@ The app runs as a development build, not in Expo Go: `expo-dev-client` is instal
 - `expo-dev-client` and `expo-dev-launcher` are pinned to 58.0.19 (`overrides` in `mobile/package.json`): 58.0.20 and later call an iOS 27.1 SDK API that Xcode 27.0 does not have.
 - iOS builds need `"EXPO_USE_PRECOMPILED_MODULES": "false"` in `mobile/ios/Podfile.properties.json`; otherwise the precompiled `ExpoFileSystem` does not match the source-built `ExpoModulesCore` and the app aborts at launch. `ios/` is gitignored, so this is set per machine and is lost by `expo prebuild --clean`.
 - A phone needs the Mac's network address in `EXPO_PUBLIC_API_BASE_URL` and in the back end's `DJANGO_ALLOWED_HOSTS`; plain `python manage.py runserver` now listens on `0.0.0.0:8000` so the phone can reach it.
+- Every date is chosen from the calendar (`mobile/components/input/date-field.tsx`), never typed, matching the web app's date picker. Converted on 2 December 2026: the date on a paper, the date a tenant saw a condition, the date a landlord checked a condition, and the date a tradesperson is coming (not before today). A condition cannot be dated in the future. The tenancy start and end dates already used it. **Not seen on a device.**
 - A server error page is no longer shown as the error text (`mobile/utils/error-message-helper.ts`).
 
 ## Status — 30 November 2026

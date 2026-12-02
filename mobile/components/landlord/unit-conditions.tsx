@@ -13,6 +13,7 @@ import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import SectionTitle from '@/components/common/section-title';
 import StatusPill from '@/components/common/status-pill';
+import DateField from '@/components/input/date-field';
 import LabelInput from '@/components/input/label-input';
 import { Type } from '@/constants/typography';
 import useThemeStyle from '@/hooks/useThemeStyle';
@@ -46,7 +47,7 @@ function ConditionSheet({
 	const submit = async () => {
 		const missing = {
 			title: FormValidation.isFilled(title) ? '' : 'Give the note a title.',
-			observed_at: /^\d{4}-\d{2}-\d{2}$/.test(seen) ? '' : 'Use the format 2026-12-31.'
+			observed_at: /^\d{4}-\d{2}-\d{2}$/.test(seen) ? '' : 'Choose the date you checked.'
 		};
 		if (Object.values(missing).some(Boolean)) return setErrors(missing);
 		const result = await handleSaveCondition(
@@ -91,16 +92,15 @@ function ConditionSheet({
 				errorMessage={errors.description}
 				isMultiline
 			/>
-			<LabelInput
+			<DateField
 				label="Date checked"
 				value={seen}
-				onChangeText={(value) => {
+				onChange={(value) => {
 					setSeen(value);
 					setErrors({});
 				}}
 				errorMessage={errors.observed_at}
-				helperText="Year, month, day, for example 2026-12-31."
-				keyboardType="numbers-and-punctuation"
+				maxDate={today()}
 			/>
 			<ListGroup>
 				<ListRow
