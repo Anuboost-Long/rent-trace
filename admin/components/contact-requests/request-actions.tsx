@@ -16,7 +16,7 @@ export default function RequestActions({
   requestId,
   actions,
 }: RequestActionsProp) {
-  const { action, setAction, pending, error, confirm, cancel } =
+  const { action, open, choose, pending, error, confirm, cancel } =
     useContactRequestAction(requestId);
   const copy = action && RequestActionCopy[action];
 
@@ -27,12 +27,12 @@ export default function RequestActions({
           key={name}
           size="sm"
           variant={name === "accept" ? "primary" : "quiet"}
-          onClick={() => setAction(name)}
+          onClick={() => choose(name)}
         >
           {RequestActionCopy[name].button}
         </Button>
       ))}
-      {copy && (
+      {copy && open && (
         <ConfirmDialog
           open
           title={copy.title}

@@ -1,15 +1,14 @@
 "use client";
 import { handleSendContactRequest } from "@/api/services/contact-requests/serve-action";
 import useApiError from "@/hooks/useApiError";
+import useRefresh from "@/hooks/useRefresh";
 import type { SendContactRequestBody } from "@/types/contact-requests/models";
 import { toast } from "@/utils/toast";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
 const useSendContactRequest = () => {
-  const router = useRouter();
+  const { refreshing, refresh } = useRefresh();
   const [sending, setSending] = useState(false);
-  const [refreshing, startRefresh] = useTransition();
   const [error, setError] = useApiError();
 
   const send = async (body: SendContactRequestBody) => {
@@ -20,7 +19,7 @@ const useSendContactRequest = () => {
     setError(error);
     if (!error) {
       toast.success("Request sent");
-      startRefresh(() => router.refresh());
+      refresh();
     }
   };
 

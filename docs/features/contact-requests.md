@@ -2,6 +2,8 @@
 
 ## Status — 16 November 2026
 
+**Progress feedback (2 December 2026, admin app).** A pending button now shows a spinner (and an optional label such as "Sending request…") instead of only turning grey, in every admin screen that uses `pending`. Sending a request, and accepting, declining, cancelling or revoking one, now stay busy until the refreshed page is on screen: the confirmation dialog stays open with its button spinning, then closes. Typecheck and lint pass; **not yet seen in a browser**.
+
 Admin read-only view: **built and walked through** in Chrome as an admin on 16 Nov 2026: three
 requests across two landlords, accepted ones show no email or phone, search (`q=walkthrough`)
 and the status filter narrow the list. 6 back-end tests pass.
