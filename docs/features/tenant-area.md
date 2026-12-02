@@ -1,5 +1,13 @@
 # Tenant area
 
+## Status — 1 December 2026 (footer)
+
+The site footer is now audience-aware. A tenant sees a **Your rentals** column (Tenancies, Contact
+requests, Maintenance, from `Navigation.tenant`) and a **RentTrace** column (Browse rentals,
+Notifications, Account settings), under a copyright line. Guests and landlords keep their links, now
+under headings. Links are 36px tall, columns wrap in two on phones, and the links area holds its space
+while loading. Type-checked and linted; **not seen in a browser**.
+
 ## Status — 30 November 2026
 
 In progress. Layout and tabs walked through 14 November. On 30 November tenants got their own
