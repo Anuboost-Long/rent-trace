@@ -2,6 +2,8 @@
 
 ## Status — 1 December 2026
 
+**Report an issue names the home (2 December 2026).** The sheet shows a "Reporting for" row with the property and unit, or chips to choose when the tenant has more than one current tenancy, and sends the chosen one. Not yet seen on a device.
+
 Built for tenants and seen in Chrome against the real back end: the repair detail with its photo preview, receipts as file rows and the history. **Not exercised:** proposing, withdrawing, approving or rejecting a closure, adding or removing a photo, adding a receipt, and reporting a new repair (each changes real data or emails the landlord).
 
 ## Goal
