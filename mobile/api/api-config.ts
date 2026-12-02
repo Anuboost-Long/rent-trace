@@ -64,6 +64,8 @@ export const EndPoints = {
 		byEndpoint(`tenant/tenancies/${id}/documents/${documentId}/versions/`),
 	paper_escalate: (id: number, versionId: number) =>
 		byEndpoint(`tenant/tenancies/${id}/documents/versions/${versionId}/escalate/`),
+	paper_answer_admin: (id: number, versionId: number) =>
+		byEndpoint(`tenant/tenancies/${id}/documents/versions/${versionId}/answer-admin/`),
 	paper_file: (id: number, fileId: number) =>
 		`${BaseUrl}/tenant/tenancies/${id}/documents/files/${fileId}/`,
 	evidence_photos: (id: number, requestId: number) =>
@@ -145,6 +147,8 @@ export const EndPoints = {
 	landlord_document_versions: (id: number) => byEndpoint(`landlord/documents/${id}/versions/`),
 	landlord_document_escalate: (id: number, versionId: number) =>
 		byEndpoint(`landlord/documents/${id}/versions/${versionId}/escalate/`),
+	landlord_document_answer_admin: (id: number, versionId: number) =>
+		byEndpoint(`landlord/documents/${id}/versions/${versionId}/answer-admin/`),
 	landlord_document_file: (fileId: number) => `${BaseUrl}/landlord/documents/files/${fileId}/`,
 	landlord_requests: byEndpoint('landlord/contact-requests/'),
 	landlord_request_action: (id: number, action: 'accept' | 'decline' | 'revoke') =>

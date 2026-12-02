@@ -149,6 +149,10 @@ export const EndPoints = {
         byEndpoint(
           `tenant/tenancies/${tenancyId}/documents/versions/${versionId}/${action}/`,
         ),
+      answer_admin: (tenancyId: number, versionId: number) =>
+        byEndpoint(
+          `tenant/tenancies/${tenancyId}/documents/versions/${versionId}/answer-admin/`,
+        ),
       versions: (tenancyId: number | string, documentId: number) =>
         byEndpoint(
           `tenant/tenancies/${tenancyId}/documents/${documentId}/versions/`,
@@ -164,6 +168,10 @@ export const EndPoints = {
         byEndpoint(
           `landlord/documents/${documentId}/versions/${versionId}/escalate/`,
         ),
+      answer_admin: (documentId: number, versionId: number) =>
+        byEndpoint(
+          `landlord/documents/${documentId}/versions/${versionId}/answer-admin/`,
+        ),
       file: (_tenancyId: number | string, fileId: number | string) =>
         byEndpoint(`landlord/documents/files/${fileId}/`),
     },
@@ -174,8 +182,10 @@ export const EndPoints = {
       answer: (versionId: number, action: "confirm" | "flag" | "escalate") =>
         byEndpoint(`admin/documents/versions/${versionId}/${action}/`),
       cases: byEndpoint("admin/documents/cases/"),
-      decide: (id: number, action: "approve" | "reject") =>
-        byEndpoint(`admin/documents/cases/${id}/${action}/`),
+      decide: (
+        id: number,
+        action: "approve" | "reject" | "request-information",
+      ) => byEndpoint(`admin/documents/cases/${id}/${action}/`),
     },
   },
   corrections: {

@@ -2,7 +2,10 @@ import { Paper, PaperConfirmation, PaperVersion } from '@/@types/records/type';
 import { EndPoints } from '@/api/api-config';
 import { isException } from '@/api/api-helper';
 import { handleConfirmPaper, handleFlagPaper } from '@/api/services/tenancy/extra-action';
-import { handleEscalatePaper } from '@/api/services/tenancy/file-action';
+import {
+	handleAnswerAdminAboutPaper,
+	handleEscalatePaper
+} from '@/api/services/tenancy/file-action';
 import BottomSheet from '@/components/bottomsheet/bottom-sheet';
 import Button from '@/components/button/button';
 import { Alert } from '@/components/common/alert';
@@ -37,6 +40,7 @@ export const PaperStatus: Record<
 	FLAGGED: { label: 'Flagged', tone: 'danger' },
 	EXPIRED: { label: 'Expired', tone: 'neutral' },
 	ESCALATED: { label: 'With an admin', tone: 'primary' },
+	INFORMATION_REQUESTED: { label: 'An admin asked for more', tone: 'warning' },
 	SUPERSEDED: { label: 'Replaced', tone: 'neutral' }
 };
 
@@ -58,7 +62,7 @@ type Dialog =
 			kind: 'reason';
 			paperId: number;
 			versionId: number;
-			mode: 'flag' | 'escalate';
+			mode: 'flag' | 'escalate' | 'answer';
 	  }
 	| { kind: 'version'; paper: Paper }
 	| { kind: 'upload' };
@@ -72,6 +76,12 @@ const REASON_COPY = {
 		label: 'What is wrong with it?',
 		action: 'Flag paper',
 		empty: 'Say what is wrong with it.'
+	},
+	answer: {
+		title: 'Reply to the admin',
+		label: 'Your reply',
+		action: 'Send reply',
+		empty: 'Write your reply.'
 	},
 	escalate: {
 		title: 'Ask an admin to decide',
@@ -129,7 +139,9 @@ export default function PaperList({
 		const action =
 			dialog.mode === 'flag'
 				? handleFlagPaper(tenancyId, dialog.versionId, reason.trim())
-				: handleEscalatePaper(tenancyId, dialog.versionId, reason.trim());
+				: dialog.mode === 'answer'
+					? handleAnswerAdminAboutPaper(tenancyId, dialog.versionId, reason.trim())
+					: handleEscalatePaper(tenancyId, dialog.versionId, reason.trim());
 		if (await run(action)) close();
 	};
 
@@ -242,6 +254,19 @@ export default function PaperList({
 									/>
 								</>
 							) : null}
+							{latest.confirmation === 'INFORMATION_REQUESTED' ? (
+								<Button
+									label="Reply to the admin"
+									onPress={() =>
+										setDialog({
+											kind: 'reason',
+											paperId: paper.id,
+											versionId: latest.id,
+											mode: 'answer'
+										})
+									}
+								/>
+							) : null}
 							{stuck ? (
 								<Button
 									label="Ask an admin to decide"
@@ -266,6 +291,19 @@ export default function PaperList({
 						</View>
 					}
 				>
+					{latest.information_thread.length > 0 ? (
+						<ListGroup title="Questions and answers">
+							{latest.information_thread.map((message) => (
+								<ListRow
+									key={`${message.kind}-${message.at}`}
+									title={
+										message.kind === 'QUESTION' ? `${message.by} asked` : `${message.by} replied`
+									}
+									subtitle={`${message.text}\n${TimeHelper.formatDate(message.at)}, ${TimeHelper.formatTime(message.at)}`}
+								/>
+							))}
+						</ListGroup>
+					) : null}
 					{[...paper.versions].sort((a, b) => b.version_no - a.version_no).map(versionRows)}
 				</BottomSheet>
 			) : null}
@@ -284,6 +322,12 @@ export default function PaperList({
 					}
 				>
 					{error ? <Banner title={error} /> : null}
+					{dialog.mode === 'answer' && latest ? (
+						<Text style={themeStyle.empty}>
+							{latest.information_thread.findLast((message) => message.kind === 'QUESTION')?.text ??
+								'An admin asked for more information.'}
+						</Text>
+					) : null}
 					<LabelInput
 						label={REASON_COPY[dialog.mode].label}
 						value={reason}

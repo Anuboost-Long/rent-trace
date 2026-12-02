@@ -138,6 +138,28 @@ export const handleLandlordEscalateVersion = async (
   }
 };
 
+export const handleAnswerAdminQuestionAboutPaper = async (
+  audience: "tenant" | "landlord",
+  tenancyId: number,
+  documentId: number,
+  versionId: number,
+  message: string,
+) => {
+  try {
+    const data = await ApiServiceServer<PaperDocument>({
+      url:
+        audience === "landlord"
+          ? EndPoints.documents.landlord.answer_admin(documentId, versionId)
+          : EndPoints.documents.tenant.answer_admin(tenancyId, versionId),
+      method: "POST",
+      data: { message },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleGetDocumentCases = async (params: {
   status?: string;
   page?: number;
@@ -156,7 +178,7 @@ export const handleGetDocumentCases = async (params: {
 
 export const handleDecideDocumentCase = async (
   id: number,
-  action: "approve" | "reject",
+  action: "approve" | "reject" | "request-information",
   idempotencyKey: string,
   reason: string,
 ) => {

@@ -437,7 +437,7 @@ Back end done (10 tests in `test_super_admin_requests.py`); the buttons are buil
 
 ## Admin asks for more information on an escalated report — 2 December 2026
 
-Built for escalated **condition reports**; back end tests pass (reviews suite), admin, web and mobile typecheck and lint pass. **Not yet walked through in a browser or on a device. Papers (document cases) are not done**: they have their own admin queue and need the same step.
+Built for escalated **condition reports**; back end tests pass (reviews suite), admin, web and mobile typecheck and lint pass. **Not yet walked through in a browser or on a device.** Papers (document cases) got the same step later the same day; see `documents.md`.
 
 - **Admin:** on a case in **Review cases**, **Ask for more information** sits beside Approve and Reject. The admin writes a question (required). `POST /api/admin/review-cases/<id>/request-information/` with `reason` and `idempotency_key` (`reviews.admin_review`). The case and its report both move to `NEEDS_INFORMATION`; the case leaves the **Waiting for you** list and shows under **Waiting for a reply** (`?status=NEEDS_INFORMATION`).
 - **Both sides are asked.** The tenant who wrote the report is told ("An admin asked for more information"), and so is the landlord of the property (same notification kind, `CONDITION_EVIDENCE_INFO_REQUESTED`).

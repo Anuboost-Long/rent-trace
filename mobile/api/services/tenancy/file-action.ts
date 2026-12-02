@@ -43,6 +43,20 @@ export const handleAddPaperVersion = async (
 		await upload(EndPoints.paper_versions(tenancyId, documentId), { ...fields }, file)
 	);
 
+export const handleAnswerAdminAboutPaper = async (
+	tenancyId: number,
+	versionId: number,
+	message: string
+) =>
+	afterUpload(
+		tenancyId,
+		await ApiService({
+			url: EndPoints.paper_answer_admin(tenancyId, versionId),
+			method: 'POST',
+			data: { message }
+		})
+	);
+
 export const handleEscalatePaper = async (tenancyId: number, versionId: number, reason: string) =>
 	afterUpload(
 		tenancyId,

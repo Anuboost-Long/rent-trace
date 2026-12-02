@@ -2,6 +2,8 @@
 
 ## Status — 2 December 2026 (records follow a chosen tenancy)
 
+**Papers: questions from an admin (2 December 2026).** A paper an admin asked about reads "An admin asked for more" and its sheet shows a **Questions and answers** list (who, what, date and time) and **Reply to the admin** for the tenant (in the paper list) and the landlord (in the landlord's papers), which sends a message and returns the case to the admin. The landlord is notified like the tenant. Typecheck, lint and the 69 tests pass; not yet seen on a device.
+
 **Condition communication matches the web (2 December 2026).** The questions and answers on a condition report work the same in the app as on the web, for tenant and landlord:
 
 - **Thread:** every question and answer, with who and when (date and time), on the report sheet (tenant) and the review sheet (landlord).

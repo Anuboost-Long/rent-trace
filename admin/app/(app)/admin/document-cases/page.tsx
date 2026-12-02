@@ -12,7 +12,8 @@ import { Suspense } from "react";
 export const metadata: Metadata = { title: "Document cases · RentTrace" };
 
 const FILTERS = [
-  { label: "Waiting", status: undefined },
+  { label: "Waiting for you", status: undefined },
+  { label: "Waiting for a reply", status: "NEEDS_INFORMATION" },
   { label: "Confirmed", status: "APPROVED" },
   { label: "Flag upheld", status: "REJECTED" },
 ] as const;

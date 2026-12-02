@@ -2,6 +2,7 @@
 import {
   handleAddDocumentVersion,
   handleAddTenantDocumentVersion,
+  handleAnswerAdminQuestionAboutPaper,
   handleAnswerDocumentVersion,
   handleLandlordEscalateVersion,
   handlePublishDocument,
@@ -129,6 +130,17 @@ const useDocumentActions = ({
           audience === "admin",
         ),
         "Paper flagged",
+      ),
+    answerAdmin: (documentId: number, versionId: number, message: string) =>
+      run(
+        handleAnswerAdminQuestionAboutPaper(
+          audience === "landlord" ? "landlord" : "tenant",
+          tenancyId,
+          documentId,
+          versionId,
+          message,
+        ),
+        "Reply sent to the admin",
       ),
     escalate: (documentId: number, versionId: number, reason: string) =>
       run(

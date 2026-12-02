@@ -2,6 +2,7 @@ import { Paper, PaperConfirmation, PaperVersion } from '@/@types/records/type';
 import { EndPoints } from '@/api/api-config';
 import {
 	handleAddLandlordVersion,
+	handleAnswerAdminAboutLandlordPaper,
 	handleEscalateLandlordPaper,
 	handleGetUnitPapers,
 	handlePublishPaper
@@ -29,6 +30,7 @@ const STATUS: Record<NonNullable<PaperConfirmation>, { label: string; tone: Pill
 	FLAGGED: { label: 'Flagged by the tenant', tone: 'danger' },
 	EXPIRED: { label: 'Expired, no answer in 14 days', tone: 'neutral' },
 	ESCALATED: { label: 'With an admin', tone: 'primary' },
+	INFORMATION_REQUESTED: { label: 'An admin asked for more', tone: 'warning' },
 	SUPERSEDED: { label: 'Replaced', tone: 'neutral' }
 };
 
@@ -41,7 +43,7 @@ const TYPES = [
 ];
 
 type Dialog =
-	{ kind: 'detail' | 'version' | 'escalate'; paper: Paper } | { kind: 'publish' } | null;
+	{ kind: 'detail' | 'version' | 'escalate' | 'answer'; paper: Paper } | { kind: 'publish' } | null;
 
 const latestOf = (paper: Paper) =>
 	paper.versions.find((version) => version.id === paper.current_version_id) ?? paper.versions[0];
@@ -221,6 +223,27 @@ export default function LandlordPapers({
 					onClose={close}
 				/>
 			) : null}
+			{dialog?.kind === 'answer' && paper && latest ? (
+				<RequestSheet
+					title="Reply to the admin"
+					intro={
+						latest.information_thread.findLast((message) => message.kind === 'QUESTION')?.text ??
+						'An admin asked for more information.'
+					}
+					submitLabel="Send reply"
+					fields={[{ key: 'message', label: 'Your reply', missing: 'Write your reply.' }]}
+					onSubmit={async (values) => {
+						const result = await handleAnswerAdminAboutLandlordPaper(
+							paper.id,
+							latest.id,
+							values.message
+						);
+						if (!result) reload();
+						return result;
+					}}
+					onClose={close}
+				/>
+			) : null}
 			{dialog?.kind === 'detail' && paper && latest ? (
 				<BottomSheet
 					visible
@@ -234,6 +257,12 @@ export default function LandlordPapers({
 									onPress={() => setDialog({ kind: 'version', paper })}
 								/>
 							) : null}
+							{latest.confirmation === 'INFORMATION_REQUESTED' ? (
+								<Button
+									label="Reply to the admin"
+									onPress={() => setDialog({ kind: 'answer', paper })}
+								/>
+							) : null}
 							{stuck ? (
 								<Button
 									label="Ask an admin to decide"
@@ -244,6 +273,19 @@ export default function LandlordPapers({
 						</View>
 					}
 				>
+					{latest.information_thread.length > 0 ? (
+						<ListGroup title="Questions and answers">
+							{latest.information_thread.map((message) => (
+								<ListRow
+									key={`${message.kind}-${message.at}`}
+									title={
+										message.kind === 'QUESTION' ? `${message.by} asked` : `${message.by} replied`
+									}
+									subtitle={`${message.text}\n${TimeHelper.formatDate(message.at)}, ${TimeHelper.formatTime(message.at)}`}
+								/>
+							))}
+						</ListGroup>
+					) : null}
 					{[...paper.versions].sort((a, b) => b.version_no - a.version_no).map(versionBlock)}
 				</BottomSheet>
 			) : null}

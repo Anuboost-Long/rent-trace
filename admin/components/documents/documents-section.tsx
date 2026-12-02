@@ -29,7 +29,13 @@ type Dialog =
   | { kind: "upload" }
   | { kind: "version"; document: PaperDocument }
   | { kind: "flag"; versionId: number }
-  | { kind: "escalate"; document: PaperDocument; versionId: number };
+  | { kind: "escalate"; document: PaperDocument; versionId: number }
+  | {
+      kind: "answer";
+      document: PaperDocument;
+      versionId: number;
+      question: string;
+    };
 
 export default function DocumentsSection({
   audience,
@@ -129,6 +135,26 @@ export default function DocumentsSection({
                           </Button>
                         </>
                       )}
+                      {audience !== "admin" &&
+                        latest.confirmation === "INFORMATION_REQUESTED" && (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              setDialog({
+                                kind: "answer",
+                                document,
+                                versionId: latest.id,
+                                question:
+                                  latest.information_thread.findLast(
+                                    (message) => message.kind === "QUESTION",
+                                  )?.text ??
+                                  "An admin asked for more information.",
+                              })
+                            }
+                          >
+                            Reply to the admin
+                          </Button>
+                        )}
                       {(audience !== "admin" || actsForTenant) && stuck && (
                         <Button
                           size="sm"
@@ -222,6 +248,27 @@ export default function DocumentsSection({
           pending={actions.pending}
           error={actions.error?.message}
           onConfirm={(reason) => finish(actions.flag(dialog.versionId, reason))}
+          onCancel={close}
+        />
+      )}
+      {dialog?.kind === "answer" && (
+        <ConfirmDialog
+          open
+          title="Reply to the admin"
+          message={dialog.question}
+          confirmLabel="Send reply"
+          reasonLabel="Your reply"
+          pending={actions.pending}
+          error={actions.error?.message}
+          onConfirm={(message) =>
+            finish(
+              actions.answerAdmin(
+                dialog.document.id,
+                dialog.versionId,
+                message,
+              ),
+            )
+          }
           onCancel={close}
         />
       )}

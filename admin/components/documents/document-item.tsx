@@ -1,6 +1,7 @@
 import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import StatusBadge from "@/components/common/status-badge";
+import InformationThread from "@/components/conditions/information-thread";
 import {
   ConfirmationLabel,
   ConfirmationTone,
@@ -90,6 +91,7 @@ export default function DocumentItem({
           <LocalTime iso={latest.uploaded_at} />
         </p>
         <Files version={latest} audience={audience} tenancyId={tenancyId} />
+        <InformationThread messages={latest.information_thread} />
         {latest.flag_reason && (
           <p className="mt-2 text-body-sm">
             <span className="text-fg-secondary">

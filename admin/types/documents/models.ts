@@ -1,8 +1,16 @@
 export type DocumentType =
   "TENANCY_AGREEMENT" | "CONDITION_REPORT" | "NOTICE" | "RECEIPT" | "OTHER";
 
+import type { InformationMessage } from "@/types/evidence/models";
+
 export type Confirmation =
-  "WAITING" | "CONFIRMED" | "FLAGGED" | "EXPIRED" | "ESCALATED" | "SUPERSEDED";
+  | "WAITING"
+  | "CONFIRMED"
+  | "FLAGGED"
+  | "EXPIRED"
+  | "ESCALATED"
+  | "INFORMATION_REQUESTED"
+  | "SUPERSEDED";
 
 export type DocumentFile = {
   id: number;
@@ -21,6 +29,7 @@ export type DocumentVersion = {
   uploaded_at: string;
   confirmation: Confirmation | null;
   flag_reason: string | null;
+  information_thread: InformationMessage[];
   files: DocumentFile[];
 };
 
@@ -39,7 +48,7 @@ export type DocumentAudience = "tenant" | "landlord" | "admin";
 
 export type DocumentCase = {
   id: number;
-  status: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+  status: "PENDING_REVIEW" | "NEEDS_INFORMATION" | "APPROVED" | "REJECTED";
   document_id: number;
   tenancy_id: number | null;
   version_id: number;
@@ -50,6 +59,7 @@ export type DocumentCase = {
   reason: string;
   flag_reason: string | null;
   decision_reason: string | null;
+  information_thread: InformationMessage[];
   submitted_at: string;
 };
 

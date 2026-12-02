@@ -1,3 +1,4 @@
+import { InformationMessage } from '@/@types/tenancy/type';
 export type MaintenanceStatus = 'REPORTED' | 'ACKNOWLEDGED' | 'IN_PROGRESS' | 'CLOSED';
 export type MaintenancePriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 
@@ -16,7 +17,14 @@ export type MaintenanceIssue = {
 };
 
 export type PaperConfirmation =
-	'WAITING' | 'CONFIRMED' | 'FLAGGED' | 'EXPIRED' | 'ESCALATED' | 'SUPERSEDED' | null;
+	| 'WAITING'
+	| 'CONFIRMED'
+	| 'FLAGGED'
+	| 'EXPIRED'
+	| 'ESCALATED'
+	| 'INFORMATION_REQUESTED'
+	| 'SUPERSEDED'
+	| null;
 
 export type AdminDecision = { outcome: 'CONFIRMED' | 'FLAG_UPHELD'; reason: string };
 
@@ -30,6 +38,8 @@ export type PaperVersion = {
 	uploaded_at: string;
 	confirmation: PaperConfirmation;
 	flag_reason: string | null;
+	/** An admin's questions about this version and the answers, oldest first. */
+	information_thread: InformationMessage[];
 	/** Set once an admin decided on this version. */
 	admin_decision?: AdminDecision | null;
 	files: { id: number; name: string; mime_type: string; size_bytes: number }[];

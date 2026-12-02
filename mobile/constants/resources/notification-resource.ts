@@ -61,6 +61,7 @@ const LANDLORD: Record<string, Destination> = {
 	CONDITION_CORRECTION_DECIDED: landlordTenancy,
 	DATA_REMOVAL_DECIDED: landlordTenancy,
 	DOCUMENT_ADDED: landlordTenancy,
+	DOCUMENT_CONFIRMATION_REQUESTED: landlordTenancy,
 	DOCUMENT_CONFIRMATION_ANSWERED: landlordTenancy,
 	DOCUMENT_SENT_TO_ADMIN: landlordTenancy,
 	DOCUMENT_DECIDED: landlordTenancy

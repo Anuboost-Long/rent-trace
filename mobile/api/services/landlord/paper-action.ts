@@ -45,6 +45,19 @@ export const handleAddLandlordVersion = async (
 	return isException(result) ? result : null;
 };
 
+export const handleAnswerAdminAboutLandlordPaper = async (
+	documentId: number,
+	versionId: number,
+	message: string
+) => {
+	const result = await ApiService({
+		url: EndPoints.landlord_document_answer_admin(documentId, versionId),
+		method: 'POST',
+		data: { message }
+	});
+	return isException(result) ? result : null;
+};
+
 export const handleEscalateLandlordPaper = async (
 	documentId: number,
 	versionId: number,
