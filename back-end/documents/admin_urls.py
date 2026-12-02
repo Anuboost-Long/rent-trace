@@ -32,6 +32,11 @@ urlpatterns = [
         name="admin-document-case-reject",
     ),
     path(
+        "cases/<int:case_id>/request-information/",
+        views.RequestDocumentCaseInformationView.as_view(),
+        name="admin-document-case-request-information",
+    ),
+    path(
         "files/<int:file_id>/",
         file_views.AdminDocumentFileView.as_view(),
         name="admin-document-file",

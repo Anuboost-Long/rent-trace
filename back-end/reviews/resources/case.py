@@ -9,6 +9,7 @@ from reviews.resources.photo import EvidencePhotoResource
 from reviews.resources.shared import (
     admin_decision,
     escalation,
+    information_thread_of,
     landlord_rejection,
     name_of,
     photos_of,
@@ -97,18 +98,8 @@ class CaseResource(serializers.ModelSerializer):
 
     @extend_schema_field(InformationMessageResource(many=True))
     def get_information_thread(self, case):
-        trail = sorted(case.parent_request.information_trail, key=lambda row: row.sequence_no)
         return InformationMessageResource(
-            [
-                {
-                    "kind": "QUESTION" if row.action == "REQUEST_INFORMATION" else "REPLY",
-                    "by": name_of(row.on_behalf_of or row.actor),
-                    "text": row.reason,
-                    "at": row.created_at,
-                }
-                for row in trail
-            ],
-            many=True,
+            information_thread_of(case.parent_request), many=True
         ).data
 
     def get_admin_reason(self, case) -> str | None:

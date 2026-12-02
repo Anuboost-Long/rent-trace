@@ -96,11 +96,13 @@ def admin_question_for_owners(report, owners, title, reason):
     )
 
 
-def information_provided_to_admins(case, admins, author, title, message):
+def information_provided_to_admins(
+    case, admins, author, title, message, kind=Kind.REVIEW_CASE_ESCALATED
+):
     notify(
         admins,
-        kind=Kind.REVIEW_CASE_ESCALATED,
-        title="A tenant answered an admin's question",
+        kind=kind,
+        title="An admin's question was answered",
         body=f"{_name(author)} replied about: {title}. {message}",
         subject_id=case.pk,
     )
@@ -197,6 +199,16 @@ def document_escalated(case, admins, escalator, others, title, reason):
         title="A document was sent to an admin",
         body=f"{_name(escalator)} asked an admin to decide: {title}. Reason: {reason}",
         subject_id=case.parent_request.target.document.tenancy_id,
+    )
+
+
+def document_question(document, people, title, reason):
+    notify(
+        people,
+        kind=Kind.DOCUMENT_CONFIRMATION_REQUESTED,
+        title="An admin asked about a document",
+        body=f"About: {title}. They asked: {reason}",
+        subject_id=document.tenancy_id,
     )
 
 

@@ -1,11 +1,11 @@
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import ValidationError
 
 from common.models import PartySide
-from documents.models import DocumentVersion
 from documents.services.shared.confirmation import lock_tenancy_as_admin
+from documents.services.shared.waiting_versions import find_version, versions_with_confirmation
 from properties.services.shared.queries import current_owner_users, live_properties
 from reviews.models import ReviewRequest, ReviewRoute, ReviewStatus
 from reviews.services.shared import notices
@@ -15,23 +15,9 @@ from reviews.services.shared.disputes import open_dispute
 from reviews.services.shared.history import record_transition
 from tenancies.services.request_housemate import lock_my_tenancy
 
-NOT_FOUND = "No document version waiting for an answer with this id."
 CANNOT_ESCALATE = "Only a flagged or expired version can be sent to an admin."
 ALREADY_ESCALATED = "An admin has already been asked to decide this."
 NEWER_VERSION = "A newer version was published, so this one can't be sent to an admin."
-
-
-def _versions_with_confirmation():
-    return DocumentVersion.objects.filter(
-        confirmation_request__isnull=False, document__deleted_at__isnull=True
-    ).select_related("document__property_unit__property", "document__tenancy")
-
-
-def _find(versions, version_id):
-    found = versions.filter(pk=version_id).first()
-    if found is None:
-        raise NotFound(NOT_FOUND)
-    return found
 
 
 @transaction.atomic
@@ -40,18 +26,22 @@ def escalate_for_tenant(*, tenant, tenancy_id, version_id, reason, as_admin=Fals
         tenancy, on_behalf_of = lock_tenancy_as_admin(version_id)
     else:
         tenancy, on_behalf_of = lock_my_tenancy(tenant, tenancy_id), None
-    versions = _versions_with_confirmation().filter(document__tenancy_id=tenancy.pk)
+    versions = versions_with_confirmation().filter(document__tenancy_id=tenancy.pk)
     return _escalate(
-        _find(versions, version_id), tenant, PartySide.TENANT, reason, on_behalf_of=on_behalf_of
+        find_version(versions, version_id),
+        tenant,
+        PartySide.TENANT,
+        reason,
+        on_behalf_of=on_behalf_of,
     )
 
 
 @transaction.atomic
 def escalate_for_landlord(*, landlord, version_id, reason):
-    versions = _versions_with_confirmation().filter(
+    versions = versions_with_confirmation().filter(
         document__property_unit__property__in=live_properties(landlord)
     )
-    return _escalate(_find(versions, version_id), landlord, PartySide.LANDLORD, reason)
+    return _escalate(find_version(versions, version_id), landlord, PartySide.LANDLORD, reason)
 
 
 def _escalate(version, user, side, reason, on_behalf_of=None):

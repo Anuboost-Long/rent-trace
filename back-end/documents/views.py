@@ -339,3 +339,58 @@ class EscalateVersionForTenantView(SuperAdminDocumentView):
             as_admin=True,
         )
         return Response(resources.DocumentResource(document).data)
+
+
+class TenantAnswerAdminView(TenantView):
+    required_permissions = {"POST": "reviews.escalate"}
+
+    @extend_schema(
+        operation_id="tenant_document_answer_admin",
+        request=dtos.AnswerDocumentQuestionDto,
+        responses=resources.DocumentResource,
+    )
+    def post(self, request, tenancy_id, version_id):
+        fields = validated(dtos.AnswerDocumentQuestionDto, request.data)
+        document = services.answer_admin_question_for_tenant(
+            tenant=request.user,
+            tenancy_id=tenancy_id,
+            version_id=version_id,
+            message=fields["message"],
+        )
+        return Response(resources.DocumentResource(_reloaded(document)).data)
+
+
+class LandlordAnswerAdminView(LandlordView):
+    required_permissions = {"POST": "reviews.escalate"}
+
+    @extend_schema(
+        operation_id="landlord_document_answer_admin",
+        request=dtos.AnswerDocumentQuestionDto,
+        responses=resources.DocumentResource,
+    )
+    def post(self, request, document_id, version_id):
+        fields = validated(dtos.AnswerDocumentQuestionDto, request.data)
+        document = services.answer_admin_question_for_landlord(
+            landlord=request.user, version_id=version_id, message=fields["message"]
+        )
+        return Response(resources.DocumentResource(_reloaded(document)).data)
+
+
+class RequestDocumentCaseInformationView(PermissionedView):
+    required_permissions = {"POST": "reviews.admin_review"}
+
+    @extend_schema(
+        operation_id="admin_document_case_request_information",
+        request=dtos.DecideDocumentCaseDto,
+        responses=resources.DocumentCaseResource,
+    )
+    def post(self, request, case_id):
+        fields = validated(dtos.DecideDocumentCaseDto, request.data)
+        case = services.request_document_case_information(
+            admin=request.user,
+            case_id=case_id,
+            reason=fields["reason"],
+            idempotency_key=fields["idempotency_key"],
+        )
+        detailed = ReviewRequest.objects.with_document_case_details().get(pk=case.pk)
+        return Response(resources.DocumentCaseResource(detailed).data)

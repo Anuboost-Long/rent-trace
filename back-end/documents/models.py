@@ -20,13 +20,25 @@ class DocumentQuerySet(models.QuerySet):
         return self.filter(tenancy_id=tenancy_id, deleted_at__isnull=True)
 
     def with_versions(self):
+        from reviews.models import ReviewStatusHistory
+
         return self.select_related("current_version").prefetch_related(
             models.Prefetch(
                 "versions",
                 queryset=DocumentVersion.objects.select_related(
                     "uploaded_by", "confirmation_request"
                 )
-                .prefetch_related("files__file", "confirmation_request__decisions")
+                .prefetch_related(
+                    "files__file",
+                    "confirmation_request__decisions",
+                    models.Prefetch(
+                        "confirmation_request__status_history",
+                        ReviewStatusHistory.objects.filter(
+                            action__in=["REQUEST_INFORMATION", "RESPOND"]
+                        ).select_related("actor", "on_behalf_of"),
+                        to_attr="information_trail",
+                    ),
+                )
                 .order_by("version_no"),
             )
         )

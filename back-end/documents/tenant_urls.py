@@ -26,6 +26,11 @@ urlpatterns = [
         name="tenant-document-escalate",
     ),
     path(
+        "versions/<int:version_id>/answer-admin/",
+        views.TenantAnswerAdminView.as_view(),
+        name="tenant-document-answer-admin",
+    ),
+    path(
         "files/<int:file_id>/",
         file_views.TenantDocumentFileView.as_view(),
         name="tenant-document-file",

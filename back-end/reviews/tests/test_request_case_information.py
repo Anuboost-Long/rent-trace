@@ -53,7 +53,7 @@ class RequestCaseInformationTests(EvidenceApiTestCase):
         self.assertEqual(response.data["status"], "DISPUTED")
         case.refresh_from_db()
         self.assertEqual(case.status, "PENDING_REVIEW")
-        answered = Notification.objects.filter(title__contains="answered an admin")
+        answered = Notification.objects.filter(title="An admin's question was answered")
         self.assertTrue(answered.exists())
         self.assertFalse(Notification.objects.filter(kind="CONDITION_EVIDENCE_INFO_PROVIDED"))
 

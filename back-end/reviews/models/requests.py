@@ -95,7 +95,17 @@ class ReviewRequestQuerySet(models.QuerySet):
             "requested_by",
             "dispute",
             "parent_request__current_submission__proposed_document_version__document",
-        ).prefetch_related("decisions", "parent_request__decisions")
+        ).prefetch_related(
+            "decisions",
+            "parent_request__decisions",
+            models.Prefetch(
+                "parent_request__status_history",
+                ReviewStatusHistory.objects.filter(
+                    action__in=["REQUEST_INFORMATION", "RESPOND"]
+                ).select_related("actor", "on_behalf_of"),
+                to_attr="information_trail",
+            ),
+        )
 
     def in_tenancy(self, tenancy_id):
         return self.filter(scopes__tenancy_id=tenancy_id)

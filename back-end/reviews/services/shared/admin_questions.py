@@ -26,7 +26,9 @@ def require_waiting_case(report):
     return case
 
 
-def return_to_admin(report, case, user, message, title, *, submission=None, on_behalf_of=None):
+def return_to_admin(
+    report, case, user, message, title, *, submission=None, on_behalf_of=None, notice_kind=None
+):
     """Either side's answer puts the case back in the admin's queue, with the answer on record."""
     move(report, ReviewStatus.DISPUTED, user)
     move(case, ReviewStatus.PENDING_REVIEW, user)
@@ -44,4 +46,7 @@ def return_to_admin(report, case, user, message, title, *, submission=None, on_b
             submission=submission,
             on_behalf_of=on_behalf_of,
         )
-    notices.information_provided_to_admins(case, admins_who_can_decide(), user, title, message)
+    extra = {"kind": notice_kind} if notice_kind else {}
+    notices.information_provided_to_admins(
+        case, admins_who_can_decide(), user, title, message, **extra
+    )
