@@ -31,8 +31,6 @@ export default function EditProfileScreen() {
 		setPictureError('');
 		const picked = await ImagePicker.launchImageLibraryAsync({
 			mediaTypes: ['images'],
-			allowsEditing: true,
-			aspect: [1, 1],
 			quality: 0.85
 		});
 		if (picked.canceled) return;
