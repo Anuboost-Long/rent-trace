@@ -1,5 +1,9 @@
 # Mobile notifications and Me
 
+## Status — 2 December 2026 (easier-to-scan notifications)
+
+Notifications is redesigned so a list can be read at a glance: each row has an icon for its topic (repairs, papers, contact requests, conditions, tenancy) tinted by what happened (green for approved or closed, red for rejected or cancelled, amber for something asking for action), a bold title, a two-line preview of the message, and a short time at the right (the time today, the weekday this week, the date after that). Unread rows have a tinted background and a dot, and an **All / Unread** filter sits above the groups. Typecheck, lint and the mobile tests pass. **Not exercised:** the screen itself on a device, the Unread filter, and the tint for each kind.
+
 ## Status — 30 November 2026
 
 Built 30 Nov 2026. Seen in Chrome against the real back end: Notifications opened from the header bell with its list, the Me tab
@@ -33,7 +37,7 @@ A signed-in person reads updates, keeps their details, and chooses how the app l
 
 ## Source locations
 
-- `mobile/app/(main)/notifications.tsx`, `mobile/app/(tabs)/me.tsx`, `mobile/app/(main)/{edit-profile,change-password,settings,about,legal}.tsx`, `mobile/hooks/useChangePasswordForm.ts`, `mobile/components/common/avatar.tsx`, `mobile/constants/resources/legal-resource.ts`, `mobile/components/header/notification-bell.tsx`,
+- `mobile/app/(main)/notifications.tsx`, `mobile/components/common/notification-row.tsx`, `mobile/app/(tabs)/me.tsx`, `mobile/app/(main)/{edit-profile,change-password,settings,about,legal}.tsx`, `mobile/hooks/useChangePasswordForm.ts`, `mobile/components/common/avatar.tsx`, `mobile/constants/resources/legal-resource.ts`, `mobile/components/header/notification-bell.tsx`,
   `mobile/components/common/` (`list-row`, `segmented-control`).
 - `mobile/api/services/notification/`, `mobile/hooks/useProfileForm.ts`, `mobile/@types/notification/`.
 - Web equivalents: [Notifications](notifications.md), [Account and onboarding](account-and-onboarding.md).
