@@ -25,7 +25,7 @@ export default function RecentActions({
                 key={`${entry.at}-${entry.action}-${entry.person.id}`}
                 className="px-4 py-3"
               >
-                <p className="text-body-sm">
+                <p className="wrap-anywhere text-body-sm">
                   <span className="font-medium">
                     {entry.by ? fullName(entry.by) : "Someone"}
                   </span>{" "}

@@ -64,8 +64,12 @@ async function Results({
           ? `${listings.data.count} ${listings.data.count === 1 ? "place" : "places"} to rent`
           : "Places to rent"}
       </p>
-      <ListingFilters places={places.data ?? []} values={filters} />
-      <div className="mt-10">
+      <ListingFilters
+        key={JSON.stringify(filters)}
+        places={places.data ?? []}
+        values={filters}
+      />
+      <div className="mt-6 lg:mt-10">
         {listings.error ? (
           <p role="alert" className="text-error">
             {listings.error.message}

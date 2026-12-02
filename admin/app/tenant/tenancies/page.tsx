@@ -6,17 +6,14 @@ import { Suspense } from "react";
 
 export default function Page() {
   return (
-    <>
-      <PageHeader
-        title="Tenancies"
-        description="Where you live now and where you have lived."
-      />
+    <div className="mx-auto w-full max-w-5xl">
+      <PageHeader title="Tenancies" />
       <Suspense>
         <MyInvitations />
       </Suspense>
       <Suspense fallback={<CardsSkeleton />}>
         <MyTenancies showHistory />
       </Suspense>
-    </>
+    </div>
   );
 }

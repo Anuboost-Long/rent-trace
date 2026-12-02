@@ -12,7 +12,7 @@ import type {
 } from "@/types/properties/models";
 import { propertyTitle } from "@/utils/property-address";
 import { fileUrl } from "@/utils/property-files";
-import { Home } from "lucide-react";
+import { ArrowRight, House } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -34,9 +34,9 @@ export default function PropertyCard({ audience, property }: PropertyCardProp) {
   return (
     <Link
       href={PropertyRoutes[audience].detail(property.id)}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-default bg-background transition-shadow hover:shadow-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border motion-reduce:transition-none"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-default bg-background transition-shadow hover:border-strong hover:shadow-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-border motion-reduce:transition-none"
     >
-      <span className="relative flex aspect-[16/9] items-center justify-center bg-subtle">
+      <span className="relative flex aspect-video items-center justify-center bg-brand-subtle">
         {property.cover_file_id ? (
           <Image
             src={fileUrl(audience, property.id, property.cover_file_id)}
@@ -47,13 +47,13 @@ export default function PropertyCard({ audience, property }: PropertyCardProp) {
             className="object-cover"
           />
         ) : (
-          <Home
-            aria-hidden
-            className="size-8 text-fg-tertiary"
-            strokeWidth={1.5}
-          />
+          <span className="grid size-14 place-items-center rounded-2xl border border-default bg-background text-fg-brand">
+            <House aria-hidden className="size-7" strokeWidth={1.5} />
+          </span>
         )}
-        <span className="absolute top-3 left-3 flex flex-wrap gap-2">
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col p-4">
+        <span className="flex flex-wrap gap-2">
           <StatusBadge
             tone={toneFor(PropertyStatusTone, property.property_status)}
           >
@@ -61,14 +61,26 @@ export default function PropertyCard({ audience, property }: PropertyCardProp) {
           </StatusBadge>
           {isListed && <StatusBadge tone="attention">Listed</StatusBadge>}
         </span>
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-        <span className="truncate text-section">{propertyTitle(property)}</span>
-        <span className="truncate text-body-sm text-fg-secondary">
+        <span className="mt-3 text-section wrap-anywhere">
+          {propertyTitle(property)}
+        </span>
+        <span className="mt-1 text-body-sm wrap-anywhere text-fg-secondary">
+          {property.property_name && `${property.address_line_1}, `}
           {property.suburb} {property.state} {property.postcode}
         </span>
-        <span className="mt-2 truncate text-body-sm text-fg-tertiary">
-          {PropertyTypeLabel[property.property_type]} · {unitSummary(property)}
+        <span className="mt-auto pt-4">
+          <span className="flex items-center justify-between gap-3 border-t border-default pt-3">
+            <span className="flex min-w-0 flex-wrap gap-x-2 gap-y-1 text-body-sm">
+              <span className="font-medium">{unitSummary(property)}</span>
+              <span className="text-fg-secondary">
+                {PropertyTypeLabel[property.property_type]}
+              </span>
+            </span>
+            <ArrowRight
+              aria-hidden
+              className="size-4 shrink-0 text-fg-brand transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+            />
+          </span>
         </span>
       </span>
     </Link>

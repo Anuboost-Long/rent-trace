@@ -34,17 +34,27 @@ export default function TabBar({
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
+    const current = list.querySelector<HTMLElement>("[aria-current='page']");
     const measure = () => {
-      const current = list.querySelector<HTMLElement>("[aria-current='page']");
       setUnderline(
-        current
+        current?.offsetWidth
           ? { left: current.offsetLeft, width: current.offsetWidth }
           : null,
       );
     };
     measure();
+    if (current?.offsetWidth) {
+      const left = current.offsetLeft;
+      const right = left + current.offsetWidth;
+      if (left < list.scrollLeft) {
+        list.scrollLeft = left;
+      } else if (right > list.scrollLeft + list.clientWidth) {
+        list.scrollLeft = right - list.clientWidth;
+      }
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(list);
+    if (current) observer.observe(current);
     return () => observer.disconnect();
   }, [activeHref]);
 
