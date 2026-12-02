@@ -7,6 +7,7 @@ import {
   PropertyStatusLabel,
 } from "@/constants/properties";
 import type { PropertyAudience } from "@/types/properties/models";
+import clsx from "clsx";
 import Form from "next/form";
 
 type PropertiesFilterProp = Readonly<{
@@ -24,13 +25,20 @@ export default function PropertiesFilter({
     <Form
       scroll={false}
       action={PropertyRoutes[audience].list}
-      className="mb-4 grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end"
+      className={clsx(
+        "grid gap-4",
+        audience === "landlord"
+          ? "md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] md:items-end"
+          : "mb-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end",
+      )}
     >
       <TextInput
         label="Search"
         name="q"
         type="search"
-        placeholder="Name, address or owner"
+        placeholder={
+          audience === "landlord" ? "Name or address" : "Name, address or owner"
+        }
         defaultValue={q}
       />
       <SelectInput

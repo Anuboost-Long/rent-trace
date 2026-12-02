@@ -1,5 +1,12 @@
 # Tenant tenancies and rental history
 
+## Status — 1 December 2026 (responsive tenant screens)
+
+The overview and tenancy list use a consistent content width and tenancy status badges, with
+wrapping names and addresses. On phones, overview actions span the panel and tenancy facts use two
+columns. In the tenancy list, current rentals have full-card links and past rentals have full-row
+links. The overview and list fit at 320, 768 and 1440 pixels with a sample current and past tenancy. The empty state remains unverified in the browser.
+
 ## Status — 1 December 2026
 
 Shipped: the tenant tenancy list and detail share a richer, blue-brand presentation. TypeScript and component ESLint pass; browser visual review remains unverified.

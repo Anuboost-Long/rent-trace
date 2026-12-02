@@ -6,9 +6,9 @@ import { Suspense } from "react";
 
 export default function Page() {
   return (
-    <div className="max-w-4xl">
+    <div className="mx-auto w-full max-w-5xl">
       <Suspense
-        fallback={<h1 className="mb-8 text-3xl font-semibold">Welcome back</h1>}
+        fallback={<h1 className="mb-6 text-display sm:mb-8">Welcome back</h1>}
       >
         <Greeting />
       </Suspense>
@@ -25,13 +25,8 @@ export default function Page() {
 async function Greeting() {
   const user = await getViewer();
   return (
-    <div className="mb-8">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Welcome back{user ? `, ${user.first_name}` : ""}
-      </h1>
-      <p className="mt-1 text-fg-secondary">
-        Your home, your rent and your landlord, in one place.
-      </p>
-    </div>
+    <h1 className="mb-6 text-display wrap-anywhere sm:mb-8">
+      Welcome back{user ? `, ${user.first_name}` : ""}
+    </h1>
   );
 }

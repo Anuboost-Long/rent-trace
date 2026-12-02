@@ -19,12 +19,14 @@ export default function Navbar({ onOpenMenu }: NavbarProp) {
   const audience = user && audienceFor(user);
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-default bg-background px-4 md:hidden">
+    <header className="relative z-20 flex h-16 shrink-0 items-center gap-3 border-b border-default bg-background px-4 sm:px-6 lg:hidden">
       <Button
         variant="secondary"
         onClick={onOpenMenu}
+        aria-haspopup="dialog"
+        aria-controls="app-navigation"
         size="sm"
-        className="gap-2 md:hidden"
+        className="min-h-11 min-w-11 gap-2"
       >
         <Menu aria-hidden className="size-4" />
         <span className="max-sm:sr-only">Menu</span>

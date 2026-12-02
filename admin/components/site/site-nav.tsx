@@ -44,8 +44,8 @@ export default function SiteNav({
     <TabBar
       label="Main"
       tabs={tabs}
-      className="self-stretch"
-      tabClassName="h-16"
+      className="min-w-0 self-stretch"
+      tabClassName="h-16 max-sm:px-2"
     />
   );
 }

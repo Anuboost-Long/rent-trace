@@ -5,7 +5,7 @@ import LoadError from "@/components/common/load-error";
 import StatusBadge from "@/components/common/status-badge";
 import DataTable, { type Column } from "@/components/common/table/data-table";
 import Pagination from "@/components/common/table/pagination";
-import { ListSkeleton } from "@/components/layout/page-skeletons";
+import { CardsSkeleton, ListSkeleton } from "@/components/layout/page-skeletons";
 import {
   PropertyAccess,
   PropertyRoutes,
@@ -18,7 +18,8 @@ import type {
   PropertySummary,
 } from "@/types/properties/models";
 import { ownerName, propertyTitle } from "@/utils/property-address";
-import { Plus } from "lucide-react";
+import clsx from "clsx";
+import { House, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -80,21 +81,33 @@ export default function PropertyListPage({
   audience,
   searchParams,
 }: PropertyListProp) {
+  const isLandlord = audience === "landlord";
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-heading">Properties</h1>
+      <div
+        className={clsx(
+          "mb-6 flex flex-wrap items-start justify-between gap-4",
+          isLandlord &&
+            "rounded-2xl border border-default bg-brand-subtle p-4 sm:p-6",
+        )}
+      >
+        <div className="min-w-0">
+          <h1 className={isLandlord ? "text-display" : "text-heading"}>
+            Properties
+          </h1>
           <p className="mt-1 text-fg-secondary">{COPY[audience]}</p>
         </div>
-        <Can permission={PropertyAccess[audience].create}>
-          <ButtonLink href={PropertyRoutes[audience].create} className="gap-2">
-            <Plus aria-hidden className="size-4" />
-            New property
-          </ButtonLink>
-        </Can>
+        {!isLandlord && (
+          <Can permission={PropertyAccess[audience].create}>
+            <ButtonLink href={PropertyRoutes[audience].create} className="gap-2">
+              <Plus aria-hidden className="size-4" />
+              New property
+            </ButtonLink>
+          </Can>
+        )}
       </div>
-      <Suspense fallback={<ListSkeleton />}>
+      <Suspense fallback={isLandlord ? <CardsSkeleton /> : <ListSkeleton />}>
         <PropertyList audience={audience} searchParams={searchParams} />
       </Suspense>
     </>
@@ -122,6 +135,71 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
     return `${PropertyRoutes[audience].list}?${params}`;
   };
 
+  if (audience === "landlord") {
+    const filtered = hasFilter(filters);
+    const firstProperty = data?.count === 0 && !filtered;
+    return (
+      <>
+        {!firstProperty && (
+          <>
+            <section
+              aria-label="Search properties"
+              className="mb-5 rounded-xl border border-default bg-subtle p-4 sm:p-5"
+            >
+              <PropertiesFilter
+                key={JSON.stringify(filters)}
+                audience={audience}
+                {...filters}
+              />
+            </section>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p className="text-body-sm text-fg-secondary">
+                {data
+                  ? `${data.count.toLocaleString("en-AU")} ${data.count === 1 ? "property" : "properties"}`
+                  : "Property directory"}
+              </p>
+              <Can permission={PropertyAccess.landlord.create}>
+                <ButtonLink
+                  href={PropertyRoutes.landlord.create}
+                  className="gap-2"
+                >
+                  <Plus aria-hidden className="size-4 shrink-0" />
+                  New property
+                </ButtonLink>
+              </Can>
+            </div>
+          </>
+        )}
+        {error ? (
+          <div className="rounded-xl border border-default bg-background p-4 sm:p-6">
+            <LoadError error={error} />
+          </div>
+        ) : data.results.length === 0 ? (
+          <LandlordPropertyEmpty
+            firstProperty={firstProperty}
+            filtered={filtered}
+          />
+        ) : (
+          <>
+            <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {data.results.map((property) => (
+                <li key={property.id} className="min-w-0">
+                  <PropertyCard audience={audience} property={property} />
+                </li>
+              ))}
+            </ul>
+            <Pagination
+              page={data.page}
+              totalPages={data.total_pages}
+              count={data.count}
+              hrefForPage={hrefForPage}
+            />
+          </>
+        )}
+      </>
+    );
+  }
+
   return (
     <>
       <section className="mb-6 rounded-xl border border-default bg-background">
@@ -139,22 +217,6 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
       </section>
       {error ? (
         <LoadError error={error} />
-      ) : audience === "landlord" && data.results.length > 0 ? (
-        <>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {data.results.map((property) => (
-              <li key={property.id}>
-                <PropertyCard audience={audience} property={property} />
-              </li>
-            ))}
-          </ul>
-          <Pagination
-            page={data.page}
-            totalPages={data.total_pages}
-            count={data.count}
-            hrefForPage={hrefForPage}
-          />
-        </>
       ) : (
         <DataTable
           caption="Properties"
@@ -200,5 +262,49 @@ async function PropertyList({ audience, searchParams }: PropertyListProp) {
         />
       )}
     </>
+  );
+}
+
+function LandlordPropertyEmpty({
+  firstProperty,
+  filtered,
+}: Readonly<{ firstProperty: boolean; filtered: boolean }>) {
+  const Icon = firstProperty ? House : Search;
+
+  return (
+    <section className="rounded-2xl border border-dashed border-strong p-5 text-center sm:p-10">
+      <span className="mx-auto grid size-12 place-items-center rounded-xl bg-brand-subtle text-fg-brand">
+        <Icon aria-hidden className="size-6" />
+      </span>
+      <h2 className="mt-4 text-section">
+        {firstProperty
+          ? "No properties yet"
+          : filtered
+            ? "No properties match this search"
+            : "No properties on this page"}
+      </h2>
+      {firstProperty ? (
+        <Can permission={PropertyAccess.landlord.create}>
+          <p className="mt-1 text-body-sm text-fg-secondary">
+            Add a property to organise its units, photos and rental listing.
+          </p>
+          <ButtonLink
+            href={PropertyRoutes.landlord.create}
+            className="mt-4 gap-2"
+          >
+            <Plus aria-hidden className="size-4 shrink-0" />
+            Add your first property
+          </ButtonLink>
+        </Can>
+      ) : (
+        <ButtonLink
+          href={PropertyRoutes.landlord.list}
+          variant="quiet"
+          className="mt-4"
+        >
+          {filtered ? "Clear filters" : "View all properties"}
+        </ButtonLink>
+      )}
+    </section>
   );
 }

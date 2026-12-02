@@ -69,32 +69,39 @@ async function Listing({
           { label: listing.title },
         ]}
       />
-      <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-14">
-        <div className="lg:col-span-8">
-          <ListingGallery
-            title={listing.title}
-            photos={galleryPhotos(listing.id, listing.photos)}
-            priority
-          />
-          <h1 className="mt-8 text-3xl font-semibold tracking-tight">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-12">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">
             {listing.title}
           </h1>
           <p className="mt-1 text-fg-secondary">
             {listing.suburb} {listing.state} {listing.postcode} ·{" "}
             {PropertyTypeLabel[listing.property_type]}
           </p>
+        </div>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <ListingGallery
+            title={listing.title}
+            photos={galleryPhotos(listing.id, listing.photos)}
+            priority
+          />
+        </div>
+        <aside
+          aria-label="Rental enquiry"
+          className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-2"
+        >
+          <Suspense fallback={null}>
+            <EnquiryPanel listing={listing} />
+          </Suspense>
+        </aside>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-3">
           {listing.public_description && (
-            <p className="mt-6 max-w-[65ch] leading-relaxed whitespace-pre-line text-fg-secondary">
+            <p className="max-w-[65ch] leading-relaxed wrap-anywhere whitespace-pre-line text-fg-secondary">
               {listing.public_description}
             </p>
           )}
           <Units listing={listing} />
         </div>
-        <aside className="lg:col-span-4">
-          <Suspense fallback={null}>
-            <EnquiryPanel listing={listing} />
-          </Suspense>
-        </aside>
       </div>
     </>
   );
@@ -102,7 +109,10 @@ async function Listing({
 
 function Units({ listing }: Readonly<{ listing: ListingDetail }>) {
   return (
-    <section aria-labelledby="units-heading" className="mt-10">
+    <section
+      aria-labelledby="units-heading"
+      className={listing.public_description ? "mt-8" : undefined}
+    >
       <h2 id="units-heading" className="text-xl font-semibold tracking-tight">
         Available units
       </h2>
@@ -111,13 +121,13 @@ function Units({ listing }: Readonly<{ listing: ListingDetail }>) {
           <li key={unit.id} className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
               <div className="min-w-0">
-                <p className="font-medium">{unit.name}</p>
+                <p className="font-medium wrap-anywhere">{unit.name}</p>
                 <p className="text-sm text-fg-secondary">
                   {UnitTypeLabel[unit.unit_type]},{" "}
                   {OCCUPANCY_COPY[unit.occupancy_status]}
                 </p>
                 {unit.description && (
-                  <p className="mt-2 max-w-[60ch] text-sm text-fg-secondary">
+                  <p className="mt-2 max-w-[60ch] text-sm wrap-anywhere text-fg-secondary">
                     {unit.description}
                   </p>
                 )}
@@ -185,7 +195,7 @@ async function EnquiryPanel({ listing }: Readonly<{ listing: ListingDetail }>) {
   const signInHref = `${Route.auth.sign_in}?redirect=${encodeURIComponent(Route.listing(listing.id))}`;
 
   return (
-    <div className="rounded-2xl border border-default p-6 lg:sticky lg:top-24">
+    <div className="rounded-2xl border border-default bg-subtle p-4 sm:p-6 lg:sticky lg:top-24">
       {listing.from_rent ? (
         <>
           <p className="text-sm text-fg-secondary">From</p>

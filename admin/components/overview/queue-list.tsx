@@ -15,7 +15,7 @@ export default function QueueList({ queues }: Readonly<{ queues: Queue[] }>) {
       flush
       action={
         <p className="flex items-baseline gap-2">
-          <span className="text-[3rem] leading-none font-bold tracking-tight">
+          <span className="text-display leading-none font-bold tabular-nums">
             {queues.reduce((sum, queue) => sum + queue.count, 0)}
           </span>
           <span className="text-body-sm text-fg-secondary">waiting</span>
@@ -28,14 +28,14 @@ export default function QueueList({ queues }: Readonly<{ queues: Queue[] }>) {
             <Link
               href={queue.href}
               className={clsx(
-                "group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-4 p-4",
+                "group grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-3 py-4 sm:items-center sm:gap-4 sm:px-4",
                 "hover:bg-subtle",
                 "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border",
               )}
             >
               <span
                 className={clsx(
-                  "grid size-12 place-items-center rounded-lg text-section font-semibold tabular-nums",
+                  "grid min-h-10 min-w-10 place-items-center rounded-lg px-1 text-section font-semibold tabular-nums sm:min-h-12 sm:min-w-12",
                   queue.count > 0
                     ? "bg-brand text-on-brand"
                     : "bg-muted text-fg-tertiary",
@@ -44,8 +44,8 @@ export default function QueueList({ queues }: Readonly<{ queues: Queue[] }>) {
                 {queue.count}
               </span>
               <span className="min-w-0">
-                <span className="block font-medium">{queue.label}</span>
-                <span className="block truncate text-body-sm text-fg-secondary">
+                <span className="block wrap-anywhere font-medium">{queue.label}</span>
+                <span className="block wrap-anywhere text-body-sm text-fg-secondary">
                   {queue.oldest
                     ? `${queue.oldest.title} · ${queue.oldest.context}`
                     : queue.count === 0
@@ -58,7 +58,7 @@ export default function QueueList({ queues }: Readonly<{ queues: Queue[] }>) {
                   </span>
                 )}
               </span>
-              <span className="flex items-center gap-4 text-body-sm">
+              <span className="flex items-center gap-4 pt-1 text-body-sm sm:pt-0">
                 {queue.oldest && (
                   <span className="max-sm:hidden">
                     <Waiting since={queue.oldest.since} />

@@ -1,5 +1,22 @@
 # Admin overview
 
+## Status — 1 December 2026 (responsive admin dashboard)
+
+Queue rows wrap the oldest item's title and location. Operational alerts link
+to the relevant screens, and recent activity follows the trend and status
+sections in reading and keyboard order. The populated sample dashboard fit at
+320, 768 and 1440 pixels without page-wide horizontal scrolling.
+
+## Status — 1 December 2026 (landlord overview layout)
+
+Landlord attention rows show the number, action and full explanatory text at
+phone width. Rows with work waiting use the brand background and all rows keep
+their existing destination and order. The portfolio card separates property and
+unit totals and offers property creation when the portfolio is empty and the
+landlord has permission. Recent updates have distinct empty and failed states
+and still load when the portfolio summary fails. Typecheck and scoped lint pass.
+The populated sample dashboard fit at 320, 768 and 1440 pixels. Live API and empty or failed states have not been verified in the browser.
+
 ## Status — 29 November 2026 (dashboard rework)
 
 The admin overview is now a working dashboard, built from real data. Back end: 3 new `overview` tests
