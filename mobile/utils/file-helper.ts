@@ -6,13 +6,15 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import * as Sharing from 'expo-sharing';
-import { ActionSheetIOS, Alert as NativeAlert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 export type PickedFile = { uri: string; name: string; mimeType: string };
 
 const nameFrom = (uri: string, fallback: string) => uri.split('/').pop()?.split('?')[0] || fallback;
 
-type Source = 'camera' | 'library' | 'file';
+export type Source = 'camera' | 'library' | 'file';
+
+export type AskSource = (files: boolean, title: string) => Promise<Source | null>;
 
 const SHEET_CLOSE_MS = 320;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -55,39 +57,9 @@ const chooseDocument = async (): Promise<PickedFile[]> => {
 	return [{ uri: asset.uri, name: asset.name, mimeType: asset.mimeType ?? 'application/pdf' }];
 };
 
-const LABEL: Record<Source, string> = {
-	camera: 'Take a photo',
-	library: 'Choose from your photos',
-	file: 'Choose a file'
-};
-
-/** The phone's own action sheet: it opens at once, and works over any sheet already on screen. */
-const askSource = (files: boolean, title: string) =>
-	new Promise<Source | null>((resolve) => {
-		const sources: Source[] = files ? ['camera', 'library', 'file'] : ['camera', 'library'];
-		if (Platform.OS === 'web') return resolve(files ? 'file' : 'library');
-		if (Platform.OS === 'ios') {
-			ActionSheetIOS.showActionSheetWithOptions(
-				{
-					title,
-					options: [...sources.map((source) => LABEL[source]), 'Cancel'],
-					cancelButtonIndex: sources.length
-				},
-				(index) => resolve(sources[index] ?? null)
-			);
-			return;
-		}
-		NativeAlert.alert(
-			title,
-			undefined,
-			sources.map((source) => ({ text: LABEL[source], onPress: () => resolve(source) })),
-			{ cancelable: true, onDismiss: () => resolve(null) }
-		);
-	});
-
 /** Asks where to get it from, waits for the sheet to close, then opens that picker. */
-const pickFrom = async (files: boolean, multiple: boolean, title: string) => {
-	const source = await askSource(files, title);
+const pickFrom = async (ask: AskSource, files: boolean, multiple: boolean, title: string) => {
+	const source = await ask(files, title);
 	if (!source) return [];
 	await wait(SHEET_CLOSE_MS);
 	if (source === 'camera') return takePhoto();
@@ -95,11 +67,11 @@ const pickFrom = async (files: boolean, multiple: boolean, title: string) => {
 	return choosePhotos(multiple);
 };
 
-export const pickPaper = async (): Promise<PickedFile | null> =>
-	(await pickFrom(true, false, 'Add a paper'))[0] ?? null;
+export const pickPaper = async (ask: AskSource): Promise<PickedFile | null> =>
+	(await pickFrom(ask, true, false, 'Add a paper'))[0] ?? null;
 
-export const pickPhotos = async (multiple = true): Promise<PickedFile[]> =>
-	pickFrom(false, multiple, multiple ? 'Add photos' : 'Add a photo');
+export const pickPhotos = async (ask: AskSource, multiple = true): Promise<PickedFile[]> =>
+	pickFrom(ask, false, multiple, multiple ? 'Add photos' : 'Add a photo');
 
 /** A multipart body: plain fields plus one file, built the way each platform expects. */
 export const buildForm = async (

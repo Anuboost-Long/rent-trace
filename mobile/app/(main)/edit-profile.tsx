@@ -11,6 +11,7 @@ import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useProfileForm from '@/hooks/useProfileForm';
 import useSession from '@/hooks/useSession';
+import useSourcePrompt from '@/hooks/useSourcePrompt';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { pickPhotos } from '@/utils/file-helper';
 import { TimeHelper } from '@/utils/time-helper';
@@ -21,10 +22,11 @@ export default function EditProfileScreen() {
 	const { themeStyle, theme } = useThemeStyle(styles);
 	const { profile } = useSession();
 	const form = useProfileForm(profile);
+	const prompt = useSourcePrompt();
 	const hasPhoto = profile?.picture_id != null && !form.removePicture;
 
 	const choosePicture = async () => {
-		const [picked] = await pickPhotos(false);
+		const [picked] = await pickPhotos(prompt.ask, false);
 		if (picked) form.stagePicture(picked);
 	};
 
@@ -159,6 +161,7 @@ export default function EditProfileScreen() {
 					value={profile?.last_login_at ? TimeHelper.formatDate(profile.last_login_at) : 'Never'}
 				/>
 			</ListGroup>
+			{prompt.sheet}
 		</Container>
 	);
 }

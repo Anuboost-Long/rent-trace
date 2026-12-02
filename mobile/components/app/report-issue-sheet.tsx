@@ -9,6 +9,7 @@ import AttachmentField from '@/components/input/attachment-field';
 import LabelInput from '@/components/input/label-input';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
+import useSourcePrompt from '@/hooks/useSourcePrompt';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
 import { PickedFile, pickPhotos } from '@/utils/file-helper';
@@ -34,6 +35,7 @@ export default function ReportIssueSheet({
 	onClose,
 	onDone
 }: Readonly<ReportIssueSheetProp>) {
+	const prompt = useSourcePrompt();
 	const { themeStyle } = useThemeStyle(styles);
 	const [title, setTitle] = useState('');
 	const [description, setDescription] = useState('');
@@ -133,10 +135,11 @@ export default function ReportIssueSheet({
 				photos
 				files={photos}
 				addLabel="Add photos"
-				onAdd={async () => setPhotos([...photos, ...(await pickPhotos())])}
+				onAdd={async () => setPhotos([...photos, ...(await pickPhotos(prompt.ask))])}
 				onRemove={(index) => setPhotos(photos.filter((_, position) => position !== index))}
 				helperText="JPEG or PNG, up to 10 MB each."
 			/>
+			{prompt.sheet}
 		</BottomSheet>
 	);
 }

@@ -2,7 +2,7 @@
 
 ## Status — 2 December 2026
 
-Built. Typecheck, lint and the mobile tests pass. **Not exercised:** the action sheet and each source on a phone, the camera permission prompt and its denied message, and picking from inside a sheet (the paper form, report a repair).
+Built. Typecheck, lint and the mobile tests pass. **Not exercised:** the source sheet and each source on a phone, the camera permission prompt and its denied message, and picking from inside a sheet (the paper form, report a repair).
 
 ## Goal
 
@@ -10,7 +10,8 @@ Anywhere a person adds a photo or a paper, they choose where it comes from, as i
 
 ## How it works
 
-- **Choose a source.** Tapping an add button opens the phone's own action sheet: **Take a photo**, **Choose from your photos**, and for papers also **Choose a file** (PDF, JPEG or PNG, up to 10 MB). Cancel closes it. On Android it is a three-button dialog; on the web it goes straight to the library or file picker. It is the native sheet, not an app sheet, so it opens at once and also works over a sheet that is already open.
+- **Choose a source.** Tapping an add button opens the app's own bottom sheet: **Take a photo**, **Choose from your photos**, and for papers also **Choose a file** (PDF, JPEG or PNG, up to 10 MB). Swiping it down or tapping outside closes it with no change. On the web it goes straight to the library or file picker.
+- **Where the sheet lives.** React Native opens a modal from the screen's root, so a sheet created at the app root cannot appear on top of another open sheet (the paper form, report a repair). The prompt is therefore a hook, `useSourcePrompt`, and each screen or sheet that picks files renders its `sheet` inside its own tree. Pickers wait about a third of a second for the prompt to close before opening.
 - **Where it applies.** Papers (tenant upload, landlord publish, new versions, repair receipts) offer all three. Repair and condition photos, property and unit photos, and the profile photo offer the camera and the photo library.
 - **Camera.** The first use asks for permission. If it was refused, an alert says to allow the camera in Settings. Camera photos are saved at 70% quality; library photos at 85%.
 - **Profile photo is fast to open.** It no longer uses the built-in crop (`allowsEditing`), which makes iOS use the old picker that is slow to appear; the avatar is cropped to a circle on screen.
@@ -19,7 +20,7 @@ Anywhere a person adds a photo or a paper, they choose where it comes from, as i
 
 ## Source locations
 
-- `mobile/utils/file-helper.ts` (`pickPaper`, `pickPhotos`, the action sheet and the three sources)
+- `mobile/hooks/useSourcePrompt.tsx` (the sheet), `mobile/utils/file-helper.ts` (`pickPaper`, `pickPhotos` and the three sources)
 - `mobile/app/(main)/edit-profile.tsx`, `mobile/hooks/useProfileForm.ts`, `mobile/app.json`
 
 ## Not done

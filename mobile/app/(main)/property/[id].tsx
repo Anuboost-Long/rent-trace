@@ -50,6 +50,7 @@ import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import usePermission from '@/hooks/usePermission';
 import { coverOf } from '@/hooks/usePropertyCover';
+import useSourcePrompt from '@/hooks/useSourcePrompt';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { pickPaper, pickPhotos } from '@/utils/file-helper';
@@ -89,6 +90,7 @@ const HERO_HEIGHT = 300;
 const GAP = 8;
 
 export default function PropertyDetailScreen() {
+	const prompt = useSourcePrompt();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const propertyId = Number(id);
 	const { themeStyle } = useThemeStyle(styles);
@@ -170,7 +172,9 @@ export default function PropertyDetailScreen() {
 
 	const upload = async (kind: 'PHOTO' | 'DOCUMENT') => {
 		const picked =
-			kind === 'PHOTO' ? await pickPhotos() : [await pickPaper()].filter((file) => file !== null);
+			kind === 'PHOTO'
+				? await pickPhotos(prompt.ask)
+				: [await pickPaper(prompt.ask)].filter((file) => file !== null);
 		const unitId = target === 'property' ? null : Number(target);
 		for (const file of picked) {
 			if (!(await run(handleUploadPropertyFile(propertyId, unitId, file, kind)))) break;
@@ -579,6 +583,7 @@ export default function PropertyDetailScreen() {
 					onClose={() => setOpenFile(null)}
 				/>
 			) : null}
+			{prompt.sheet}
 		</Container>
 	);
 }

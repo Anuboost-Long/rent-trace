@@ -46,6 +46,7 @@ import {
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useSession from '@/hooks/useSession';
+import useSourcePrompt from '@/hooks/useSourcePrompt';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { ErrorMessage } from '@/utils/error-message-helper';
 import { pickPhotos } from '@/utils/file-helper';
@@ -67,6 +68,7 @@ export default function IssueDetailScreen() {
 	const { detail, missing, error: loadError } = useAtomValue(IssueAtom);
 	const issue = detail?.id === issueId ? detail : null;
 	const [error, setError] = useState('');
+	const prompt = useSourcePrompt();
 	const [refreshing, setRefreshing] = useState(false);
 	const [closing, setClosing] = useState(false);
 	const [outcome, setOutcome] = useState<ClosureOutcome>('FIXED');
@@ -165,7 +167,7 @@ export default function IssueDetailScreen() {
 	};
 
 	const addPhotos = async () => {
-		const picked = await pickPhotos();
+		const picked = await pickPhotos(prompt.ask);
 		if (picked.length > 0) await run(handleAddIssuePhotos(issue.id, picked));
 	};
 
@@ -400,6 +402,7 @@ export default function IssueDetailScreen() {
 					onClose={() => setViewing(null)}
 				/>
 			) : null}
+			{prompt.sheet}
 		</Container>
 	);
 }

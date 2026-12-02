@@ -5,6 +5,7 @@ import Button from '@/components/button/button';
 import Banner from '@/components/common/banner';
 import AttachmentField from '@/components/input/attachment-field';
 import LabelInput from '@/components/input/label-input';
+import useSourcePrompt from '@/hooks/useSourcePrompt';
 import { ErrorMessage, FieldErrors } from '@/utils/error-message-helper';
 import { PickedFile, pickPhotos } from '@/utils/file-helper';
 import { FormValidation } from '@/utils/form-validation-helper';
@@ -18,6 +19,7 @@ export default function ReportConditionSheet({
 	tenancyId,
 	onClose
 }: Readonly<ReportConditionSheetProp>) {
+	const prompt = useSourcePrompt();
 	const [title, setTitle] = useState('');
 	const [description, setDescription] = useState('');
 	const [seen, setSeen] = useState(today());
@@ -87,10 +89,11 @@ export default function ReportConditionSheet({
 				photos
 				files={photos}
 				addLabel="Add photos"
-				onAdd={async () => setPhotos([...photos, ...(await pickPhotos())])}
+				onAdd={async () => setPhotos([...photos, ...(await pickPhotos(prompt.ask))])}
 				onRemove={(index) => setPhotos(photos.filter((_, position) => position !== index))}
 				helperText="JPEG or PNG, up to 10 MB each. Your landlord reviews the report."
 			/>
+			{prompt.sheet}
 		</BottomSheet>
 	);
 }
