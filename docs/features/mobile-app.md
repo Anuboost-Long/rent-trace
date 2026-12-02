@@ -65,8 +65,7 @@ Browsing rentals needs no account. The checklist of what the web app does is
   `options.title`; with `headerTransparent` it floats a round back button over a photo, as on the listing), `tab-header.tsx` for Tenancy,
   Records and Me (large title from `options.headerTitle`, bell on the right), and `explore-header.tsx` for the home screen (the RentTrace
   logo, a Log in button for guests, the bell, then the large title). A screen only renders its content.
-- **Transitions match the navigation:** switching tabs cross-fades, pushed screens slide in from the side, and log in and sign up slide up as a
-  modal (`constants/transition.ts`). Bottom sheets slide up too.
+- **No screen transitions (2 December 2026):** tabs and pushed screens change instantly (`mobile/constants/transition.ts` sets `animation: 'none'`). The slide and fade transitions were removed because navigation sometimes showed a blank screen. Swipe-back still works. Sheets and dialogs keep their own fade.
 
 ### Design system
 

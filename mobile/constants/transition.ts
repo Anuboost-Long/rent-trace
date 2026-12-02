@@ -1,9 +1,8 @@
-/** Each kind of navigation moves the way people expect it to: tabs cross-fade, pushed screens slide in from the side, modals slide up. */
+/** No animation between screens: the slide and fade transitions sometimes left a blank screen while navigating. */
 export const TabTransition = {
-	animation: 'fade',
-	animationDuration: 220
+	animation: 'none'
 } as const;
 
 export const PushTransition = {
-	animation: 'slide_from_right'
+	animation: 'none'
 } as const;
