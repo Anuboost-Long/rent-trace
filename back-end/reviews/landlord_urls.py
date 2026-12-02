@@ -26,6 +26,11 @@ urlpatterns = [
         name="landlord-condition-evidence-escalate",
     ),
     path(
+        "<int:request_id>/answer-admin/",
+        views.AnswerAdminQuestionView.as_view(),
+        name="landlord-condition-evidence-answer-admin",
+    ),
+    path(
         "<int:request_id>/reject/",
         views.RejectEvidenceView.as_view(),
         name="landlord-condition-evidence-reject",

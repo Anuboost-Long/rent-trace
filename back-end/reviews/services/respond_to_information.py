@@ -9,6 +9,7 @@ from properties.services.shared.queries import current_owner_users
 from reviews.models import ReviewStatus, ReviewSubmission, ReviewSubmissionFile
 from reviews.services.shared import notices
 from reviews.services.shared.acting import author_acted_for
+from reviews.services.shared.admin_questions import return_to_admin, waiting_case
 from reviews.services.shared.decisions import move, require_awaiting_reply
 from reviews.services.shared.history import record_transition
 from reviews.services.shared.scope import find_evidence_I_wrote, reloaded
@@ -45,19 +46,19 @@ def respond_to_information(*, user, request_id, message, changes, as_admin=False
         ReviewSubmissionFile.objects.create(submission=submission, file=link.file, created_by=user)
     request.current_submission = submission
     request.submitted_at = now
-    move(request, ReviewStatus.PENDING_REVIEW, user)
-    record_transition(
-        request,
-        ReviewStatus.PENDING_REVIEW,
-        "RESPOND",
-        user,
-        message,
-        from_status=ReviewStatus.NEEDS_INFORMATION,
-        submission=submission,
-        on_behalf_of=on_behalf_of,
-    )
-    place = note.property_unit.property
-    notices.information_provided(request, user, current_owner_users(place), version.title, message)
+    case = waiting_case(request)
+    if case is None:
+        _answer_the_landlord(request, user, message, submission, on_behalf_of, note, version)
+    else:
+        return_to_admin(
+            request,
+            case,
+            user,
+            message,
+            version.title,
+            submission=submission,
+            on_behalf_of=on_behalf_of,
+        )
     return reloaded(request)
 
 
@@ -80,3 +81,19 @@ def _next_version(note, earlier, changes, user, now):
         created_by=user,
         correlation_id=uuid.uuid4(),
     )
+
+
+def _answer_the_landlord(request, user, message, submission, on_behalf_of, note, version):
+    move(request, ReviewStatus.PENDING_REVIEW, user)
+    record_transition(
+        request,
+        ReviewStatus.PENDING_REVIEW,
+        "RESPOND",
+        user,
+        message,
+        from_status=ReviewStatus.NEEDS_INFORMATION,
+        submission=submission,
+        on_behalf_of=on_behalf_of,
+    )
+    place = note.property_unit.property
+    notices.information_provided(request, user, current_owner_users(place), version.title, message)

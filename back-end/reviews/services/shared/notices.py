@@ -66,11 +66,11 @@ def decided(report, owners, title, outcome, reason):
     )
 
 
-def information_requested(request, title, reason):
+def information_requested(request, title, reason, asker="Your landlord"):
     notify(
         [request.requested_by],
         kind=Kind.CONDITION_EVIDENCE_INFO_REQUESTED,
-        title="Your landlord asked for more information",
+        title=f"{asker} asked for more information",
         body=f"About: {title}. They asked: {reason}",
         subject_id=_tenancy_id(request),
     )
@@ -83,6 +83,26 @@ def information_provided(request, author, owners, title, message):
         title="A tenant answered your question",
         body=f"{_name(author)} replied about: {title}. {message}",
         subject_id=_tenancy_id(request),
+    )
+
+
+def admin_question_for_owners(report, owners, title, reason):
+    notify(
+        owners,
+        kind=Kind.CONDITION_EVIDENCE_INFO_REQUESTED,
+        title="An admin asked for more information",
+        body=f"About a tenant's report: {title}. They asked: {reason}",
+        subject_id=_tenancy_id(report),
+    )
+
+
+def information_provided_to_admins(case, admins, author, title, message):
+    notify(
+        admins,
+        kind=Kind.REVIEW_CASE_ESCALATED,
+        title="A tenant answered an admin's question",
+        body=f"{_name(author)} replied about: {title}. {message}",
+        subject_id=case.pk,
     )
 
 
