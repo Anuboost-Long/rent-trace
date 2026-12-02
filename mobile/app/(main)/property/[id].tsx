@@ -23,6 +23,7 @@ import ListRow from '@/components/common/list-row';
 import RemoteImage from '@/components/common/remote-image';
 import SectionTitle from '@/components/common/section-title';
 import StatusPill from '@/components/common/status-pill';
+import { Success } from '@/components/common/success-dialog';
 import TabSwitcher, { TabItem } from '@/components/common/tab-switcher';
 import ChipField from '@/components/input/chip-field';
 import PropertyFileSheet from '@/components/landlord/property-file-sheet';
@@ -176,8 +177,18 @@ export default function PropertyDetailScreen() {
 				? await pickPhotos(prompt.ask)
 				: [await pickPaper(prompt.ask)].filter((file) => file !== null);
 		const unitId = target === 'property' ? null : Number(target);
+		let added = 0;
 		for (const file of picked) {
 			if (!(await run(handleUploadPropertyFile(propertyId, unitId, file, kind)))) break;
+			added += 1;
+		}
+		if (added > 0 && added === picked.length) {
+			Success.show(
+				added === 1 ? 'File added' : 'Files added',
+				added === 1
+					? 'Your file was added successfully.'
+					: `Your ${added} files were added successfully.`
+			);
 		}
 	};
 

@@ -59,18 +59,6 @@ const RULES: [Method, RegExp, string, string][] = [
 	],
 	[
 		'POST',
-		new RegExp(`tenant/tenancies/${ID}/condition-evidence/$`),
-		'Condition reported',
-		'Your report was sent to your landlord.'
-	],
-	[
-		'POST',
-		new RegExp(`tenant/tenancies/${ID}/condition-evidence/${ID}/photos/$`),
-		'Photo added',
-		'Your photo was added to the report.'
-	],
-	[
-		'POST',
 		new RegExp(`tenant/tenancies/${ID}/condition-evidence/${ID}/respond/$`),
 		'Reply sent',
 		'Your reply was sent to your landlord.'
@@ -136,9 +124,7 @@ const RULES: [Method, RegExp, string, string][] = [
 		'An admin will look at this paper and decide.'
 	],
 
-	['POST', /maintenance\/$/, 'Repair reported', 'Your repair was reported to the landlord.'],
 	['DELETE', /maintenance\/[^/]+\/$/, 'Repair removed', 'The repair was removed.'],
-	['POST', /maintenance\/[^/]+\/photos\/$/, 'Photo added', 'Your photo was added to the repair.'],
 	[
 		'POST',
 		/maintenance\/[^/]+\/closure\/$/,
@@ -206,12 +192,6 @@ const RULES: [Method, RegExp, string, string][] = [
 		/landlord\/properties\/[^/]+\/units\/[^/]+\/occupancy\/$/,
 		'Occupancy updated',
 		'The unit status was updated successfully.'
-	],
-	[
-		'POST',
-		/landlord\/properties\/[^/]+\/(units\/[^/]+\/)?files\/$/,
-		'File added',
-		'Your file was added successfully.'
 	],
 	[
 		'PATCH',

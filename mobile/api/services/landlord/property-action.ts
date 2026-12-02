@@ -102,7 +102,8 @@ export const handleUploadPropertyFile = async (
 				: EndPoints.landlord_property_files(id),
 			method: 'POST',
 			data,
-			header: multipartHeader
+			header: multipartHeader,
+			quiet: true
 		})
 	);
 };

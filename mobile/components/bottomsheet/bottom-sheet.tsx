@@ -4,7 +4,7 @@ import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
 import { X } from 'phosphor-react-native';
-import { ReactNode } from 'react';
+import { ReactNode, useEffect } from 'react';
 import {
 	KeyboardAvoidingView,
 	Modal,
@@ -23,6 +23,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+
+import { registerOpenSheet } from './open-sheets';
 
 type BottomSheetProp = {
 	visible: boolean;
@@ -47,6 +49,8 @@ export default function BottomSheet({
 	const { themeStyle, theme } = useThemeStyle(styles);
 	const translateY = useSharedValue(Dimension.ScreenHeight);
 	const dragStartY = useSharedValue(0);
+
+	useEffect(() => (visible ? registerOpenSheet() : undefined), [visible]);
 
 	const open = () => {
 		translateY.value = withTiming(0, {

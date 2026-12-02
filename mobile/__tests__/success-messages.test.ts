@@ -11,7 +11,7 @@ describe('successTextFor', () => {
 			'Tenancy ended'
 		);
 		expect(successTextFor('POST', EndPoints.landlord_documents)?.title).toBe('Paper published');
-		expect(successTextFor('POST', EndPoints.maintenance_list)?.title).toBe('Repair reported');
+		expect(successTextFor('POST', EndPoints.maintenance_list)).toBeNull();
 		expect(successTextFor('DELETE', EndPoints.landlord_provider(3))?.title).toBe(
 			'Tradesperson removed'
 		);

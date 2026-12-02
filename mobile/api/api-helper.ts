@@ -75,13 +75,10 @@ const refreshTokens = () => {
 	return refreshing;
 };
 
-const POPUP_DELAY_MS = 350;
-
-/** Waits for a closing sheet to finish, so the popup is never shown over it. */
 const announceSuccess = ({ method = 'GET', url, quiet }: Config) => {
 	if (method === 'GET' || quiet) return;
 	const text = successTextFor(method, url);
-	if (text) setTimeout(() => Success.show(text.title, text.message), POPUP_DELAY_MS);
+	if (text) Success.show(text.title, text.message);
 };
 
 const send = async ({ url, params, data, method = 'GET', header, authorized = true }: Config) => {
