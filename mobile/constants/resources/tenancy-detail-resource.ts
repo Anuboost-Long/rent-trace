@@ -28,6 +28,12 @@ export const TermChangeStatusLabel: Record<string, string> = {
 
 type Labelled = { label: string; tone: PillTone };
 
+/** What the tenant sees; a question from an admin on an escalated report reads differently. */
+export const evidenceStatusFor = (report: { status: string; escalated_at: string | null }) =>
+	report.status === 'NEEDS_INFORMATION' && report.escalated_at
+		? { label: 'An admin asked for more', tone: 'warning' as const }
+		: (EvidenceStatus[report.status] ?? EvidenceStatus.PENDING_REVIEW);
+
 export const EvidenceStatus: Record<string, Labelled> = {
 	PENDING_REVIEW: { label: 'Waiting for your landlord', tone: 'warning' },
 	NEEDS_INFORMATION: { label: 'Your landlord asked for more', tone: 'warning' },

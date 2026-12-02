@@ -71,6 +71,15 @@ export const handleRejectEvidence = (id: number, reason: string) =>
 	step(id, 'reject', { idempotency_key: Uuid.make(), reason });
 export const handleAskForInformation = (id: number, reason: string) =>
 	step(id, 'request-information', { idempotency_key: Uuid.make(), reason });
+export const handleAnswerAdminQuestion = async (id: number, message: string) => {
+	const result = await ApiService({
+		url: EndPoints.landlord_evidence_answer_admin(id),
+		method: 'POST',
+		data: { message }
+	});
+	return isException(result) ? result : null;
+};
+
 export const handleEscalateLandlordEvidence = (id: number, reason: string) =>
 	step(id, 'escalate', { reason });
 
@@ -111,6 +120,11 @@ export const handleDeleteCondition = async (id: number) => {
 	});
 	return isException(result) ? result : null;
 };
+
+export const landlordStatusFor = (report: { status: string; escalated_at: string | null }) =>
+	report.status === 'NEEDS_INFORMATION' && report.escalated_at
+		? { label: 'An admin asked for more', tone: 'warning' as const }
+		: (landlordEvidenceStatus[report.status] ?? landlordEvidenceStatus.PENDING_REVIEW);
 
 export const landlordEvidenceStatus: Record<
 	string,

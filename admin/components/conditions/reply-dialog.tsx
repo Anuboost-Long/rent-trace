@@ -35,7 +35,7 @@ export default function ReplyDialog({
     <ConfirmDialog
       open
       title={`Reply about ${report.title}`}
-      message={report.information_request ?? "Your landlord asked for more."}
+      message={report.information_request ?? "More information was asked for."}
       confirmLabel="Send reply"
       pending={pending}
       confirmDisabled={message.trim() === ""}

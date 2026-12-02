@@ -102,6 +102,8 @@ export const EndPoints = {
     unit: byEndpoint("landlord/condition-evidence/"),
     answer: (id: number, action: "approve" | "reject") =>
       byEndpoint(`landlord/condition-evidence/${id}/${action}/`),
+    answer_admin: (id: number) =>
+      byEndpoint(`landlord/condition-evidence/${id}/answer-admin/`),
     escalate_mine: (tenancyId: number | string, id: number) =>
       byEndpoint(
         `tenant/tenancies/${tenancyId}/condition-evidence/${id}/escalate/`,
@@ -216,8 +218,10 @@ export const EndPoints = {
   },
   reviewCases: {
     list: byEndpoint("admin/review-cases/"),
-    decide: (id: number, action: "approve" | "reject") =>
-      byEndpoint(`admin/review-cases/${id}/${action}/`),
+    decide: (
+      id: number,
+      action: "approve" | "reject" | "request-information",
+    ) => byEndpoint(`admin/review-cases/${id}/${action}/`),
   },
   maintenance: {
     list: byEndpoint("maintenance/"),

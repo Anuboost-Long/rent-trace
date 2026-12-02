@@ -23,6 +23,7 @@ export const evidenceLabel = (
       if (admin) return "Waiting for the landlord";
       return tenant ? "Waiting for your landlord" : "Waiting for you";
     case "NEEDS_INFORMATION":
+      if (report.escalated_at) return "An admin asked for more information";
       return tenant
         ? "Your landlord asked for more"
         : "Waiting for the tenant's reply";

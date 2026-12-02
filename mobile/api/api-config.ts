@@ -129,6 +129,8 @@ export const EndPoints = {
 		id: number,
 		action: 'approve' | 'reject' | 'request-information' | 'escalate'
 	) => byEndpoint(`landlord/condition-evidence/${id}/${action}/`),
+	landlord_evidence_answer_admin: (id: number) =>
+		byEndpoint(`landlord/condition-evidence/${id}/answer-admin/`),
 	landlord_evidence_photo: (fileId: number) =>
 		`${BaseUrl}/landlord/condition-evidence/photos/${fileId}/`,
 	landlord_corrections: byEndpoint('landlord/condition-corrections/'),

@@ -434,3 +434,14 @@ Back end done (10 tests in `test_super_admin_requests.py`); the buttons are buil
   its requester (tenant or landlord). Actor is the admin, `on_behalf_of` is the requester.
 - Same rules as the party endpoints: one waiting request per record (400), only what that party could ask for.
   A regular admin gets 403. Asking for a tenant is not covered.
+
+## Admin asks for more information on an escalated report — 2 December 2026
+
+Built for escalated **condition reports**; back end tests pass (reviews suite), admin, web and mobile typecheck and lint pass. **Not yet walked through in a browser or on a device. Papers (document cases) are not done**: they have their own admin queue and need the same step.
+
+- **Admin:** on a case in **Review cases**, **Ask for more information** sits beside Approve and Reject. The admin writes a question (required). `POST /api/admin/review-cases/<id>/request-information/` with `reason` and `idempotency_key` (`reviews.admin_review`). The case and its report both move to `NEEDS_INFORMATION`; the case leaves the **Waiting for you** list and shows under **Waiting for a reply** (`?status=NEEDS_INFORMATION`).
+- **Both sides are asked.** The tenant who wrote the report is told ("An admin asked for more information"), and so is the landlord of the property (same notification kind, `CONDITION_EVIDENCE_INFO_REQUESTED`).
+- **Either side can reply.** The tenant uses the existing **Reply** (it can also correct the title, text and photos, which makes a new revision). The landlord uses **Reply to the admin** (`POST /api/landlord/condition-evidence/<id>/answer-admin/`, `{message}`, permission `reviews.escalate`); it adds only a message. The first reply from either side returns the case to **Waiting for you** and tells the admins who can decide; the admin can then decide or ask again. A reply is refused (400) when no admin question is waiting.
+- **The conversation** (questions and answers, with names, oldest first) appears on the admin case (`information_thread`), and on the tenant's and landlord's report, so everyone sees the same thread.
+- **Labels:** a question from an admin reads "An admin asked for more information" (web) or "An admin asked for more" (mobile), not "Your landlord asked for more".
+- Source: `back-end/reviews/services/request_case_information.py`, `answer_admin_question.py`, `shared/admin_questions.py`, `respond_to_information.py` (routes a reply back to the admin when an admin asked), `admin_views.py`, `landlord_views.py`; admin `components/reviews/review-case-item.tsx`, `components/conditions/answer-admin-dialog.tsx`; mobile `components/landlord/evidence-review.tsx`, `constants/resources/tenancy-detail-resource.ts`.

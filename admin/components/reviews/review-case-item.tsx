@@ -9,10 +9,11 @@ import useCaseActions from "@/hooks/form/useCaseActions";
 import type { ReviewCase } from "@/types/evidence/models";
 import { useState } from "react";
 
-type Decision = "approve" | "reject";
+type Decision = "approve" | "reject" | "request-information";
 
 const OUTCOME: Record<ReviewCase["status"], string> = {
   PENDING_REVIEW: "Waiting for a decision",
+  NEEDS_INFORMATION: "Waiting for the tenant or landlord to reply",
   APPROVED: "Approved",
   REJECTED: "Rejected",
 };
@@ -32,6 +33,12 @@ const DIALOG: Record<
     message:
       "The record stays as it was. The tenant and landlord are told, with your reason.",
     confirm: "Reject report",
+  },
+  "request-information": {
+    title: "Ask for more information?",
+    message:
+      "The tenant and the landlord are both asked, and either can reply. The case comes back to your waiting list when someone does.",
+    confirm: "Send question",
   },
 };
 
@@ -69,6 +76,14 @@ export default function ReviewCaseItem({
                   onClick={() => setDeciding("reject")}
                 >
                   Reject
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  disabled={pending}
+                  onClick={() => setDeciding("request-information")}
+                >
+                  Ask for more information
                 </Button>
               </div>
             )}
@@ -112,6 +127,21 @@ export default function ReviewCaseItem({
             </div>
           )}
         </dl>
+        {item.information_thread.length > 0 && (
+          <ul className="mt-3 space-y-2 border-t border-default pt-3 text-body-sm">
+            {item.information_thread.map((message) => (
+              <li key={`${message.at}-${message.kind}`}>
+                <span className="font-medium">
+                  {message.kind === "QUESTION"
+                    ? `${message.by} asked`
+                    : `${message.by} replied`}
+                  :{" "}
+                </span>
+                <span className="whitespace-pre-line">{message.text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <p className="mt-2 text-caption text-fg-tertiary">
           {OUTCOME[item.status]}
         </p>
@@ -132,7 +162,9 @@ export default function ReviewCaseItem({
           onCancel={close}
         >
           <TextArea
-            label="Reason"
+            label={
+              deciding === "request-information" ? "Your question" : "Reason"
+            }
             name="reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}

@@ -66,6 +66,22 @@ export const handleSubmitEvidence = async (
   }
 };
 
+export const handleAnswerAdminQuestion = async (
+  id: number,
+  message: string,
+) => {
+  try {
+    const data = await ApiServiceServer<ConditionEvidence>({
+      url: EndPoints.evidence.answer_admin(id),
+      method: "POST",
+      data: { message },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleWithdrawEvidence = async (
   tenancyId: number,
   id: number,
@@ -144,7 +160,7 @@ export const handleGetReviewCases = async (params: {
 
 export const handleDecideCase = async (
   id: number,
-  action: "approve" | "reject",
+  action: "approve" | "reject" | "request-information",
   idempotencyKey: string,
   reason: string,
 ) => {

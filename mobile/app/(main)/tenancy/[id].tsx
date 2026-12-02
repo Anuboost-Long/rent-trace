@@ -31,7 +31,7 @@ import { Dimension, Radius, Space } from '@/constants/dimension';
 import { Permission } from '@/constants/permissions';
 import { UnitTypeLabel } from '@/constants/resources/listing-resource';
 import {
-	EvidenceStatus,
+	evidenceStatusFor,
 	RequestStatus,
 	TermChangeStatusLabel,
 	changedTerms
@@ -436,8 +436,7 @@ export default function TenancyDetailScreen() {
 										) : (
 											<ListGroup>
 												{extras.reported.map((report) => {
-													const status =
-														EvidenceStatus[report.status] ?? EvidenceStatus.PENDING_REVIEW;
+													const status = evidenceStatusFor(report);
 													return (
 														<ListRow
 															key={report.id}

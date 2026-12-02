@@ -10,7 +10,8 @@ import ReviewCaseItem from "./review-case-item";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const FILTERS = [
-  { label: "Waiting", status: undefined },
+  { label: "Waiting for you", status: undefined },
+  { label: "Waiting for a reply", status: "NEEDS_INFORMATION" },
   { label: "Approved", status: "APPROVED" },
   { label: "Rejected", status: "REJECTED" },
 ] as const;

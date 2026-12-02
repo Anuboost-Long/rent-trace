@@ -4,13 +4,14 @@ import { EndPoints } from '@/api/api-config';
 import { isException } from '@/api/api-helper';
 import {
 	handleApproveEvidence,
+	handleAnswerAdminQuestion,
 	handleAskForInformation,
 	handleAskLandlordCorrection,
 	handleAskLandlordRemoval,
 	handleEscalateLandlordEvidence,
 	handleRejectEvidence,
 	handleWithdrawLandlordRequest,
-	landlordEvidenceStatus
+	landlordStatusFor
 } from '@/api/services/landlord/review-action';
 import PhotoViewer from '@/components/app/photo-viewer';
 import RequestSheet from '@/components/app/request-sheet';
@@ -35,7 +36,7 @@ import { TimeHelper } from '@/utils/time-helper';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-type Mode = 'detail' | 'reject' | 'ask' | 'escalate' | 'correction' | 'removal';
+type Mode = 'detail' | 'reject' | 'ask' | 'answer' | 'escalate' | 'correction' | 'removal';
 
 type EvidenceReviewProp = {
 	reports: LandlordEvidence[];
@@ -98,8 +99,7 @@ export default function EvidenceReview({
 			) : (
 				<ListGroup title={title}>
 					{reports.map((item) => {
-						const status =
-							landlordEvidenceStatus[item.status] ?? landlordEvidenceStatus.PENDING_REVIEW;
+						const status = landlordStatusFor(item);
 						return (
 							<ListRow
 								key={item.id}
@@ -254,6 +254,26 @@ export default function EvidenceReview({
 					onClose={close}
 				/>
 			) : null}
+			{report && mode === 'answer' ? (
+				<RequestSheet
+					title="Reply to the admin"
+					intro={report.information_request ?? 'An admin asked for more information.'}
+					submitLabel="Send reply"
+					fields={[
+						{
+							key: 'message',
+							label: 'Your reply',
+							missing: 'Write your reply.'
+						}
+					]}
+					onSubmit={async (values) => {
+						const result = await handleAnswerAdminQuestion(report.id, values.message);
+						if (!result) await onChanged();
+						return result;
+					}}
+					onClose={close}
+				/>
+			) : null}
 			{report && mode === 'escalate' ? (
 				<RequestSheet
 					title="Ask an admin to decide"
@@ -327,6 +347,11 @@ export default function EvidenceReview({
 									</>
 								)
 							) : null}
+							{report.status === 'NEEDS_INFORMATION' &&
+							report.escalated_at !== null &&
+							can(Permission.ReviewEscalate) ? (
+								<Button label="Reply to the admin" onPress={() => setMode('answer')} />
+							) : null}
 							{canEscalate(report) && can(Permission.ReviewEscalate) ? (
 								<Button
 									label="Ask an admin to decide"
@@ -338,9 +363,7 @@ export default function EvidenceReview({
 					}
 				>
 					<View style={themeStyle.head}>
-						<StatusPill
-							{...(landlordEvidenceStatus[report.status] ?? landlordEvidenceStatus.PENDING_REVIEW)}
-						/>
+						<StatusPill {...landlordStatusFor(report)} />
 						<Text
 							style={themeStyle.note}
 						>{`${report.author} · ${TimeHelper.formatDate(report.observed_at)}`}</Text>

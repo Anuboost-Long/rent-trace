@@ -160,3 +160,25 @@ class RequestCaseInformationTests(EvidenceApiTestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+    def test_the_admin_sees_the_questions_and_the_answers_from_both_sides(self):
+        evidence, case = self.escalated()
+        self.sign_in_as_admin(email="admin@example.com")
+        self.admin_asks(case, reason="Was it damp before?")
+        self.respond(evidence, message="No, it started in June.")
+        self.sign_in_as_admin(email="second.admin@example.com")
+        self.admin_asks(case, reason="Any photos from before?")
+        self.answer_as_landlord(evidence, message="None that I can find.")
+        self.sign_in_as_admin(email="third.admin@example.com")
+
+        listed = self.client.get(ADMIN_URL).data["results"][0]
+
+        self.assertEqual(
+            [(row["kind"], row["text"]) for row in listed["information_thread"]],
+            [
+                ("QUESTION", "Was it damp before?"),
+                ("REPLY", "No, it started in June."),
+                ("QUESTION", "Any photos from before?"),
+                ("REPLY", "None that I can find."),
+            ],
+        )

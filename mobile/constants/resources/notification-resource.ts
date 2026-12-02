@@ -57,6 +57,7 @@ const LANDLORD: Record<string, Destination> = {
 	CONDITION_EVIDENCE_SUBMITTED: landlordTenancy,
 	REVIEW_CASE_DECIDED: landlordTenancy,
 	CONDITION_EVIDENCE_INFO_PROVIDED: landlordTenancy,
+	CONDITION_EVIDENCE_INFO_REQUESTED: landlordTenancy,
 	CONDITION_CORRECTION_DECIDED: landlordTenancy,
 	DATA_REMOVAL_DECIDED: landlordTenancy,
 	DOCUMENT_ADDED: landlordTenancy,

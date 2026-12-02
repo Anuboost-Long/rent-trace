@@ -13,7 +13,7 @@ import StatusPill from '@/components/common/status-pill';
 import RecordsSummary from '@/components/records/records-summary';
 import { Radius } from '@/constants/dimension';
 import { Permission } from '@/constants/permissions';
-import { EvidenceStatus } from '@/constants/resources/tenancy-detail-resource';
+import { evidenceStatusFor } from '@/constants/resources/tenancy-detail-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import usePermission from '@/hooks/usePermission';
@@ -117,7 +117,7 @@ export default function ConditionSection({
 					/>
 				) : (
 					reported.map((report) => {
-						const status = EvidenceStatus[report.status] ?? EvidenceStatus.PENDING_REVIEW;
+						const status = evidenceStatusFor(report);
 						const extraPhotos = report.photos.length - THUMBS_SHOWN;
 						return (
 							<Touchable

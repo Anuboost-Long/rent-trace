@@ -15,7 +15,7 @@ import ListGroup from '@/components/common/list-group';
 import ListRow from '@/components/common/list-row';
 import RemoteImage from '@/components/common/remote-image';
 import StatusPill from '@/components/common/status-pill';
-import { EvidenceStatus } from '@/constants/resources/tenancy-detail-resource';
+import { evidenceStatusFor } from '@/constants/resources/tenancy-detail-resource';
 import { Type } from '@/constants/typography';
 import { ThemeColors } from '@/core/theme/theme-types';
 import useThemeStyle from '@/hooks/useThemeStyle';
@@ -51,7 +51,7 @@ export default function EvidenceSheet({
 	const { themeStyle } = useThemeStyle(styles);
 	const [mode, setMode] = useState<Mode>('detail');
 	const [viewing, setViewing] = useState<number | null>(null);
-	const status = EvidenceStatus[report.status] ?? EvidenceStatus.PENDING_REVIEW;
+	const status = evidenceStatusFor(report);
 	const photoUrl = (photoId: number) => EndPoints.evidence_photo(tenancyId, photoId);
 
 	const withdraw = () =>
