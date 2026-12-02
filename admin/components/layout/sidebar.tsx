@@ -5,6 +5,7 @@ import type { Me } from "@/types/auth/models";
 import clsx from "clsx";
 import { memo } from "react";
 
+import SidebarBell from "./sidebar-bell";
 import NavLink, { type SidebarTone } from "./nav-link";
 import SidebarProfile from "./sidebar-profile";
 
@@ -32,6 +33,7 @@ function SidebarContent({
   const isAdmin = tone === "admin";
   const scrolling = items.filter((item) => !item.pinned);
   const pinned = items.filter((item) => item.pinned);
+  const notifications = items.find((item) => item.showUnread);
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col gap-2 p-4 group-data-collapsed:p-3">
@@ -58,10 +60,12 @@ function SidebarContent({
             {headerAction}
           </div>
         )}
-        {collapseToggle && (
-          <div className="ml-auto flex shrink-0 group-data-collapsed:ml-0">
-            {collapseToggle}
-          </div>
+        {!headerAction && notifications && (
+          <SidebarBell
+            href={notifications.href}
+            tone={tone}
+            className="ml-auto group-data-collapsed:ml-0"
+          />
         )}
       </div>
       <nav
@@ -121,6 +125,7 @@ function SidebarContent({
         tone={tone}
         onSignOut={onSignOut}
         onNavigate={onNavigate}
+        collapseToggle={collapseToggle}
       />
     </div>
   );

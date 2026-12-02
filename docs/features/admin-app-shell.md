@@ -1,11 +1,12 @@
 # Admin app shell
 
-## Status — 1 December 2026 (responsive navigation)
+## Status — 1 December 2026 (sidebar bell and toggle)
 
-Admin and landlord pages use the drawer below 1024px and the sidebar on wider screens. The closed
-drawer is hidden from keyboard navigation. Below 640px the public and tenant header uses the
-RentTrace emblem, and the notification panel aligns to the header gutters. Opening a tenant tab
-from a direct link brings the active tab into view within the tab strip. Local sample screens fit at 320, 768 and 1440 pixels. Escape closed the admin drawer, and the tenant notification panel fit within the 320-pixel viewport. Direct-link tab scrolling remains unverified.
+Desktop sidebar: the header's collapse toggle is now a bell linking to Notifications with a
+small dot when there are unread notifications (the count shows only on the Notifications row). The collapse toggle is full size (32px) and floats over the top right edge of the account chip (not inside it); only the chip has a
+background. Collapsed, the toggle stacks above the avatar inside that same background. The
+Notifications row is back in the scrolling menu (no longer pinned). The phone drawer keeps its close
+button. Type-checked and linted; not seen in a browser.
 
 ## Status — 1 December 2026 (date picker overlay)
 

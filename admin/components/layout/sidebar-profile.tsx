@@ -14,6 +14,7 @@ type SidebarProfileProp = Readonly<{
   tone: SidebarTone;
   onSignOut: () => void;
   onNavigate?: () => void;
+  collapseToggle?: React.ReactNode;
 }>;
 
 export default function SidebarProfile({
@@ -21,6 +22,7 @@ export default function SidebarProfile({
   tone,
   onSignOut,
   onNavigate,
+  collapseToggle,
 }: SidebarProfileProp) {
   const isAdmin = tone === "admin";
   const [open, setOpen] = useState(false);
@@ -50,7 +52,23 @@ export default function SidebarProfile({
     "flex h-10 w-full items-center gap-2 rounded-lg px-3 text-body-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border";
 
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div
+      ref={rootRef}
+      className={clsx(
+        "relative shrink-0 rounded-xl",
+      )}
+    >
+      {collapseToggle && (
+        <div
+          className={clsx(
+            "absolute -top-9 right-0 z-10 rounded-lg",
+            "group-data-collapsed:static group-data-collapsed:flex group-data-collapsed:justify-center group-data-collapsed:bg-transparent group-data-collapsed:pt-1",
+            isAdmin ? "bg-admin" : "bg-background",
+          )}
+        >
+          {collapseToggle}
+        </div>
+      )}
       <div className="relative">
         {open && (
           <div
@@ -115,7 +133,7 @@ export default function SidebarProfile({
             userId={user.id}
             pictureId={user.picture_id}
             className={clsx(
-              "size-10 text-body-sm group-data-collapsed:size-9",
+              "size-10 text-body-sm group-data-collapsed:size-8",
               isAdmin && "bg-background text-fg-brand",
             )}
           />

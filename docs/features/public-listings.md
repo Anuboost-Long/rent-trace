@@ -77,7 +77,7 @@ Site, in the admin app's `(site)` route group:
 - `/properties/<id>` — detail with a photo gallery and an "Available units"
   list, each unit with its own rent and photos.
 - `/listing-photos/<listingId>/<fileId>` — a route handler that serves photos.
-- Header with an account menu, and a footer, on every site page.
+- Header with an account menu, and a footer, on every site page (the footer's links follow the viewer's audience; see [Tenant area](tenant-area.md)).
 
 ## Source locations
 
