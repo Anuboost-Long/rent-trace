@@ -1,3 +1,4 @@
+import { Success } from '@/components/common/success-dialog';
 import axios, { isAxiosError } from 'axios';
 
 import { ApiKey, EndPoints, UnauthorizedStatus } from './api-config';
@@ -5,6 +6,7 @@ import { handleActivityEnd, handleActivityStart } from './services/activity/acti
 import { handleClearPersistStorage, handleSetTokens } from './services/persist/action';
 import { PersistAtom } from './services/persist/jotai';
 import store from './store';
+import { successTextFor } from './success-messages';
 
 interface Config {
 	url: string;
@@ -14,6 +16,8 @@ interface Config {
 	header?: Record<string, string>;
 	unwrap?: boolean;
 	authorized?: boolean;
+	/** Skips the success popup for a call the person did not ask for. */
+	quiet?: boolean;
 }
 
 type ApiError = {
@@ -71,6 +75,15 @@ const refreshTokens = () => {
 	return refreshing;
 };
 
+const POPUP_DELAY_MS = 350;
+
+/** Waits for a closing sheet to finish, so the popup is never shown over it. */
+const announceSuccess = ({ method = 'GET', url, quiet }: Config) => {
+	if (method === 'GET' || quiet) return;
+	const text = successTextFor(method, url);
+	if (text) setTimeout(() => Success.show(text.title, text.message), POPUP_DELAY_MS);
+};
+
 const send = async ({ url, params, data, method = 'GET', header, authorized = true }: Config) => {
 	const { token } = store.get(PersistAtom);
 	handleActivityStart();
@@ -95,6 +108,7 @@ const send = async ({ url, params, data, method = 'GET', header, authorized = tr
 export const ApiService = async (config: Config) => {
 	try {
 		const response = await send(config);
+		announceSuccess(config);
 		return config.unwrap ? response : handleResponse(response);
 	} catch (error) {
 		const formError = handleError(error);
@@ -112,6 +126,7 @@ export const ApiService = async (config: Config) => {
 const retry = async (config: Config) => {
 	try {
 		const response = await send(config);
+		announceSuccess(config);
 		return config.unwrap ? response : handleResponse(response);
 	} catch (error) {
 		const formError = handleError(error);

@@ -4,6 +4,7 @@ import ActivityBar from '@/components/common/activity-bar';
 import AlertModal, { AlertRef } from '@/components/common/alert';
 import ConfirmModal, { ConfirmRef } from '@/components/common/confirm';
 import LoadingModal, { loadingRef } from '@/components/common/loading';
+import SuccessDialog, { SuccessRef } from '@/components/common/success-dialog';
 import { GoogleSans } from '@/constants/font';
 import { DarkTheme, LightTheme } from '@/core/theme/colors';
 import ThemeProvider from '@/core/theme/theme-provider';
@@ -58,6 +59,7 @@ function Themed() {
 					{ready ? <RootNavigation /> : null}
 					<ActivityBar />
 					<AlertModal ref={AlertRef} />
+					<SuccessDialog ref={SuccessRef} />
 					<ConfirmModal ref={ConfirmRef} />
 					<LoadingModal ref={loadingRef} />
 				</View>
