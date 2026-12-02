@@ -1,5 +1,17 @@
 # Mobile records
 
+## Status — 2 December 2026 (records follow a chosen tenancy)
+
+**Built; not seen on a screen yet.** Records works on one tenancy at a time, named at the top of the screen, for tenants and landlords. Typecheck, lint and the 66 mobile tests pass. **Not exercised:** the scope switcher, the landlord Papers and Reports segments, publishing and uploading from this tab, and the ended-tenancy note, on a device or in a browser.
+
+### What changes
+
+- **A scope bar** at the top of Records says which tenancy everything below belongs to: the property and unit, its status and dates. With more than one tenancy it opens a list to switch (tenants: their tenancies; landlords: every tenancy on their units). Tenants start on the tenancy chosen in the Tenancy tab; landlords start on the first active one.
+- **Repairs follow the scope.** Only repairs on that unit are listed and counted, instead of every tenancy mixed together.
+- **Papers for both roles.** Tenants keep Upload a paper, confirm and flag. Landlords get a Papers segment with Publish a paper, New version and Ask an admin, the same list that is on the landlord tenancy screen. The button names the tenancy it applies to ("for Unit 2, Bondi"). On an ended or cancelled tenancy the button is replaced by a line saying why.
+- **Landlord Reports** are loaded for the chosen unit. Before, the screen asked for reports with no unit, the server refused, and the tab always looked empty.
+- **Empty states say what to do:** no tenancy yet (tenant: wait for an invitation; landlord: create a tenancy), no repairs, no papers with the add button next to it.
+
 ## Status — 30 November 2026
 
 Read-only first version built. Seen in Chrome against the real back end as the test tenant: the Maintenance list (one repair with its
@@ -25,10 +37,11 @@ repair, confirming or flagging a paper and the rest of phases 3 and 5 build on t
 
 ## Source locations
 
-- `mobile/app/(tabs)/records.tsx`
+- `mobile/app/(tabs)/records.tsx`, `mobile/components/records/records-scope.tsx` (scope bar and switcher)
 - `mobile/api/services/records/{action,jotai}.ts`, `mobile/@types/records/type.ts`, endpoints in `mobile/api/api-config.ts`
 - `mobile/components/common/` (`segmented-control`, `status-pill`, `list-group`, `list-row`)
 
 ## Not done
 
+- Adding a condition note from Records: it still lives on the unit screen, because it belongs to a unit rather than a tenancy.
 - Showing a count badge on the Records tab when something needs the person's answer.
