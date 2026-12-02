@@ -18,6 +18,8 @@ type AttachmentFieldProp = {
 	helperText?: string;
 	errorMessage?: string;
 	photos?: boolean;
+	/** The most files this field can hold. */
+	max?: number;
 };
 
 export default function AttachmentField({
@@ -28,12 +30,17 @@ export default function AttachmentField({
 	addLabel,
 	helperText,
 	errorMessage,
-	photos = false
+	photos = false,
+	max
 }: Readonly<AttachmentFieldProp>) {
 	const { themeStyle } = useThemeStyle(styles);
+	const full = max !== undefined && files.length >= max;
 	return (
 		<View style={themeStyle.field}>
-			<Text style={themeStyle.label}>{label}</Text>
+			<Text style={themeStyle.label}>
+				{label}
+				{max === undefined ? '' : ` · ${files.length} of ${max}`}
+			</Text>
 			{files.length > 0 ? (
 				<ListGroup>
 					{files.map((file, index) => (
@@ -54,7 +61,13 @@ export default function AttachmentField({
 					))}
 				</ListGroup>
 			) : null}
-			<Button label={addLabel} variant="tonal" icon={PaperclipIcon} onPress={onAdd} />
+			<Button
+				label={full ? `Limit of ${max} reached` : addLabel}
+				variant="tonal"
+				icon={PaperclipIcon}
+				disable={full}
+				onPress={onAdd}
+			/>
 			{errorMessage ? <Text style={themeStyle.error}>{errorMessage}</Text> : null}
 			{helperText && !errorMessage ? <Text style={themeStyle.helper}>{helperText}</Text> : null}
 		</View>

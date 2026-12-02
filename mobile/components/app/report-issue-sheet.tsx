@@ -30,6 +30,8 @@ type ReportIssueSheetProp = {
 	onDone?: () => void;
 };
 
+const MAX_PHOTOS = 10;
+
 export default function ReportIssueSheet({
 	tenancyId,
 	onClose,
@@ -135,7 +137,13 @@ export default function ReportIssueSheet({
 				photos
 				files={photos}
 				addLabel="Add photos"
-				onAdd={async () => setPhotos([...photos, ...(await pickPhotos(prompt.ask))])}
+				max={MAX_PHOTOS}
+				onAdd={async () =>
+					setPhotos([
+						...photos,
+						...(await pickPhotos(prompt.ask, true, MAX_PHOTOS - photos.length))
+					])
+				}
 				onRemove={(index) => setPhotos(photos.filter((_, position) => position !== index))}
 				helperText="JPEG or PNG, up to 10 MB each."
 			/>

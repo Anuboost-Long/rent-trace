@@ -90,6 +90,8 @@ const GRID = 3;
 const HERO_HEIGHT = 300;
 const GAP = 8;
 
+const MAX_PROPERTY_PHOTOS = 30;
+
 export default function PropertyDetailScreen() {
 	const prompt = useSourcePrompt();
 	const { id } = useLocalSearchParams<{ id: string }>();
@@ -174,7 +176,7 @@ export default function PropertyDetailScreen() {
 	const upload = async (kind: 'PHOTO' | 'DOCUMENT') => {
 		const picked =
 			kind === 'PHOTO'
-				? await pickPhotos(prompt.ask)
+				? await pickPhotos(prompt.ask, true, Math.max(1, MAX_PROPERTY_PHOTOS - photos.length))
 				: [await pickPaper(prompt.ask)].filter((file) => file !== null);
 		const unitId = target === 'property' ? null : Number(target);
 		let added = 0;

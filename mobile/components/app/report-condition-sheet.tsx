@@ -16,6 +16,8 @@ type ReportConditionSheetProp = { tenancyId: number; onClose: () => void };
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+const MAX_PHOTOS = 5;
+
 export default function ReportConditionSheet({
 	tenancyId,
 	onClose
@@ -89,7 +91,13 @@ export default function ReportConditionSheet({
 				photos
 				files={photos}
 				addLabel="Add photos"
-				onAdd={async () => setPhotos([...photos, ...(await pickPhotos(prompt.ask))])}
+				max={MAX_PHOTOS}
+				onAdd={async () =>
+					setPhotos([
+						...photos,
+						...(await pickPhotos(prompt.ask, true, MAX_PHOTOS - photos.length))
+					])
+				}
 				onRemove={(index) => setPhotos(photos.filter((_, position) => position !== index))}
 				helperText="JPEG or PNG, up to 10 MB each. Your landlord reviews the report."
 			/>

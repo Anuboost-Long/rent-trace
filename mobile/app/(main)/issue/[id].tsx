@@ -19,6 +19,7 @@ import PhotoViewer from '@/components/app/photo-viewer';
 import BottomSheet from '@/components/bottomsheet/bottom-sheet';
 import Button from '@/components/button/button';
 import Touchable from '@/components/button/touchable';
+import { Alert } from '@/components/common/alert';
 import Banner from '@/components/common/banner';
 import Card from '@/components/common/card';
 import Chip from '@/components/common/chip';
@@ -58,6 +59,8 @@ import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
 const PHOTO = 96;
+
+const MAX_ISSUE_PHOTOS = 10;
 
 export default function IssueDetailScreen() {
 	const { id } = useLocalSearchParams<{ id: string }>();
@@ -167,7 +170,12 @@ export default function IssueDetailScreen() {
 	};
 
 	const addPhotos = async () => {
-		const picked = await pickPhotos(prompt.ask);
+		const room = MAX_ISSUE_PHOTOS - issue.photos.length;
+		if (room <= 0) {
+			Alert.show('Photo limit reached', `A repair can have up to ${MAX_ISSUE_PHOTOS} photos.`);
+			return;
+		}
+		const picked = await pickPhotos(prompt.ask, true, room);
 		if (picked.length > 0) await run(handleAddIssuePhotos(issue.id, picked));
 	};
 
