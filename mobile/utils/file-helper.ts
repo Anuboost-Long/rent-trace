@@ -4,7 +4,9 @@ import store from '@/api/store';
 import { Alert } from '@/components/common/alert';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
+import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
@@ -17,6 +19,17 @@ const nameFrom = (uri: string, fallback: string) => uri.split('/').pop()?.split(
 export type Source = 'camera' | 'library' | 'file';
 
 export type AskSource = (files: boolean, title: string) => Promise<Source | null>;
+
+export type GalleryOptions = { multiple: boolean; limit: number };
+
+/** What a screen hands to the pickers: the source prompt and our own photo gallery. */
+export type Picker = {
+	ask: AskSource;
+	gallery: (options: GalleryOptions) => Promise<MediaLibrary.Asset[]>;
+};
+
+const MAX_EDGE = 1600;
+const PROFILE_EDGE = 512;
 
 const SHEET_CLOSE_MS = 320;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -40,7 +53,40 @@ const withinSizeLimit = (files: PickedFile[]) => {
 	return files.filter((file) => !tooBig.includes(file));
 };
 
-const takePhoto = async (): Promise<PickedFile[]> => {
+/** Turns a picked image into a JPEG that fits the upload limit; a square crop for profile photos. */
+const prepare = async (uri: string, name: string, square: boolean): Promise<PickedFile> => {
+	const base = await ImageManipulator.manipulate(uri).renderAsync();
+	let context = ImageManipulator.manipulate(base);
+	if (square) {
+		const edge = Math.min(base.width, base.height);
+		context = context
+			.crop({
+				originX: (base.width - edge) / 2,
+				originY: (base.height - edge) / 2,
+				width: edge,
+				height: edge
+			})
+			.resize({ width: PROFILE_EDGE });
+	} else if (Math.max(base.width, base.height) > MAX_EDGE) {
+		context = context.resize(
+			base.width >= base.height ? { width: MAX_EDGE } : { height: MAX_EDGE }
+		);
+	}
+	const saved = await (
+		await context.renderAsync()
+	).saveAsync({
+		format: SaveFormat.JPEG,
+		compress: 0.85
+	});
+	return {
+		uri: saved.uri,
+		name: `${name.replace(/\.[^.]+$/, '')}.jpg`,
+		mimeType: 'image/jpeg',
+		size: new File(saved.uri).size
+	};
+};
+
+const takePhoto = async (square: boolean): Promise<PickedFile[]> => {
 	const permission = await ImagePicker.requestCameraPermissionsAsync();
 	if (!permission.granted) {
 		Alert.show(
@@ -50,18 +96,13 @@ const takePhoto = async (): Promise<PickedFile[]> => {
 		return [];
 	}
 	const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 });
-	return result.canceled ? [] : withinSizeLimit(result.assets.map(asPicked));
+	if (result.canceled) return [];
+	const photo = result.assets[0];
+	return withinSizeLimit([await prepare(photo.uri, asPicked(photo).name, square)]);
 };
 
-const choosePhotos = async (multiple: boolean, limit?: number): Promise<PickedFile[]> => {
-	const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-	if (!permission.granted) {
-		Alert.show(
-			'Photo access is off',
-			"Allow photos for RentTrace in your phone's Settings, then try again."
-		);
-		return [];
-	}
+/** The browser has no photo library to list, so the web keeps the system picker. */
+const choosePhotosOnWeb = async (multiple: boolean, limit?: number): Promise<PickedFile[]> => {
 	const result = await ImagePicker.launchImageLibraryAsync({
 		mediaTypes: ['images'],
 		allowsMultipleSelection: multiple,
@@ -69,6 +110,22 @@ const choosePhotos = async (multiple: boolean, limit?: number): Promise<PickedFi
 		quality: 0.85
 	});
 	return result.canceled ? [] : withinSizeLimit(result.assets.map(asPicked));
+};
+
+const choosePhotos = async (
+	picker: Picker,
+	multiple: boolean,
+	limit: number | undefined,
+	square: boolean
+): Promise<PickedFile[]> => {
+	if (Platform.OS === 'web') return choosePhotosOnWeb(multiple, limit);
+	const assets = await picker.gallery({ multiple, limit: multiple ? (limit ?? 10) : 1 });
+	const files: PickedFile[] = [];
+	for (const asset of assets) {
+		const info = await MediaLibrary.getAssetInfoAsync(asset, { shouldDownloadFromNetwork: true });
+		files.push(await prepare(info.localUri ?? asset.uri, asset.filename, square));
+	}
+	return withinSizeLimit(files);
 };
 
 const chooseDocument = async (): Promise<PickedFile[]> => {
@@ -88,32 +145,32 @@ const chooseDocument = async (): Promise<PickedFile[]> => {
 	]);
 };
 
+type PickOptions = { multiple?: boolean; limit?: number; square?: boolean };
+
 /** Asks where to get it from, waits for the sheet to close, then opens that picker. */
 const pickFrom = async (
-	ask: AskSource,
+	picker: Picker,
 	files: boolean,
-	multiple: boolean,
 	title: string,
-	limit?: number
+	{ multiple = false, limit, square = false }: PickOptions
 ) => {
-	const source = await ask(files, title);
+	const source = await picker.ask(files, title);
 	if (!source) return [];
 	await wait(SHEET_CLOSE_MS);
-	if (source === 'camera') return takePhoto();
+	if (source === 'camera') return takePhoto(square);
 	if (source === 'file') return chooseDocument();
-	return choosePhotos(multiple, limit);
+	return choosePhotos(picker, multiple, limit, square);
 };
 
-export const pickPaper = async (ask: AskSource): Promise<PickedFile | null> =>
-	(await pickFrom(ask, true, false, 'Add a paper'))[0] ?? null;
+export const pickPaper = async (picker: Picker): Promise<PickedFile | null> =>
+	(await pickFrom(picker, true, 'Add a paper', {}))[0] ?? null;
 
-/** `limit` is how many more photos fit; the library stops the person at that many. */
+/** `limit` is how many more photos fit; the gallery stops the person at that many. */
 export const pickPhotos = async (
-	ask: AskSource,
-	multiple = true,
-	limit?: number
+	picker: Picker,
+	{ multiple = true, limit, square = false }: PickOptions = {}
 ): Promise<PickedFile[]> =>
-	pickFrom(ask, false, multiple, multiple ? 'Add photos' : 'Add a photo', limit);
+	pickFrom(picker, false, multiple ? 'Add photos' : 'Add a photo', { multiple, limit, square });
 
 /** A multipart body: plain fields plus one file, built the way each platform expects. */
 export const buildForm = async (

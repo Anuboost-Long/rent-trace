@@ -159,7 +159,7 @@ export default function PaperFormSheet({
 				label="File"
 				files={file ? [file] : []}
 				addLabel={file ? 'Choose a different file' : 'Choose a file'}
-				onAdd={async () => setFile((await pickPaper(prompt.ask)) ?? file)}
+				onAdd={async () => setFile((await pickPaper(prompt.picker)) ?? file)}
 				onRemove={() => setFile(null)}
 				errorMessage={errors.file}
 				helperText="A PDF, JPEG or PNG file, up to 10 MB."

@@ -95,7 +95,7 @@ export default function ReportConditionSheet({
 				onAdd={async () =>
 					setPhotos([
 						...photos,
-						...(await pickPhotos(prompt.ask, true, MAX_PHOTOS - photos.length))
+						...(await pickPhotos(prompt.picker, { limit: MAX_PHOTOS - photos.length }))
 					])
 				}
 				onRemove={(index) => setPhotos(photos.filter((_, position) => position !== index))}

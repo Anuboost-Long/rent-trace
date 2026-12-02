@@ -175,7 +175,7 @@ export default function IssueDetailScreen() {
 			Alert.show('Photo limit reached', `A repair can have up to ${MAX_ISSUE_PHOTOS} photos.`);
 			return;
 		}
-		const picked = await pickPhotos(prompt.ask, true, room);
+		const picked = await pickPhotos(prompt.picker, { limit: room });
 		if (picked.length > 0) await run(handleAddIssuePhotos(issue.id, picked));
 	};
 

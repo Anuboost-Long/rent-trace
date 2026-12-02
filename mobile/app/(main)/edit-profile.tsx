@@ -26,7 +26,7 @@ export default function EditProfileScreen() {
 	const hasPhoto = profile?.picture_id != null && !form.removePicture;
 
 	const choosePicture = async () => {
-		const [picked] = await pickPhotos(prompt.ask, false);
+		const [picked] = await pickPhotos(prompt.picker, { multiple: false, square: true });
 		if (picked) form.stagePicture(picked);
 	};
 

@@ -176,8 +176,10 @@ export default function PropertyDetailScreen() {
 	const upload = async (kind: 'PHOTO' | 'DOCUMENT') => {
 		const picked =
 			kind === 'PHOTO'
-				? await pickPhotos(prompt.ask, true, Math.max(1, MAX_PROPERTY_PHOTOS - photos.length))
-				: [await pickPaper(prompt.ask)].filter((file) => file !== null);
+				? await pickPhotos(prompt.picker, {
+						limit: Math.max(1, MAX_PROPERTY_PHOTOS - photos.length)
+					})
+				: [await pickPaper(prompt.picker)].filter((file) => file !== null);
 		const unitId = target === 'property' ? null : Number(target);
 		let added = 0;
 		for (const file of picked) {

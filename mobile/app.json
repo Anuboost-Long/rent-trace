@@ -41,6 +41,14 @@
 				}
 			],
 			[
+				"expo-media-library",
+				{
+					"photosPermission": "RentTrace shows the photos you allow so you can add pictures and papers to a repair, a condition report or your profile.",
+					"savePhotosPermission": false,
+					"granularPermissions": ["photo"]
+				}
+			],
+			[
 				"expo-splash-screen",
 				{
 					"image": "./assets/images/splash-icon.png",
