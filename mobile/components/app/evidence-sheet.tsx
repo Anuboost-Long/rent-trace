@@ -2,7 +2,7 @@ import { ReportedCondition } from '@/@types/tenancy/type';
 import { EndPoints } from '@/api/api-config';
 import {
 	handleEscalateEvidence,
-	handleReplyToLandlord,
+	handleRequestCorrection,
 	handleRequestRemoval,
 	handleWithdrawEvidence
 } from '@/api/services/tenancy/request-action';
@@ -23,6 +23,7 @@ import { TimeHelper } from '@/utils/time-helper';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import EvidenceReplySheet from './evidence-reply-sheet';
 import PhotoViewer from './photo-viewer';
 import RequestSheet from './request-sheet';
 
@@ -34,7 +35,7 @@ type EvidenceSheetProp = {
 	onClose: () => void;
 };
 
-type Mode = 'detail' | 'reply' | 'escalate' | 'removal';
+type Mode = 'detail' | 'reply' | 'escalate' | 'correction' | 'removal';
 
 const canEscalate = (report: ReportedCondition) =>
 	report.status === 'EXPIRED' || (report.status === 'DISPUTED' && report.escalated_at === null);
@@ -67,19 +68,40 @@ export default function EvidenceSheet({
 		});
 
 	if (mode === 'reply') {
+		return <EvidenceReplySheet tenancyId={tenancyId} report={report} onClose={onClose} />;
+	}
+	if (mode === 'correction') {
 		return (
 			<RequestSheet
-				title={report.escalated_at ? 'Reply to the admin' : 'Reply to your landlord'}
-				intro={report.information_request ?? undefined}
-				submitLabel="Send reply"
+				title={`Ask for a correction to ${report.title}`}
+				intro="An admin decides whether the report changes."
+				submitLabel="Send request"
 				fields={[
 					{
-						key: 'message',
-						label: 'Your answer',
-						missing: 'Write your answer.'
+						key: 'what_is_incorrect',
+						label: 'What is incorrect',
+						missing: 'Say what is incorrect.'
+					},
+					{
+						key: 'proposed_replacement',
+						label: 'Corrected wording',
+						initial: report.description ?? '',
+						missing: 'Write the corrected wording.'
+					},
+					{
+						key: 'why_change_needed',
+						label: 'Why it needs changing',
+						missing: 'Say why it needs changing.'
 					}
 				]}
-				onSubmit={(values) => handleReplyToLandlord(tenancyId, report.id, values.message)}
+				onSubmit={(values) =>
+					handleRequestCorrection(tenancyId, {
+						record_id: report.record_id,
+						what_is_incorrect: values.what_is_incorrect,
+						proposed_replacement: values.proposed_replacement,
+						why_change_needed: values.why_change_needed
+					})
+				}
 				onClose={onClose}
 			/>
 		);
@@ -149,7 +171,16 @@ export default function EvidenceSheet({
 						waiting ? (
 							<Text style={themeStyle.note}>Waiting for an admin</Text>
 						) : (
-							<Button label="Ask to remove" variant="quiet" onPress={() => setMode('removal')} />
+							<>
+								{report.status === 'APPROVED' ? (
+									<Button
+										label="Ask for a correction"
+										variant="quiet"
+										onPress={() => setMode('correction')}
+									/>
+								) : null}
+								<Button label="Ask to remove" variant="quiet" onPress={() => setMode('removal')} />
+							</>
 						)
 					) : null}
 				</View>
@@ -188,7 +219,7 @@ export default function EvidenceSheet({
 						<ListRow
 							key={`${message.kind}-${message.at}`}
 							title={message.kind === 'QUESTION' ? `${message.by} asked` : `${message.by} replied`}
-							subtitle={`${message.text}\n${TimeHelper.formatDate(message.at)}`}
+							subtitle={`${message.text}\n${TimeHelper.formatDate(message.at)}, ${TimeHelper.formatTime(message.at)}`}
 						/>
 					))}
 				</ListGroup>

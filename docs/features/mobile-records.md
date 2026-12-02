@@ -2,6 +2,16 @@
 
 ## Status — 2 December 2026 (records follow a chosen tenancy)
 
+**Condition communication matches the web (2 December 2026).** The questions and answers on a condition report work the same in the app as on the web, for tenant and landlord:
+
+- **Thread:** every question and answer, with who and when (date and time), on the report sheet (tenant) and the review sheet (landlord).
+- **Ask:** the landlord's **Ask for more information**, and the landlord's **Reply to the admin** when an admin asked.
+- **Reply (tenant):** one **Reply** sheet, titled "Reply to the admin" or "Reply to your landlord", showing the question, with the answer, the title, the description and added photos (up to 5 photos on a report). Before it was a message only.
+- **Approved reports:** **Ask for a correction** (new) next to **Ask to remove**, both decided by an admin.
+- **Escalate, withdraw, status labels:** as before, and a question from an admin reads "An admin asked for more".
+
+Typecheck, lint and the 69 tests pass; **not yet seen on a device**. Admin decisions (Review cases) exist only on the web.
+
 **Built; not seen on a screen yet.** Records works on one tenancy at a time, named at the top of the screen, for tenants and landlords. Typecheck, lint and the 66 mobile tests pass. **Not exercised:** the scope switcher, the landlord Papers and Reports segments, publishing and uploading from this tab, and the ended-tenancy note, on a device or in a browser.
 
 ### What changes
