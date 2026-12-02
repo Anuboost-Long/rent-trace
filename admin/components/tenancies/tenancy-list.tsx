@@ -35,17 +35,12 @@ const COPY = {
 const first = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : undefined;
 
-const columnsFor = (audience: TenancyAudience): Column<TenancySummary>[] => [
+const columnsFor = (): Column<TenancySummary>[] => [
   {
     header: "Tenancy",
     cell: (tenancy) => (
       <>
-        <Link
-          href={TenancyRoutes[audience].detail(tenancy.id)}
-          className="font-medium underline-offset-2 hover:underline"
-        >
-          {tenancy.reference_no}
-        </Link>
+        <span className="font-medium">{tenancy.reference_no}</span>
         <p className="text-xs text-fg-tertiary">
           {tenancy.property.name ?? tenancy.property.suburb} ·{" "}
           {tenancy.unit.name}
@@ -124,9 +119,10 @@ async function TenancyList({ audience, searchParams }: TenancyListProp) {
         <>
           <DataTable
             caption="Tenancies"
-            columns={columnsFor(audience)}
+            columns={columnsFor()}
             rows={data.results}
             rowKey={(tenancy) => tenancy.id}
+            rowHref={(tenancy) => TenancyRoutes[audience].detail(tenancy.id)}
             empty={
               <>
                 <p className="font-medium">No tenancies match these filters</p>

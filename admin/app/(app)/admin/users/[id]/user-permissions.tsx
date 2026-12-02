@@ -1,5 +1,6 @@
 "use client";
 import Button from "@/components/common/button";
+import Card from "@/components/common/card";
 import SelectInput from "@/components/common/inputs/select-input";
 import TextInput from "@/components/common/inputs/text-input";
 import LocalTime from "@/components/common/local-time";
@@ -36,24 +37,21 @@ export default function UserPermissionsSection({
   const activeGrants = data.grants.filter((item) => item.is_active);
   const available = allPermissions
     .filter((permission) => !data.effective.includes(permission.code))
+    .toSorted((a, b) => a.module.localeCompare(b.module))
     .map((permission) => ({
       value: permission.code,
-      label: `${permission.name} (${permission.code})`,
+      label: permission.name,
+      hint: permission.code,
+      group: permission.module,
     }));
   const throughRoles = Object.entries(
     Object.groupBy(data.through_roles, (permission) => permission.module),
   );
 
   return (
-    <section className="rounded-xl border border-default bg-background p-5">
-      <h2 className="text-section">Permissions</h2>
-      <p className="mt-1 mb-4 text-sm text-fg-secondary">
-        {data.roles.join(", ") || "No role"} gives the access below. Individual
-        grants add to it.
-      </p>
-
-      <div className="space-y-6">
-        <div>
+    <>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <Card>
           <div className="mb-3 flex items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand">
               <ShieldCheck aria-hidden className="size-5" />
@@ -111,7 +109,7 @@ export default function UserPermissionsSection({
                       className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
                     >
                       <div className="min-h-0 overflow-hidden">
-                        <ul className="grid gap-x-6 gap-y-3 border-t border-default bg-subtle px-4 py-4 sm:grid-cols-2">
+                        <ul className="grid gap-x-6 gap-y-3 border-t border-default bg-subtle px-4 py-4 sm:grid-cols-2 xl:grid-cols-3">
                           {items?.map((item) => (
                             <li
                               key={item.code}
@@ -121,7 +119,9 @@ export default function UserPermissionsSection({
                                 aria-hidden
                                 className="mt-0.5 size-4 shrink-0 text-success"
                               />
-                              <span>{item.name}</span>
+                              <span className="min-w-0 break-words">
+                                {item.name}
+                              </span>
                             </li>
                           ))}
                         </ul>
@@ -132,9 +132,9 @@ export default function UserPermissionsSection({
               })}
             </div>
           )}
-        </div>
+        </Card>
 
-        <div>
+        <Card>
           <div className="mb-3 flex items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-fg-secondary">
               <KeyRound aria-hidden className="size-5" />
@@ -188,9 +188,10 @@ export default function UserPermissionsSection({
                 );
                 if (ok) setFormKey((key) => key + 1);
               }}
-              className="grid grid-cols-1 gap-4 border-t border-default p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+              className="grid grid-cols-1 gap-4 border-t border-default p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end lg:grid-cols-1"
             >
               <SelectInput
+                className="sm:col-span-2 lg:col-span-1"
                 label="Permission"
                 name="permission"
                 options={available}
@@ -207,17 +208,21 @@ export default function UserPermissionsSection({
                 type="submit"
                 pending={pending}
                 disabled={available.length === 0}
+                className="max-sm:w-full lg:w-full"
               >
                 Add grant
               </Button>
               {error && Object.keys(error.fields).length === 0 && (
-                <p role="alert" className="text-sm text-error sm:col-span-3">
+                <p
+                  role="alert"
+                  className="text-sm text-error sm:col-span-2 lg:col-span-1"
+                >
                   {error.message}
                 </p>
               )}
             </form>
           </div>
-        </div>
+        </Card>
       </div>
 
       {revoking && (
@@ -234,6 +239,6 @@ export default function UserPermissionsSection({
           onCancel={() => setRevoking(null)}
         />
       )}
-    </section>
+    </>
   );
 }

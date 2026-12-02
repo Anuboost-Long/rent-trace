@@ -30,7 +30,7 @@ function BackToLogIn() {
   return (
     <form action={handleSignOut} className="mt-4">
       <button type="submit" className={LINK_BUTTON_CLASS}>
-        Back to log in
+        Back to sign in
       </button>
     </form>
   );
@@ -68,7 +68,7 @@ export default function MfaForm({ status, destination }: MfaFormProp) {
     return (
       <AuthCard
         tag={ADMIN_TAG}
-        heading="Set up two-step sign-in"
+        heading="Set up two-step verification"
         message="Every Admin sign-in needs a code from an authenticator app. You only set this up once."
       >
         {mfa.enrolment ? (
@@ -97,7 +97,7 @@ export default function MfaForm({ status, destination }: MfaFormProp) {
               <OtpInput name="code" label="6-digit code" error={codeError} />
             </div>
             <Button type="submit" pending={mfa.pending}>
-              Turn on two-step sign-in
+              Turn on two-step verification
             </Button>
           </form>
         ) : mfa.error ? (
@@ -125,7 +125,7 @@ export default function MfaForm({ status, destination }: MfaFormProp) {
       heading="Enter your code"
       message={
         useBackupCode
-          ? "Enter one of the backup codes you saved when you set up two-step sign-in."
+          ? "Enter one of the backup codes you saved when you set up two-step verification."
           : "Open your authenticator app and enter the 6-digit code for RentTrace Admin."
       }
     >

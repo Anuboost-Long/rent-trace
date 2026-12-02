@@ -1,19 +1,25 @@
 # Authentication and sessions
 
-## Status — 25 November 2026 (Figma look for log in and MFA)
+## Status — 30 November 2026 (wording: Sign in / Log out)
 
 The sign-in, MFA and other auth cards were restyled to the Figma screens (see
 [Admin design alignment](admin-design-alignment.md)). Type-checked and linted; **not seen in a
-browser yet.** What changed for the person signing in:
+browser yet.** On 30 November the wording was settled: **Sign in** for getting in and **Log out**
+for leaving, everywhere in the web app (see the rule under How it works). What changed for the
+person signing in:
 
-- The page says **Log in** (was "Sign in"). If the URL has `?reason=session_ended`, a "Your session
+- The page says **Sign in**. After a successful email/password sign-in, the form
+  fields are cleared before navigation by remounting the form (including the
+  password visibility toggle) (`admin/app/auth/sign-in/sign-in-form.tsx`,
+  `admin/hooks/form/useAuth.ts`). If the URL has
+  `?reason=session_ended`, a "Your session
   ended" notice shows above the form. The proxy (`admin/proxy.ts`) adds that reason when the API
   refuses to refresh a session the person had, but not when the API can't be reached. A 401 from a
-  server action that redirects to log in adds it too.
+  server action that redirects to sign in adds it too.
 - **Setting up MFA** starts straight away and shows numbered steps: scan the QR code (or type the
   key, shown in groups of four), then enter the 6-digit code in six boxes.
 - **Entering a code** uses the same six boxes, with "Use a backup code" to switch to a plain text
-  field and "Back to log in" to sign out.
+  field and "Back to sign in" to log out.
 - **Backup codes** show under a warning that this is the only time they appear and each works once, in one
   grouped two-column block, with Copy (changes to "Copied"), Download (a `.txt` file) and Continue. Copy and
   Download raise an alert. Updated 28 November 2026; typecheck, lint and build pass, **not yet seen in a
@@ -103,8 +109,12 @@ safely across devices, and admins get an extra two-step check.
   throttles and permissions still protect the data.
 - **Sign out, change password** (optionally signing out other devices), and
   `GET me/` returning roles, join date, last sign-in and effective permissions.
-  In the sidebar shell, **Log out** opens a confirm dialog before the session is
-  cleared.
+  **Log out** is red and opens the same confirm dialog ("Log out?") before the session is cleared,
+  both in the sidebar shell and in the site header's account menu (tenants and public pages); the
+  dialog is `admin/components/common/modal/log-out-dialog.tsx`. **Wording rule:** getting in is
+  always "Sign in" (sign in, signed in, Signing in…, sign-in as a noun); leaving is always "Log out"
+  (logged out, Log me out of my other devices). Never "Log in" or "Sign out". API messages and
+  emails already say "sign in"; one email line now says "logged out everywhere".
 - **Changing email is not allowed** yet.
 
 Admin app screens: sign-in, sign-up with a check-your-email step, email

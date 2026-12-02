@@ -1,11 +1,23 @@
 "use client";
+import { placeListNear } from "@/utils/floating-position";
 import clsx from "clsx";
 import { Check, ChevronDown } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 import { ErrorClassName, LabelClassName } from "./config";
 
-type Option = { value: string; label: string };
+// `hint` shows under the label in the list; `group` puts a heading above the first option of each run.
+type Option = { value: string; label: string; hint?: string; group?: string };
+
+const LIST_MAX_HEIGHT = 288;
 
 type SelectInputProp = Readonly<{
   name: string;
@@ -33,6 +45,9 @@ export default function SelectInput({
   const id = useId();
   const listId = `${id}-list`;
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [floatingStyle, setFloatingStyle] = useState<CSSProperties>({});
   const [internalValue, setInternalValue] = useState(
     defaultValue ?? options[0]?.value ?? "",
   );
@@ -54,6 +69,26 @@ export default function SelectInput({
     return () =>
       document.removeEventListener("pointerdown", closeOnOutsidePress);
   }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const trigger = triggerRef.current;
+      const list = listRef.current;
+      if (trigger && list) {
+        setFloatingStyle(
+          placeListNear(trigger, list.scrollHeight + 2, LIST_MAX_HEIGHT),
+        );
+      }
+    };
+    place();
+    window.addEventListener("resize", place);
+    document.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      document.removeEventListener("scroll", place, true);
+    };
+  }, [open, options.length]);
 
   const openWindow = () => {
     setActiveIndex(selectedIndex);
@@ -125,6 +160,7 @@ export default function SelectInput({
       </label>
       <input type="hidden" name={name} value={value} />
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         role="combobox"
@@ -155,42 +191,57 @@ export default function SelectInput({
       <div
         aria-hidden={!open}
         inert={!open}
+        style={floatingStyle}
         className={clsx(
-          "absolute top-full z-20 mt-1 grid w-full transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none",
-          open
-            ? "grid-rows-[1fr] opacity-100"
-            : "pointer-events-none grid-rows-[0fr] opacity-0",
+          "fixed z-50 transition-opacity duration-150 motion-reduce:transition-none",
+          open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       >
-        <div className="min-h-0 overflow-hidden">
-          <ul
-            id={listId}
-            role="listbox"
-            aria-label={label}
-            className="max-h-60 overflow-auto rounded-lg border border-default bg-background p-1 shadow-medium"
-          >
-            {options.map((option, index) => (
+        <ul
+          ref={listRef}
+          id={listId}
+          role="listbox"
+          aria-label={label}
+          style={{ maxHeight: floatingStyle.maxHeight }}
+          className="overflow-auto overscroll-contain rounded-lg border border-default bg-background p-1 shadow-medium"
+        >
+          {options.map((option, index) => (
+            <Fragment key={option.value}>
+              {option.group && option.group !== options[index - 1]?.group && (
+                <li
+                  role="presentation"
+                  className="px-3 pt-2 pb-1 text-caption text-fg-tertiary capitalize first:pt-1"
+                >
+                  {option.group}
+                </li>
+              )}
               <li
-                key={option.value}
                 id={`${id}-option-${index}`}
                 role="option"
                 aria-selected={option.value === value}
                 onPointerEnter={() => setActiveIndex(index)}
                 onClick={() => choose(index)}
                 className={clsx(
-                  "flex h-10 cursor-pointer items-center justify-between rounded-md px-3 text-sm",
+                  "flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-1.5 text-sm",
                   index === activeIndex && "bg-muted",
                   option.value === value && "font-semibold",
                 )}
               >
-                {option.label}
+                <span className="min-w-0">
+                  <span className="block break-words">{option.label}</span>
+                  {option.hint && (
+                    <span className="block text-caption font-normal break-all text-fg-tertiary">
+                      {option.hint}
+                    </span>
+                  )}
+                </span>
                 {option.value === value && (
-                  <Check aria-hidden className="size-4" />
+                  <Check aria-hidden className="size-4 shrink-0" />
                 )}
               </li>
-            ))}
-          </ul>
-        </div>
+            </Fragment>
+          ))}
+        </ul>
       </div>
       {error && <p className={ErrorClassName}>{error}</p>}
     </div>

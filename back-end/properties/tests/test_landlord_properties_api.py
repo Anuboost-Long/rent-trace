@@ -213,3 +213,21 @@ class UnitTests(LandlordApiTestCase):
         response = self.client.delete(f"{self.units_url}{unit['id']}/")
 
         self.assertEqual(response.status_code, 409)
+
+
+class ListSummaryTests(LandlordApiTestCase):
+    def test_the_list_counts_let_units_and_names_the_cover_photo(self):
+        made = self.new_property(self.lou)
+        place = Property.objects.get(pk=made["id"])
+        let = PropertyUnit.objects.create(property=place, name="Flat 1", unit_type="APARTMENT")
+        PropertyUnit.objects.create(property=place, name="Flat 2", unit_type="APARTMENT")
+        PropertyUnit.objects.filter(pk=let.pk).update(occupancy_status="OCCUPIED")
+        self.new_property(self.amy)
+        self.as_user(self.lou)
+
+        response = self.client.get(URL)
+
+        row = response.data["results"][0]
+        self.assertEqual((row["unit_count"], row["occupied_unit_count"]), (2, 1))
+        self.assertIsNone(row["cover_file_id"])
+        self.assertEqual(response.data["count"], 1)

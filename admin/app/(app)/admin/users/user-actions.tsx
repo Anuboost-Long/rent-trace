@@ -36,7 +36,7 @@ const COPY: Record<UserAction, ActionCopy> = {
     button: "Suspend account",
     title: (name) => `Suspend ${name}?`,
     message:
-      "They're logged out of every device straight away and can't log in until you reactivate the account. Their records stay as they are.",
+      "They're logged out of every device straight away and can't sign in until you reactivate the account. Their records stay as they are.",
     confirm: "Suspend account",
     variant: "secondary",
     needsReason: true,
@@ -44,7 +44,7 @@ const COPY: Record<UserAction, ActionCopy> = {
   activate: {
     button: "Reactivate account",
     title: (name) => `Reactivate ${name}?`,
-    message: "They'll be able to log in again.",
+    message: "They'll be able to sign in again.",
     confirm: "Reactivate account",
     variant: "secondary",
     needsReason: true,
@@ -53,7 +53,7 @@ const COPY: Record<UserAction, ActionCopy> = {
     button: "Ban account",
     title: (name) => `Ban ${name}?`,
     message:
-      "This logs them out everywhere and stops the account from logging in until the ban is lifted. Their records stay, so tenancy history isn't lost.",
+      "This logs them out everywhere and stops the account from signing in until the ban is lifted. Their records stay, so tenancy history isn't lost.",
     confirm: "Ban account",
     variant: "danger",
     needsReason: true,

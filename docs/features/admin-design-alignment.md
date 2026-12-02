@@ -28,7 +28,7 @@ Overview, Accounts, and Team and permissions already follow the frames, apart fr
 
 1. Foundations: Figma design tokens, the Inter font and restyled shared components (whole app)
 2. Admin shell: navy sidebar, top bar, new menu
-3. Log in and MFA screens (Figma A1). See [Authentication](authentication.md).
+3. Sign-in and MFA screens (Figma A1). See [Authentication](authentication.md).
 4. Accounts list and detail (A4). See [Admin users](admin-users.md).
 5. Team and permissions (A5). See [Access control](access-control.md).
 6. Overview (A2, partial). See [Admin overview](admin-overview.md).
@@ -58,7 +58,8 @@ pages keep their layouts but share the new look, since they stay as API test pag
 
 - **Shared components:**
   - Buttons: `primary` (brand), `secondary` (outlined; `quiet` is the old name for it) and `danger`.
-  - Inputs, the data table (card style, optional whole-row link through `rowHref`) and the
+  - Inputs, the data table (card style, optional whole-row link through `rowHref`; use
+    `interactive` on a column when it holds buttons or nested links so they stay above the overlay) and the
     confirm dialog (optional required reason through `reasonLabel`).
   - New: `StatusBadge`, `Card`, `Avatar`, `FilterChips`, `SwitchInput`, `OtpInput`, `NoAccess`
     and `LoadError`.
@@ -70,7 +71,7 @@ pages keep their layouts but share the new look, since they stay as API test pag
   reason, as Figma does.
 - **No access:** an admin page that gets a 403 shows a "You don't have permission to see this"
   panel instead of a bare error line.
-- **Session ended:** when a session can't be refreshed, log in shows "Your session ended".
+- **Session ended:** when a session can't be refreshed, sign in shows "Your session ended".
 - **Status badges:** list tables show statuses as coloured badges. The colour for each status is
   in `admin/constants/status-tones.ts`; anything not listed is grey.
 

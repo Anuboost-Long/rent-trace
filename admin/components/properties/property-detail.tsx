@@ -1,7 +1,8 @@
 import { handleGetProperty } from "@/api/services/properties/serve-action";
-import ButtonLink from "@/components/common/button-link";
-import Can from "@/components/common/can";
+import Card from "@/components/common/card";
+import LoadError from "@/components/common/load-error";
 import LocalTime from "@/components/common/local-time";
+import TabBar from "@/components/common/tab-bar";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
 import { DetailSkeleton } from "@/components/layout/page-skeletons";
 import PropertyProvidersSection from "@/components/providers/property-providers-section";
@@ -11,26 +12,32 @@ import {
   PropertyStatusLabel,
   PropertyTypeLabel,
 } from "@/constants/properties";
-import { TenancyAccess, TenancyRoutes } from "@/constants/tenancies";
 import type { PropertyAudience } from "@/types/properties/models";
 import {
-  formatAddress,
   ownerName,
   propertyTitle,
 } from "@/utils/property-address";
-import { FilePlus2, Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import DeletePropertyButton from "./delete-property-button";
 import ListingSection from "./listing-section";
+import PropertyHero from "./property-hero";
 import PropertyFilesSection from "./property-files-section";
 import UnitsSection from "./units-section";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 type PropertyDetailProp = Readonly<{
   audience: PropertyAudience;
   params: Promise<{ id: string }>;
+  searchParams: SearchParams;
 }>;
+
+const TABS = [
+  { key: "overview", label: "Overview" },
+  { key: "files", label: "Photos & files" },
+  { key: "providers", label: "Providers", landlordOnly: true },
+] as const;
 
 export default function PropertyDetailPage(props: PropertyDetailProp) {
   return (
@@ -40,22 +47,25 @@ export default function PropertyDetailPage(props: PropertyDetailProp) {
   );
 }
 
-async function PropertyDetail({ audience, params }: PropertyDetailProp) {
+async function PropertyDetail({
+  audience,
+  params,
+  searchParams,
+}: PropertyDetailProp) {
   const { id } = await params;
+  const { tab: requested } = await searchParams;
   const { data: property, error } = await handleGetProperty(id, audience);
   if (error?.status === 404) notFound();
-  if (error) {
-    return (
-      <p role="alert" className="text-error">
-        {error.message}
-      </p>
-    );
-  }
+  if (error) return <LoadError error={error} />;
 
   const title = propertyTitle(property);
   const access = PropertyAccess[audience];
+  const tabs = TABS.filter(
+    (tab) => !("landlordOnly" in tab) || audience === "landlord",
+  );
+  const current = tabs.find((tab) => tab.key === requested)?.key ?? tabs[0].key;
+  const base = PropertyRoutes[audience].detail(property.id);
   const details: [string, React.ReactNode][] = [
-    ["Address", formatAddress(property)],
     ["Type", PropertyTypeLabel[property.property_type]],
     ["Status", PropertyStatusLabel[property.property_status]],
     [
@@ -86,62 +96,61 @@ async function PropertyDetail({ audience, params }: PropertyDetailProp) {
           { label: title },
         ]}
       />
-      <div className="mt-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-heading">{title}</h1>
-        <Can permission={access.update}>
-          <div className="flex gap-2">
-            <Can permission={TenancyAccess[audience].create}>
-              <ButtonLink
-                href={`${TenancyRoutes[audience].create}?property=${property.id}`}
-                variant="quiet"
-                className="gap-2"
-              >
-                <FilePlus2 aria-hidden className="size-4" />
-                New tenancy
-              </ButtonLink>
-            </Can>
-            <ButtonLink
-              href={PropertyRoutes[audience].edit(property.id)}
-              variant="quiet"
-              className="gap-2"
-            >
-              <Pencil aria-hidden className="size-4" />
-              Edit
-            </ButtonLink>
-            {audience === "admin" && (
-              <DeletePropertyButton id={property.id} title={title} />
-            )}
-          </div>
-        </Can>
+      <div className="mt-4">
+        <PropertyHero audience={audience} property={property} />
       </div>
-      <dl className="divide-y divide-default rounded-xl border border-default">
-        {details.map(([label, value]) => (
-          <div key={label} className="grid gap-1 p-4 sm:grid-cols-[12rem_1fr]">
-            <dt className="text-sm text-fg-secondary">{label}</dt>
-            <dd className="whitespace-pre-line">{value}</dd>
+      <TabBar
+        label="Property sections"
+        className="mt-6 mb-6 border-b border-default"
+        tabs={tabs.map((tab) => ({
+          label: tab.label,
+          href: tab.key === "overview" ? base : `${base}?tab=${tab.key}`,
+          active: tab.key === current,
+        }))}
+      />
+      {current === "overview" && (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <UnitsSection
+            audience={audience}
+            propertyId={property.id}
+            units={property.units}
+            files={property.files}
+          />
+          <div className="flex flex-col gap-6">
+            <ListingSection
+              audience={audience}
+              propertyId={property.id}
+              status={property.listing_status}
+            />
+            <Card title="Details">
+              <dl className="divide-y divide-default">
+                {details.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="grid gap-1 py-3 first:pt-0 last:pb-0"
+                  >
+                    <dt className="text-caption text-fg-secondary">{label}</dt>
+                    <dd className="text-body-sm break-words whitespace-pre-line">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
           </div>
-        ))}
-      </dl>
-      <ListingSection
-        audience={audience}
-        propertyId={property.id}
-        status={property.listing_status}
-      />
-      <PropertyFilesSection
-        audience={audience}
-        propertyId={property.id}
-        files={property.files.filter((file) => file.unit_id === null)}
-        managePermission={access.update}
-      />
-      {audience === "landlord" && (
+        </div>
+      )}
+      {current === "files" && (
+        <PropertyFilesSection
+          audience={audience}
+          propertyId={property.id}
+          files={property.files.filter((file) => file.unit_id === null)}
+          managePermission={access.update}
+        />
+      )}
+      {current === "providers" && (
         <PropertyProvidersSection propertyId={property.id} />
       )}
-      <UnitsSection
-        audience={audience}
-        propertyId={property.id}
-        units={property.units}
-        files={property.files}
-      />
     </>
   );
 }

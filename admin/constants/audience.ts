@@ -37,3 +37,8 @@ export const landingPathFor = (member: Member, redirectTo?: string) => {
   rememberReturnPath(back);
   return home;
 };
+
+// Account settings stay inside the person's own layout: tenants have theirs in the
+// tenant area, everyone else uses the sidebar shell's page.
+export const accountPathFor = (member: Member) =>
+  audienceFor(member) === "tenant" ? Route.tenant.account : Route.account;

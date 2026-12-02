@@ -70,7 +70,7 @@ async function UserDetailContent({
   const details: [string, ReactNode][] = [
     ["Phone", user.phone_number ?? "—"],
     [
-      "Two-step sign-in",
+      "Two-step verification",
       user.has_authenticator ? "Authenticator set up" : "Not set up",
     ],
     [
@@ -78,9 +78,9 @@ async function UserDetailContent({
       <LocalTime key="Email verified" iso={user.email_verified_at} />,
     ],
     [
-      "Last log in",
+      "Last sign-in",
       user.last_login_at ? (
-        <LocalTime key="Last log in" iso={user.last_login_at} withTime />
+        <LocalTime key="Last sign-in" iso={user.last_login_at} withTime />
       ) : (
         "Never"
       ),
@@ -149,14 +149,6 @@ async function UserDetailContent({
               )}
             </Card>
           )}
-          {access.data && catalogue.data && (
-            <UserPermissionsSection
-              userId={user.id}
-              name={user.first_name}
-              data={access.data}
-              allPermissions={catalogue.data}
-            />
-          )}
         </div>
         <Card
           title="Account actions"
@@ -175,6 +167,16 @@ async function UserDetailContent({
           />
         </Card>
       </div>
+      {access.data && catalogue.data && (
+        <div className="mt-6">
+          <UserPermissionsSection
+            userId={user.id}
+            name={user.first_name}
+            data={access.data}
+            allPermissions={catalogue.data}
+          />
+        </div>
+      )}
     </>
   );
 }

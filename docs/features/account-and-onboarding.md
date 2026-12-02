@@ -1,8 +1,10 @@
 # Account and onboarding
 
-## Status — 12 November 2026
+## Status — 30 November 2026
 
-Shipped 11 November 2026. Not re-verified when this was written.
+Shipped 11 November 2026. On 30 November the account page body moved into shared components so
+tenants get it inside their own layout at `/tenant/account`, and the sections were put in cards on the
+current type scale. Typecheck, lint and tests pass; the moved page has **not been seen in a browser**.
 
 ## Goal
 
@@ -18,19 +20,22 @@ manage their own profile and password.
   sign-up form instead.
 - **Where people land:** `homePathFor` sends a member to `/admin`, `/landlord` or
   `/tenant` by role, or to onboarding when they have none.
-- **Account page** (`/account`):
+- **Account page:** `/account` for landlords and admins (sidebar shell), `/tenant/account` for
+  tenants (tenant layout, see [Tenant area](tenant-area.md)). Both render the same content. A
+  tenant who opens `/account` is redirected to `/tenant/account`. Links use `accountPathFor`.
   - **Profile:** edit first name, last name and phone number (blank clears it).
     Email can't be changed. Needs `accounts.update_profile`; admins must have
     finished two-step verification. Recorded in `account_access_history`.
-  - **Security:** change password, with the option to sign out other devices.
+  - **Security:** change password, with the option to log out of other devices.
 
 ## Source locations
 
 - `back-end/accounts/`: onboarding and profile views and services.
-- `admin/app/(app)/account/`: `page.tsx`, `profile-section.tsx`, `security-section.tsx`.
+- `admin/app/(app)/account/page.tsx` and `admin/app/tenant/account/page.tsx` (thin pages).
+- `admin/components/account/`: `account-settings.tsx`, `profile-section.tsx`, `security-section.tsx`.
 - `admin/app/auth/onboarding/`.
 - `admin/hooks/form/useOnboarding.ts`, `useUpdateProfile.ts`, `useChangePassword.ts`.
-- `admin/constants/audience.ts`: `homePathFor`.
+- `admin/constants/audience.ts`: `homePathFor`, `accountPathFor`.
 
 ## Not done
 
