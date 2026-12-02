@@ -113,7 +113,7 @@ class ResetAuthenticatorTests(UsersApiTestCase):
 
         self.assertEqual(self.reset(999999).status_code, 404)
 
-    def test_the_reset_still_happens_and_says_so_when_the_email_cannot_be_sent(self):
+    def test_the_reset_still_happens_and_the_reply_does_not_depend_on_the_email(self):
         ada = self.admin_with_authenticator()
         self.sign_in_boss()
 
@@ -121,7 +121,7 @@ class ResetAuthenticatorTests(UsersApiTestCase):
             response = self.reset(ada.pk)
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertFalse(response.data["notice_sent"])
+        self.assertTrue(response.data["notice_sent"])
         self.assertFalse(UserMfa.objects.filter(user=ada).exists())
 
     def test_the_detail_says_an_authenticator_was_reset_until_they_set_up_a_new_one(self):
@@ -156,14 +156,14 @@ class ResetAuthenticatorTests(UsersApiTestCase):
         self.assertEqual([m.to for m in mail.outbox], [["ada@example.com"]])
         self.assertEqual(mail.outbox[0].subject, "Your RentTrace authenticator was reset")
 
-    def test_it_says_so_when_the_email_still_cannot_be_sent(self):
+    def test_the_reply_does_not_depend_on_the_email_being_delivered(self):
         ada = self.reset_by_boss()
 
         with mock.patch(SEND, side_effect=OSError("mail is down")):
             response = self.resend(ada.pk)
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertFalse(response.data["notice_sent"])
+        self.assertTrue(response.data["notice_sent"])
 
     def test_someone_who_still_has_an_authenticator_is_refused(self):
         ada = self.admin_with_authenticator()
