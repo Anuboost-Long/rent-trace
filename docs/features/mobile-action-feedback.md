@@ -14,6 +14,7 @@ When something a person asked for works, the app says so in plain words, instead
 - It appears about a third of a second after the response, so a sheet that is closing has finished first.
 - The wording for every action lives in one table, `mobile/api/success-messages.ts`, matched on the request method and address. An action with no entry stays silent: signing in and out, refreshing a login, marking notifications read, and registering the phone for push.
 - A call can pass `quiet: true` to skip the popup. Errors are unchanged and still show as banners or alerts where the screen already did.
+- Saving the profile is announced by the profile form itself (one popup after the details and the photo are both sent), so its three calls are marked `quiet`.
 - Resending an invitation keeps its own alert, which names the email address, so there is no second popup for it.
 
 ## Source locations

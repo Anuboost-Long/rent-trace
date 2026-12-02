@@ -36,7 +36,8 @@
 			[
 				"expo-image-picker",
 				{
-					"photosPermission": "RentTrace uses your photos so you can choose a profile picture."
+					"photosPermission": "RentTrace uses your photos so you can add pictures and papers to a repair, a condition report or your profile.",
+					"cameraPermission": "RentTrace uses your camera so you can take a photo for a repair, a condition report or your profile."
 				}
 			],
 			[

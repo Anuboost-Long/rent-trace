@@ -80,7 +80,8 @@ export const handleAuthUpdateProfile = async (body: ProfileBody) => {
 	const result = await ApiService({
 		url: EndPoints.auth_profile,
 		method: 'PATCH',
-		data: body
+		data: body,
+		quiet: true
 	});
 	if (isException(result)) return result;
 	const profile: User = result.data;
@@ -118,12 +119,13 @@ export const handleAuthSetPicture = async (picked: PickedPicture) =>
 			url: EndPoints.auth_picture,
 			method: 'POST',
 			data: await pictureForm(picked),
-			header: { 'Content-Type': 'multipart/form-data' }
+			header: { 'Content-Type': 'multipart/form-data' },
+			quiet: true
 		})
 	);
 
 export const handleAuthRemovePicture = async () =>
-	saveProfileFrom(await ApiService({ url: EndPoints.auth_picture, method: 'DELETE' }));
+	saveProfileFrom(await ApiService({ url: EndPoints.auth_picture, method: 'DELETE', quiet: true }));
 
 export const handleAuthRefreshProfile = async () =>
 	saveProfileFrom(await ApiService({ url: EndPoints.auth_me }));

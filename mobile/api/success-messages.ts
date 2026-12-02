@@ -13,14 +13,6 @@ const RULES: [Method, RegExp, string, string][] = [
 		'Password changed',
 		'Your password was changed successfully.'
 	],
-	['PATCH', /auth\/profile\/$/, 'Profile updated', 'Your profile was updated successfully.'],
-	[
-		'POST',
-		/auth\/profile\/picture\/$/,
-		'Photo updated',
-		'Your profile photo was updated successfully.'
-	],
-	['DELETE', /auth\/profile\/picture\/$/, 'Photo removed', 'Your profile photo was removed.'],
 
 	[
 		'POST',

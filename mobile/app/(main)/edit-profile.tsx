@@ -1,5 +1,3 @@
-import { isException } from '@/api/api-helper';
-import { handleAuthRemovePicture, handleAuthSetPicture } from '@/api/services/auth/action';
 import Button from '@/components/button/button';
 import Touchable from '@/components/button/touchable';
 import Avatar from '@/components/common/avatar';
@@ -14,34 +12,20 @@ import { ThemeColors } from '@/core/theme/theme-types';
 import useProfileForm from '@/hooks/useProfileForm';
 import useSession from '@/hooks/useSession';
 import useThemeStyle from '@/hooks/useThemeStyle';
-import { ErrorMessage } from '@/utils/error-message-helper';
+import { pickPhotos } from '@/utils/file-helper';
 import { TimeHelper } from '@/utils/time-helper';
-import * as ImagePicker from 'expo-image-picker';
 import { CameraIcon, EnvelopeSimpleIcon } from 'phosphor-react-native';
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 export default function EditProfileScreen() {
 	const { themeStyle, theme } = useThemeStyle(styles);
 	const { profile } = useSession();
 	const form = useProfileForm(profile);
-	const [pictureError, setPictureError] = useState('');
+	const hasPhoto = profile?.picture_id != null && !form.removePicture;
 
 	const choosePicture = async () => {
-		setPictureError('');
-		const picked = await ImagePicker.launchImageLibraryAsync({
-			mediaTypes: ['images'],
-			quality: 0.85
-		});
-		if (picked.canceled) return;
-		const result = await handleAuthSetPicture(picked.assets[0]);
-		if (result && isException(result)) setPictureError(ErrorMessage(result).title);
-	};
-
-	const removePicture = async () => {
-		setPictureError('');
-		const result = await handleAuthRemovePicture();
-		if (result && isException(result)) setPictureError(ErrorMessage(result).title);
+		const [picked] = await pickPhotos(false);
+		if (picked) form.stagePicture(picked);
 	};
 
 	return (
@@ -58,10 +42,21 @@ export default function EditProfileScreen() {
 		>
 			<View style={themeStyle.avatarBlock}>
 				<View style={themeStyle.avatarFrame}>
-					<Avatar profile={profile} size={104} />
+					{form.newPicture ? (
+						<Image
+							source={{ uri: form.newPicture.uri }}
+							accessibilityLabel="New profile photo, not saved yet"
+							style={themeStyle.preview}
+						/>
+					) : (
+						<Avatar
+							profile={profile && form.removePicture ? { ...profile, picture_id: null } : profile}
+							size={104}
+						/>
+					)}
 					<Touchable
 						accessibilityLabel={
-							profile?.picture_id == null ? 'Add profile photo' : 'Change profile photo'
+							hasPhoto || form.newPicture ? 'Change profile photo' : 'Add profile photo'
 						}
 						feedback="scale"
 						onPress={choosePicture}
@@ -70,20 +65,32 @@ export default function EditProfileScreen() {
 						<CameraIcon size={20} color={theme.colors.OnPrimary} />
 					</Touchable>
 				</View>
-				{profile?.picture_id == null ? null : (
+				{hasPhoto || form.newPicture ? (
 					<Touchable
-						accessibilityLabel="Remove profile photo"
+						accessibilityLabel={form.newPicture ? 'Discard the new photo' : 'Remove profile photo'}
 						feedback="fade"
 						haptic={false}
-						onPress={removePicture}
+						onPress={form.discardPicture}
 						style={themeStyle.removePhoto}
 					>
-						<Text style={themeStyle.removePhotoLabel}>Remove photo</Text>
+						<Text style={themeStyle.removePhotoLabel}>
+							{form.newPicture ? 'Discard new photo' : 'Remove photo'}
+						</Text>
 					</Touchable>
-				)}
+				) : null}
+				{form.removePicture ? (
+					<Touchable
+						accessibilityLabel="Keep the current photo"
+						feedback="fade"
+						haptic={false}
+						onPress={form.keepPicture}
+						style={themeStyle.removePhoto}
+					>
+						<Text style={themeStyle.keepPhotoLabel}>Keep current photo</Text>
+					</Touchable>
+				) : null}
 			</View>
 
-			{pictureError ? <Banner title={pictureError} /> : null}
 			{form.errors.form ? <Banner title={form.errors.form} /> : null}
 
 			<View style={themeStyle.fields}>
@@ -180,5 +187,7 @@ const styles = (color: ThemeColors) =>
 			paddingHorizontal: 12
 		},
 		removePhotoLabel: { ...Type.footnote, color: color.Danger, fontWeight: '600' },
+		keepPhotoLabel: { ...Type.footnote, color: color.Primary, fontWeight: '600' },
+		preview: { width: 104, height: 104, borderRadius: 52 },
 		fields: { gap: 14 }
 	});
