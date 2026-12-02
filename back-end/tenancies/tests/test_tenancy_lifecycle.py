@@ -137,6 +137,9 @@ class TenancyLifecycleTests(TenancyApiTestCase):
     def test_a_tenancy_that_has_not_started_cannot_be_ended(self):
         self.join()
         self.act("activate")
+        Tenancy.objects.filter(pk=self.tenancy["id"]).update(
+            start_date=self.today + timedelta(days=7)
+        )
 
         response = self.act("end")
 
