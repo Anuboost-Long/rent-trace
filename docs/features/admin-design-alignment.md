@@ -1,5 +1,9 @@
 # Admin design alignment
 
+## Status — 2 December 2026 (font)
+
+The admin app now uses Google Sans (weights 400, 500, 600 and 700), the same typeface as the mobile app, loaded through `next/font/google` in `admin/app/layout.tsx` and wired to `--font-sans` in `admin/app/globals.css`. Code and numbers that used the mono font still use Geist Mono. Typecheck and lint pass and the font request resolves; **not yet seen in a browser**, so check line wrapping in narrow table columns and buttons, as Google Sans is slightly wider than Inter.
+
 ## Status — 25 November 2026
 
 All eight phases are built, using only APIs that already exist (no back-end changes). Type check,
@@ -26,7 +30,7 @@ Overview, Accounts, and Team and permissions already follow the frames, apart fr
 - Seen in Chrome as an admin on the tenancy page, Review cases, Maintenance and Document cases. Tenant and
   landlord pages use the same components and were not re-viewed.
 
-1. Foundations: Figma design tokens, the Inter font and restyled shared components (whole app)
+1. Foundations: Figma design tokens, the Google Sans font and restyled shared components (whole app)
 2. Admin shell: navy sidebar, top bar, new menu
 3. Sign-in and MFA screens (Figma A1). See [Authentication](authentication.md).
 4. Accounts list and detail (A4). See [Admin users](admin-users.md).
@@ -53,7 +57,7 @@ pages keep their layouts but share the new look, since they stay as API test pag
   - type scale: `text-display`, `text-heading`, `text-section`, `text-body`, `text-body-sm`,
     `text-caption`
 
-  The font is Inter. The old `text-foreground/70`-style classes were rewritten to these across the
+  The font is Google Sans, the same as the mobile app (changed from Inter on 2 December 2026). The old `text-foreground/70`-style classes were rewritten to these across the
   app.
 
 - **Shared components:**
