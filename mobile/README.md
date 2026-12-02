@@ -10,18 +10,20 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Build and open the app (a development build with `expo-dev-client`, not Expo Go)
 
    ```bash
-   npx expo start
+   npm run ios       # expo run:ios, simulator or a connected iPhone
+   npm run android   # expo run:android
    ```
 
-In the output, you'll find options to open the app in a
+   The first run compiles the native app, which takes a few minutes. Rebuild after adding or upgrading a package with native code. For everyday edits, start only the JavaScript server and open the installed app:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   npx expo start --dev-client
+   ```
+
+   On a phone, set `EXPO_PUBLIC_API_BASE_URL` in `.env.local` to the Mac's address on the Wi-Fi network (for example `http://192.168.0.140:8000/api`), not `localhost`, and run Django with `runserver 0.0.0.0:8000`.
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
@@ -68,4 +70,4 @@ One-time, by a person (they need the Apple login):
 3. **First iOS build:** `yarn preview:ios` (`eas build --platform ios --profile preview`). EAS asks you to sign in to Apple and creates the distribution certificate, provisioning profile and the push key. Say yes to push notifications.
 4. **Send to TestFlight:** `yarn submit:ios` (`eas submit --platform ios --latest`). Add testers in App Store Connect.
 
-Push needs a real iPhone build: it does not work in a simulator or in Expo Go. Android push also needs a Firebase `google-services.json`, which is not set up yet.
+Push needs a real iPhone build: it does not work in a simulator. Android push also needs a Firebase `google-services.json`, which is not set up yet.

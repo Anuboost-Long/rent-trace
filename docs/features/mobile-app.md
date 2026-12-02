@@ -1,5 +1,14 @@
 # Mobile app
 
+## Status — 2 December 2026 (development build)
+
+The app runs as a development build, not in Expo Go: `expo-dev-client` is installed and `npm run ios` / `npm run android` run `expo run:ios` / `expo run:android`. **Not verified:** a build on a phone; the first native build has not been run since the change. See `mobile/README.md`.
+
+- `expo-dev-client` and `expo-dev-launcher` are pinned to 58.0.19 (`overrides` in `mobile/package.json`): 58.0.20 and later call an iOS 27.1 SDK API that Xcode 27.0 does not have.
+- iOS builds need `"EXPO_USE_PRECOMPILED_MODULES": "false"` in `mobile/ios/Podfile.properties.json`; otherwise the precompiled `ExpoFileSystem` does not match the source-built `ExpoModulesCore` and the app aborts at launch. `ios/` is gitignored, so this is set per machine and is lost by `expo prebuild --clean`.
+- A phone needs the Mac's network address in `EXPO_PUBLIC_API_BASE_URL` and in the back end's `DJANGO_ALLOWED_HOSTS`; plain `python manage.py runserver` now listens on `0.0.0.0:8000` so the phone can reach it.
+- A server error page is no longer shown as the error text (`mobile/utils/error-message-helper.ts`).
+
 ## Status — 30 November 2026
 
 Phase 1 is in progress: Google Sans is the shared app typeface and is loaded before navigation renders; the light and dark theme surfaces, Explore discovery surface and Settings essentials (appearance, notification preference and logout) are being refined. TypeScript and Expo lint pass. The font loading path has not yet been run on a device. This includes foundation, design system, public browsing, listing detail, contact request, log in, sign up (Tenant or

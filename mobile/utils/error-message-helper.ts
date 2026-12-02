@@ -8,9 +8,15 @@ const GENERIC: Message = {
 	subtitle: 'Try again in a moment.'
 };
 
+/** A server error page (HTML) or a wall of text is not something to show a person. */
+const readableText = (text: string) => {
+	const trimmed = text.trim();
+	return trimmed === '' || trimmed.startsWith('<') || trimmed.length > 300 ? null : trimmed;
+};
+
 /** The first readable sentence the server sent, whether it came as text, a list or a field-by-field object. */
 const firstMessage = (data: unknown): string | null => {
-	if (typeof data === 'string') return data;
+	if (typeof data === 'string') return readableText(data);
 	if (Array.isArray(data)) return data.length > 0 ? firstMessage(data[0]) : null;
 	if (data && typeof data === 'object') {
 		const record = data as Record<string, unknown>;
