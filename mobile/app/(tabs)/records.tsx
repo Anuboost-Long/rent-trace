@@ -14,12 +14,11 @@ import Chip from '@/components/common/chip';
 import Container from '@/components/common/container';
 import EmptyState from '@/components/common/empty-state';
 import FadingScroll from '@/components/common/fading-scroll';
-import ListGroup from '@/components/common/list-group';
-import ListRow from '@/components/common/list-row';
 import SectionTitle from '@/components/common/section-title';
 import TabSwitcher, { TabItem } from '@/components/common/tab-switcher';
 import EvidenceReview from '@/components/landlord/evidence-review';
 import LandlordPapers from '@/components/landlord/landlord-papers';
+import ConditionSection from '@/components/records/condition-section';
 import RecordsScope, { ScopeItem } from '@/components/records/records-scope';
 import RecordsSummary from '@/components/records/records-summary';
 import RepairCard from '@/components/records/repair-card';
@@ -287,25 +286,16 @@ export default function RecordsScreen() {
 				/>
 			) : null}
 
-			{isTenant && active === 'condition' ? (
-				!detail || detail.unit_conditions.length === 0 ? (
-					<EmptyState
-						icon={ClipboardTextIcon}
-						title="No condition notes shared yet"
-						message="Your landlord chooses which condition notes you can see."
+			{isTenant && scope && active === 'condition' ? (
+				detail ? (
+					<ConditionSection
+						key={scope.id}
+						tenancyId={scope.id}
+						current={scope.current}
+						notes={detail.unit_conditions}
 					/>
 				) : (
-					<ListGroup title="Condition of your home">
-						{detail.unit_conditions.map((note) => (
-							<ListRow
-								key={note.id}
-								title={note.title}
-								subtitle={[note.description, `Checked ${TimeHelper.formatDate(note.observed_at)}`]
-									.filter(Boolean)
-									.join('\n')}
-							/>
-						))}
-					</ListGroup>
+					<SkeletonBlock height={220} radius={Radius.card} />
 				)
 			) : null}
 			<View />

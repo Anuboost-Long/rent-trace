@@ -9,6 +9,7 @@
 - **A scope bar** at the top of Records says which tenancy everything below belongs to: the property and unit, its status and dates. With more than one tenancy it opens a list to switch (tenants: their tenancies; landlords: every tenancy on their units). Tenants start on the tenancy chosen in the Tenancy tab; landlords start on the first active one.
 - **Repairs follow the scope.** Only repairs on that unit are listed and counted, instead of every tenancy mixed together.
 - **Papers for both roles.** Tenants keep Upload a paper, confirm and flag. Landlords get a Papers segment with Publish a paper, New version and Ask an admin, the same list that is on the landlord tenancy screen. The button names the tenancy it applies to ("for Unit 2, Bondi"). On an ended or cancelled tenancy the button is replaced by a line saying why.
+- **Condition (tenant)** shows three counts (notes from the landlord, reports sent, reports needing a reply), the landlord's notes as cards with the full text and check date, and **Reported by you**: each report card leads with up to three photos (plus a "+N" tile), its status pill, date, a preview of the text and any rejection or admin reason; tapping opens the existing report sheet. **Report a condition** sits in the section header for a current tenancy. A landlord's own note has no photos or room because the API does not store them yet.
 - **Landlord Reports** are loaded for the chosen unit. Before, the screen asked for reports with no unit, the server refused, and the tab always looked empty.
 - **Empty states say what to do:** no tenancy yet (tenant: wait for an invitation; landlord: create a tenancy), no repairs, no papers with the add button next to it.
 
@@ -37,7 +38,7 @@ repair, confirming or flagging a paper and the rest of phases 3 and 5 build on t
 
 ## Source locations
 
-- `mobile/app/(tabs)/records.tsx`, `mobile/components/records/records-scope.tsx` (scope bar and switcher)
+- `mobile/app/(tabs)/records.tsx`, `mobile/components/records/records-scope.tsx` (scope bar and switcher), `mobile/components/records/condition-section.tsx`
 - `mobile/api/services/records/{action,jotai}.ts`, `mobile/@types/records/type.ts`, endpoints in `mobile/api/api-config.ts`
 - `mobile/components/common/` (`segmented-control`, `status-pill`, `list-group`, `list-row`)
 
