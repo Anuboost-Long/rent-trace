@@ -68,6 +68,7 @@ export default function RequestContactForm({
         type="submit"
         className="w-full"
         pending={pending}
+        pendingLabel="Sending request…"
         disabled={message.trim() === ""}
       >
         Request contact
