@@ -69,7 +69,7 @@ export default function EvidenceSheet({
 	if (mode === 'reply') {
 		return (
 			<RequestSheet
-				title="Reply to your landlord"
+				title={report.escalated_at ? 'Reply to the admin' : 'Reply to your landlord'}
 				intro={report.information_request ?? undefined}
 				submitLabel="Send reply"
 				fields={[
@@ -130,7 +130,10 @@ export default function EvidenceSheet({
 			footer={
 				<View style={themeStyle.actions}>
 					{report.status === 'NEEDS_INFORMATION' ? (
-						<Button label="Reply" onPress={() => setMode('reply')} />
+						<Button
+							label={report.escalated_at ? 'Reply to the admin' : 'Reply'}
+							onPress={() => setMode('reply')}
+						/>
 					) : null}
 					{['PENDING_REVIEW', 'NEEDS_INFORMATION'].includes(report.status) ? (
 						<Button label="Withdraw report" variant="quiet" onPress={withdraw} />

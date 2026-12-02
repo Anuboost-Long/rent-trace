@@ -34,7 +34,11 @@ export default function ReplyDialog({
   return (
     <ConfirmDialog
       open
-      title={`Reply about ${report.title}`}
+      title={
+        report.escalated_at
+          ? `Reply to the admin about ${report.title}`
+          : `Reply about ${report.title}`
+      }
       message={report.information_request ?? "More information was asked for."}
       confirmLabel="Send reply"
       pending={pending}

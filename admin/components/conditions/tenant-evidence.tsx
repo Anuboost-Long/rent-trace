@@ -84,7 +84,7 @@ export default function TenantEvidence({
                         disabled={pending}
                         onClick={() => setReplying(report)}
                       >
-                        Reply
+                        {report.escalated_at ? "Reply to the admin" : "Reply"}
                       </Button>
                     )}
                     {(report.status === "PENDING_REVIEW" ||
