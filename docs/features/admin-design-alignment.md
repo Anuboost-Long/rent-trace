@@ -2,7 +2,9 @@
 
 ## Status — 2 December 2026 (font)
 
-The admin app now uses Google Sans (weights 400, 500, 600 and 700), the same typeface as the mobile app, loaded through `next/font/google` in `admin/app/layout.tsx` and wired to `--font-sans` in `admin/app/globals.css`. Code and numbers that used the mono font still use Geist Mono. Typecheck and lint pass and the font request resolves; **not yet seen in a browser**, so check line wrapping in narrow table columns and buttons, as Google Sans is slightly wider than Inter.
+**Per-request API calls are marked dynamic (2 December 2026).** `ApiServiceServer`, `ApiUploadServer` and `handleGetViewer` now call `await connection()` first. Next's instant-navigation check reported a `Date.now()` "Blocking Route" error on `/tenant/tenancies/[id]`, raised from the header's `RoleNav` (it reads the signed-in person). The reading is per request by nature, so it is declared dynamic as Next advises. The production build passes (88 pages). **The overlay itself only appears in the browser, so whether it is gone is not yet confirmed.**
+
+The admin app now uses Google Sans (weights 400, 500, 600 and 700), the same typeface as the mobile app, loaded from files in `admin/app/fonts/` (the same OFL-licensed font files as the mobile app, cut down to Latin characters, about 28 KB each) with `next/font/local` in `admin/app/layout.tsx`, so building needs no network and Next prints no font warning and wired to `--font-sans` in `admin/app/globals.css`. Code and numbers that used the mono font still use Geist Mono. Typecheck and lint pass and the font request resolves; **not yet seen in a browser**, so check line wrapping in narrow table columns and buttons, as Google Sans is slightly wider than Inter.
 
 ## Status — 25 November 2026
 
