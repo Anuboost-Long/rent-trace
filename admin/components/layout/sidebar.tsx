@@ -5,8 +5,8 @@ import type { Me } from "@/types/auth/models";
 import clsx from "clsx";
 import { memo } from "react";
 
-import SidebarBell from "./sidebar-bell";
 import NavLink, { type SidebarTone } from "./nav-link";
+import SidebarBell from "./sidebar-bell";
 import SidebarProfile from "./sidebar-profile";
 
 type SidebarProp = Readonly<{

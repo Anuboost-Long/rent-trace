@@ -5,12 +5,12 @@ import StatusBadge from "@/components/common/status-badge";
 import DataTable, { type Column } from "@/components/common/table/data-table";
 import Pagination from "@/components/common/table/pagination";
 import { ListSkeleton } from "@/components/layout/page-skeletons";
+import { TenancyStatusTone, toneFor } from "@/constants/status-tones";
 import {
   TenancyAccess,
   TenancyRoutes,
   TenancyStatusLabel,
 } from "@/constants/tenancies";
-import { TenancyStatusTone, toneFor } from "@/constants/status-tones";
 import type { TenancyAudience, TenancySummary } from "@/types/tenancies/models";
 import { formatDate } from "@/utils/format-date";
 import { Plus } from "lucide-react";

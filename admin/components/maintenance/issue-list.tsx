@@ -4,12 +4,12 @@ import StatusBadge from "@/components/common/status-badge";
 import DataTable, { type Column } from "@/components/common/table/data-table";
 import Pagination from "@/components/common/table/pagination";
 import { ListSkeleton } from "@/components/layout/page-skeletons";
-import { IssueStatusTone, toneFor } from "@/constants/status-tones";
 import {
   IssuePriorityLabel,
   IssueRoutes,
   IssueStatusLabel,
 } from "@/constants/maintenance";
+import { IssueStatusTone, toneFor } from "@/constants/status-tones";
 import type {
   IssueSummary,
   MaintenanceAudience,

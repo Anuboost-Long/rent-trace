@@ -13,16 +13,13 @@ import {
   PropertyTypeLabel,
 } from "@/constants/properties";
 import type { PropertyAudience } from "@/types/properties/models";
-import {
-  ownerName,
-  propertyTitle,
-} from "@/utils/property-address";
+import { ownerName, propertyTitle } from "@/utils/property-address";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import ListingSection from "./listing-section";
-import PropertyHero from "./property-hero";
 import PropertyFilesSection from "./property-files-section";
+import PropertyHero from "./property-hero";
 import UnitsSection from "./units-section";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

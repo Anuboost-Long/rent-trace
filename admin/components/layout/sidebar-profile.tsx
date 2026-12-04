@@ -52,12 +52,7 @@ export default function SidebarProfile({
     "flex h-10 w-full items-center gap-2 rounded-lg px-3 text-body-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border";
 
   return (
-    <div
-      ref={rootRef}
-      className={clsx(
-        "relative shrink-0 rounded-xl",
-      )}
-    >
+    <div ref={rootRef} className={clsx("relative shrink-0 rounded-xl")}>
       {collapseToggle && (
         <div
           className={clsx(
