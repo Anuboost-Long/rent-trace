@@ -5,7 +5,7 @@ from users.resources.user_detail import UserDetailResource
 
 class NoticeSentResource(serializers.Serializer):
     notice_sent = serializers.BooleanField(
-        help_text="False when the email could not be sent. Try again from the user's page."
+        help_text="True once the email is queued. It is sent in the background; a failure is logged, not returned."
     )
 
 

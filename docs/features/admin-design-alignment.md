@@ -1,5 +1,11 @@
 # Admin design alignment
 
+## Status — 2 December 2026 (font)
+
+**Per-request API calls are marked dynamic (2 December 2026).** `ApiServiceServer`, `ApiUploadServer` and `handleGetViewer` now call `await connection()` first. Next's instant-navigation check reported a `Date.now()` "Blocking Route" error on `/tenant/tenancies/[id]`, raised from the header's `RoleNav` (it reads the signed-in person). The reading is per request by nature, so it is declared dynamic as Next advises. The production build passes (88 pages). **The overlay itself only appears in the browser, so whether it is gone is not yet confirmed.**
+
+The admin app now uses Google Sans (weights 400, 500, 600 and 700), the same typeface as the mobile app, loaded from files in `admin/app/fonts/` (the same OFL-licensed font files as the mobile app, cut down to Latin characters, about 28 KB each) with `next/font/local` in `admin/app/layout.tsx`, so building needs no network and Next prints no font warning and wired to `--font-sans` in `admin/app/globals.css`. Code and numbers that used the mono font still use Geist Mono. Typecheck and lint pass and the font request resolves; **not yet seen in a browser**, so check line wrapping in narrow table columns and buttons, as Google Sans is slightly wider than Inter.
+
 ## Status — 25 November 2026
 
 All eight phases are built, using only APIs that already exist (no back-end changes). Type check,
@@ -26,7 +32,7 @@ Overview, Accounts, and Team and permissions already follow the frames, apart fr
 - Seen in Chrome as an admin on the tenancy page, Review cases, Maintenance and Document cases. Tenant and
   landlord pages use the same components and were not re-viewed.
 
-1. Foundations: Figma design tokens, the Inter font and restyled shared components (whole app)
+1. Foundations: Figma design tokens, the Google Sans font and restyled shared components (whole app)
 2. Admin shell: navy sidebar, top bar, new menu
 3. Sign-in and MFA screens (Figma A1). See [Authentication](authentication.md).
 4. Accounts list and detail (A4). See [Admin users](admin-users.md).
@@ -53,7 +59,7 @@ pages keep their layouts but share the new look, since they stay as API test pag
   - type scale: `text-display`, `text-heading`, `text-section`, `text-body`, `text-body-sm`,
     `text-caption`
 
-  The font is Inter. The old `text-foreground/70`-style classes were rewritten to these across the
+  The font is Google Sans, the same as the mobile app (changed from Inter on 2 December 2026). The old `text-foreground/70`-style classes were rewritten to these across the
   app.
 
 - **Shared components:**
@@ -92,7 +98,7 @@ Figma shows things the API can't give yet:
 - **Sign-in:** locked, wrong sign-in method and suspended all get the same "Email or password is
   incorrect." error, by design, so the separate Figma states are not shown.
 - **Overview:** no "Needs you" queue (cases), removal requests or email delivery failures.
-- **Not built at all:** Cases (A3), Removal requests (A6) and Audit log (A7) have no API.
+- **Not built at all:** Audit log (A7): history is written but no endpoint reads it. Cases (A3) and Removal requests (A6) were built later; see [Reviews](reviews.md).
 - **Permission codes** differ from Figma (`reviews.decide` rather than `cases.decide`); the real
   codes are shown.
 

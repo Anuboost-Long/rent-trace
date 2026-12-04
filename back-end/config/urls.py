@@ -45,6 +45,7 @@ urlpatterns = [
     path("api/landlord/condition-evidence/", include("reviews.landlord_urls")),
     path("api/admin/review-cases/", include("reviews.admin_urls")),
     path("api/admin/documents/", include("documents.admin_urls")),
+    path("api/admin/change-history/", include("history.urls")),
     path("api/landlord/documents/", include("documents.landlord_urls")),
     path("api/tenant/tenancies/<int:tenancy_id>/documents/", include("documents.tenant_urls")),
     path("api/admin/removal-requests/", include("reviews.admin_removal_urls")),

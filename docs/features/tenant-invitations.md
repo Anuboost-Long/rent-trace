@@ -53,7 +53,7 @@ Builds on the `tenancy_invitations` table and the rules in
   is renewed.
 - **Revoke** ends a pending or expired invite. Accepted and revoked invites can't
   be resent or revoked (404). A revoked email can be invited again.
-- An invite's status is `PENDING`, `ACCEPTED`, `REVOKED` or `EXPIRED`. Responses
+- An invite's status is `PENDING`, `ACCEPTED`, `DECLINED`, `REVOKED` or `EXPIRED`. Responses
   never include the token.
 
 ### Accepting (the tenant)
@@ -75,6 +75,13 @@ Builds on the `tenancy_invitations` table and the rules in
   (409).
 - Inviting creates no relationship; the invitee is a tenant only after accepting.
 
+### Declining (the tenant)
+
+- The same list and the invitation page (`/invitations/accept?token=…`) each have a **Decline** button, with a confirmation. Someone who already said yes and is waiting for the landlord can still decline.
+- `POST /api/tenant/invitations/decline/` with `token`, or `POST /api/tenant/invitations/<id>/decline/`. Same rules as accepting: a signed-in tenant whose **verified** email is the invited one; anything else gets the same 400.
+- Declining sets `invitee_declined_at` and `invitee_declined_by` and ends the invitation (`revoked_at`), so the slot is free and the landlord can invite the same email again. The landlord sees it as `DECLINED`, and whoever sent it gets a `TENANCY_INVITATION_DECLINED` notification.
+- Built in the web app and the mobile app; see [Mobile email links and invitations](mobile-email-links.md). Back end tests pass; the web buttons are type-checked and linted but have not been opened in a browser.
+
 ### Who can call what
 
 | Who      | Path                       | Permissions                                                      |
@@ -93,6 +100,23 @@ Builds on the `tenancy_invitations` table and the rules in
 | `POST <id>/invitations/`                        | Invite `email`, `is_primary` |
 | `POST <id>/invitations/<invitation_id>/resend/` | New token and expiry         |
 | `POST <id>/invitations/<invitation_id>/revoke/` | Revoke                       |
+
+## Signing up from an invite link — built 30 November 2026
+
+Front end only. Typecheck, lint, 4 unit tests (`utils/return-path.test.ts`) pass. Seen in Chrome as the `+housemate` tenant: signed out, opened an invite link, went to Create an account, returned to a plain sign-in page and signed in, and landed on the accept page. **Not seen:** a real new-user sign-up with email verification and onboarding, and the Google path (not set up on this server). Checked first: a signed-out visit to `/invitations/accept?token=...` already redirects to
+`/auth/sign-in?redirect=<the link>` and sign-in honours it, so the older note that the token was dropped on
+the way to home is out of date. What is still lost is the link for someone **without an account**: the
+sign-up, email verification, onboarding and Google steps all end at the person's home page.
+
+- **Behaviour.** When the sign-in page opens with a valid local `redirect`, the path is remembered in the
+  browser (`localStorage`, 2 hours). The next successful sign-in (password or Google) goes to that path and
+  clears it. If the person has no role yet, onboarding comes first, and the path is used after they choose one.
+  Verifying the email in another tab or after a restart still works because the path is stored, not in the tab.
+- **Rules.** Only paths that start with a single `/` are accepted. A blocked or full `localStorage` falls back
+  to the old behaviour (the `redirect` in the URL still works for password sign-in).
+- **Acceptance.** Signed out, open an invite link, create an account, verify, sign in, choose Tenant and land
+  on the accept page for that invitation; the same with Google; a normal sign-in later goes home.
+- **Not changed.** The token is not sent anywhere new, and the accept page still checks it.
 
 ## Source locations
 

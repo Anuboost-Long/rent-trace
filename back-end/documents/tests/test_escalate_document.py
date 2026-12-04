@@ -13,7 +13,9 @@ ADMIN_CASES = "/api/admin/documents/cases/"
 REVIEW_CASES = "/api/admin/review-cases/"
 
 
-class EscalateDocumentTests(DocumentApiTestCase):
+class EscalatedDocumentTestCase(DocumentApiTestCase):
+    """A published paper and an admin, with helpers to flag, escalate and decide."""
+
     def setUp(self):
         super().setUp()
         self.admin = self.sign_in_as_admin(email="admin@example.com")
@@ -52,6 +54,8 @@ class EscalateDocumentTests(DocumentApiTestCase):
     def case(self):
         return ReviewRequest.objects.document_cases().get()
 
+
+class EscalateDocumentTests(EscalatedDocumentTestCase):
     def test_a_tenant_sends_a_flagged_version_to_an_admin(self):
         self.flagged()
 

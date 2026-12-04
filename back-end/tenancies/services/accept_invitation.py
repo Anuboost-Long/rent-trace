@@ -13,7 +13,7 @@ def accept_invitation(*, user, token=None, invitation_id=None):
     wait for the landlord. A landlord's own invitation counts as the landlord's yes."""
     now = timezone.now()
     invitation = lock_pending_invitation(now, token=token, invitation_id=invitation_id)
-    if not _is_addressed_to(invitation, user) or invitation.tenancy.status in CLOSED_STATUSES:
+    if not is_addressed_to(invitation, user) or invitation.tenancy.status in CLOSED_STATUSES:
         raise ValidationError({"invitation": INVALID_INVITATION})
     if invitation.invitee_accepted_at is None:
         invitation.invitee_accepted_at = now
@@ -26,7 +26,7 @@ def accept_invitation(*, user, token=None, invitation_id=None):
     return invitation
 
 
-def _is_addressed_to(invitation, user):
+def is_addressed_to(invitation, user):
     return (
         invitation is not None
         and user.email_verified_at is not None

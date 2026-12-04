@@ -3,5 +3,6 @@ from overview.resources.maintenance_figures import MaintenanceFiguresResource
 from overview.resources.overview import OverviewResource
 from overview.resources.people_figures import PeopleFiguresResource
 from overview.resources.property_figures import PropertyFiguresResource
+from overview.resources.rent_timeline import RentTimelineMonthResource, RentTimelineResource
 from overview.resources.tenancy_figures import TenancyFiguresResource
 from overview.resources.weekly_figures import WeeklyFiguresResource

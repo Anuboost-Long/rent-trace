@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 
 from accounts.security.mfa_permission import MfaCompleted
 from accounts.services.shared.account_rules import has_role, is_admin_side
-from overview import resources, services
+from overview import dtos, resources, services
 
 
 class IsAdminSide(BasePermission):
@@ -38,3 +38,18 @@ class LandlordOverviewView(APIView):
         return Response(
             resources.OverviewResource(services.get_landlord_overview(user=request.user)).data
         )
+
+
+class LandlordRentTimelineView(APIView):
+    permission_classes = [IsAuthenticated, MfaCompleted, IsLandlord]
+
+    @extend_schema(
+        operation_id="landlord_rent_timeline",
+        parameters=[dtos.RentTimelineQueryDto],
+        responses=resources.RentTimelineResource,
+    )
+    def get(self, request):
+        query = dtos.RentTimelineQueryDto(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        figures = services.get_rent_timeline(user=request.user, **query.validated_data)
+        return Response(resources.RentTimelineResource(figures).data)

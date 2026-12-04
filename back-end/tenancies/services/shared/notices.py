@@ -53,6 +53,20 @@ def invitation_accepted(invitation, tenant, *, finished_by=None):
     )
 
 
+def invitation_declined(invitation, tenant):
+    """The invited person said no. Whoever sent the invitation is told."""
+    sender = invitation.created_by
+    if sender is None or sender.pk == tenant.pk:
+        return
+    notify(
+        [sender],
+        kind=Kind.TENANCY_INVITATION_DECLINED,
+        title="Invitation declined",
+        body=f"{_name(tenant)} declined the invitation to join {place_name(invitation.tenancy)}.",
+        subject_id=invitation.tenancy_id,
+    )
+
+
 def housemate_requested(tenancy, requester):
     notify(
         _owners(tenancy),

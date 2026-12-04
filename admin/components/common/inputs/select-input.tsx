@@ -1,7 +1,7 @@
 "use client";
+import { placeListNear } from "@/utils/floating-position";
 import clsx from "clsx";
 import { Check, ChevronDown } from "lucide-react";
-import { placeListNear } from "@/utils/floating-position";
 import {
   Fragment,
   useEffect,

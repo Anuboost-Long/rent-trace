@@ -87,7 +87,25 @@ def find_note_landlord_may_correct(user, record_id):
     return found
 
 
-def find_correction_I_asked(user, request_id, *, lock=False):
+def find_note_admin_may_correct(record_id):
+    found = (
+        ConditionRecord.objects.filter(
+            pk=record_id,
+            record_type=ConditionRecordType.DISCREPANCY,
+            accepted_version__isnull=False,
+            deleted_at__isnull=True,
+        )
+        .select_related("property_unit__property")
+        .first()
+    )
+    if found is None:
+        raise NotFound(NO_NOTE)
+    return found
+
+
+def find_correction_I_asked(user, request_id, *, lock=False, as_admin=False):
+    if as_admin:
+        return find_correction_for_admin(request_id, lock=lock)
     requests = ReviewRequest.objects.corrections().filter(requested_by=user)
     found = _locked(requests.with_correction_details(), lock).filter(pk=request_id).first()
     if found is None:
@@ -126,6 +144,15 @@ def find_records_tenant_may_remove(unit, user, record_ids):
     return _all_or_not_found(found, record_ids)
 
 
+def find_records_admin_may_remove(record_ids):
+    found = (
+        ConditionRecord.objects.filter(pk__in=record_ids, deleted_at__isnull=True)
+        .select_related("property_unit__property")
+        .select_for_update(of=("self",))
+    )
+    return _all_or_not_found(found, record_ids)
+
+
 def find_records_landlord_may_remove(user, record_ids):
     found = ConditionRecord.objects.filter(
         pk__in=record_ids,
@@ -142,7 +169,9 @@ def _all_or_not_found(found, record_ids):
     return records
 
 
-def find_removal_I_asked(user, request_id, *, lock=False):
+def find_removal_I_asked(user, request_id, *, lock=False, as_admin=False):
+    if as_admin:
+        return find_removal_for_admin(request_id, lock=lock)
     requests = ReviewRequest.objects.removals().filter(requested_by=user)
     found = _locked(requests.with_removal_details(), lock).filter(pk=request_id).first()
     if found is None:

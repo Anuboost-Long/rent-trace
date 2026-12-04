@@ -393,5 +393,55 @@ super admin acting for someone.
 
 ## Not done
 
-The screens for asking for more information, and the landlord and tenant screens for corrections and
-removal (only the admin screens exist). Reviews of providers are not planned. Documents are in [Documents](documents.md).
+Landlord and tenant screens for corrections and removal are built and were walked through on 30 Nov 2026. A super admin acting for a party on corrections, removals or documents is not built. Reviews of providers are not planned. Documents are in [Documents](documents.md).
+
+## Party screens for corrections and removal — built 30 November 2026
+
+Landlord and tenant screens for the two APIs above. Back end: 100 `reviews` tests pass. Admin: typecheck, lint and the production build pass. Seen in Chrome on 30 November 2026 on tenancy 6: as the `+housemate` tenant, a correction on a shared note and a removal of an approved report (both sent, "Waiting for an admin" replaced the buttons, the removal withdrawn, buttons came back) at desktop and 375px wide; as the `+landlord`, the list showing the tenant's waiting correction without Withdraw, and a correction sent on an approved report. **Not tried:** an admin deciding these and the requester seeing the outcome, a STALE request, a failed submit, and 320px.
+
+**Behaviour**
+
+- **Tenant, on a tenancy page.** Each landlord note shown to them has **Ask for a correction**. Each of
+  their own reports has **Ask to remove**. A record with a request already waiting shows "Waiting for an
+  admin" in place of the button (the API allows one waiting request per record).
+- **Landlord, on a tenancy page.** An **approved** tenant report has **Ask for a correction** and **Ask to
+  remove**; a rejected or withdrawn one has **Ask to remove** only, since a correction needs an accepted version. Landlords still edit and
+  delete their own notes directly, so removal is not offered on those.
+- **Requests to an admin** section on both pages lists every request with its status, the admin's reason
+  once decided, and **Withdraw** while it waits. This is where a rejected or approved outcome stays visible.
+  A `STALE` correction reads "The note changed. Ask again."
+- **Correction dialog:** what is incorrect, the corrected wording (starts as the current text), and why.
+  **Removal dialog:** reason, and a checkbox "Also hide related notes and photos" (on by default).
+- Admins viewing a tenancy see neither the buttons nor the list (the landlord endpoints are not open to them); they use the Corrections and Removal requests queues. A super admin acting for a party
+  is not covered by the API for these.
+
+**Back end change:** `EvidenceResource` gains `record_id`, the condition record a report is about. Without
+it neither side could name the record to correct or remove.
+
+**Acceptance:** each button opens a dialog that keeps the submit disabled until required fields are filled,
+shows the server's message on failure and an alert on success; a waiting request replaces the button; withdraw
+works; dialogs scroll inside on a 320px screen; nothing here is reachable from admin-only routes.
+
+## A super admin acting for a party on corrections and removals — API built 30 November 2026
+
+Back end done (10 tests in `test_super_admin_requests.py`); the buttons are built (30 Nov 2026): a super admin sees **Ask for a correction as the landlord** and **Ask to remove as the landlord** on approved reports on the admin tenancy page, and **Withdraw for <name>** on the correction and removal detail pages. Typecheck and lint pass; **not yet seen in a browser**. The admin tenancy page cannot show which records already have a waiting request (the admin endpoints list queues, not a unit), so asking twice shows the server's message in the dialog.
+
+- **Ask for the landlord.** `POST /api/admin/condition-corrections/ask/` and `POST /api/admin/removal-requests/ask/`
+  (super admin only) take the same body as the landlord's endpoints. The request is the property's **primary
+  owner's** (`requested_by` and side `LANDLORD`), so the owner sees and can withdraw it. The admin is the
+  actor on the submission and the status history, and `on_behalf_of` is the owner.
+- **Withdraw for whoever asked.** `POST /api/admin/condition-corrections/<id>/cancel/` and `POST /api/admin/removal-requests/<id>/cancel/` withdraws a waiting request for
+  its requester (tenant or landlord). Actor is the admin, `on_behalf_of` is the requester.
+- Same rules as the party endpoints: one waiting request per record (400), only what that party could ask for.
+  A regular admin gets 403. Asking for a tenant is not covered.
+
+## Admin asks for more information on an escalated report — 2 December 2026
+
+Built for escalated **condition reports**; back end tests pass (reviews suite), admin, web and mobile typecheck and lint pass. **Not yet walked through in a browser or on a device.** Papers (document cases) got the same step later the same day; see `documents.md`.
+
+- **Admin:** on a case in **Review cases**, **Ask for more information** sits beside Approve and Reject. The admin writes a question (required). `POST /api/admin/review-cases/<id>/request-information/` with `reason` and `idempotency_key` (`reviews.admin_review`). The case and its report both move to `NEEDS_INFORMATION`; the case leaves the **Waiting for you** list and shows under **Waiting for a reply** (`?status=NEEDS_INFORMATION`).
+- **Both sides are asked.** The tenant who wrote the report is told ("An admin asked for more information"), and so is the landlord of the property (same notification kind, `CONDITION_EVIDENCE_INFO_REQUESTED`).
+- **Either side can reply.** The tenant uses the existing **Reply** (it can also correct the title, text and photos, which makes a new revision). The landlord uses **Reply to the admin** (`POST /api/landlord/condition-evidence/<id>/answer-admin/`, `{message}`, permission `reviews.escalate`); it adds only a message. The first reply from either side returns the case to **Waiting for you** and tells the admins who can decide; the admin can then decide or ask again. A reply is refused (400) when no admin question is waiting.
+- **The conversation** (questions and answers, with names, oldest first) appears on the admin case (`information_thread`), and on the tenant's and landlord's report, so everyone sees the same thread.
+- **Labels:** a question from an admin reads "An admin asked for more information" (web) or "An admin asked for more" (mobile), not "Your landlord asked for more".
+- Source: `back-end/reviews/services/request_case_information.py`, `answer_admin_question.py`, `shared/admin_questions.py`, `respond_to_information.py` (routes a reply back to the admin when an admin asked), `admin_views.py`, `landlord_views.py`; admin `components/reviews/review-case-item.tsx`, `components/conditions/answer-admin-dialog.tsx`; mobile `components/landlord/evidence-review.tsx`, `constants/resources/tenancy-detail-resource.ts`.

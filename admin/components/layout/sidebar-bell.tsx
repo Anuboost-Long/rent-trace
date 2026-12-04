@@ -19,7 +19,8 @@ export default function SidebarBell({
 }: SidebarBellProp) {
   const unread = useUnreadCount();
   const isAdmin = tone === "admin";
-  const label = unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
+  const label =
+    unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
 
   return (
     <Link

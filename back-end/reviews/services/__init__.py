@@ -1,4 +1,5 @@
 from reviews.services.add_evidence_photo import add_evidence_photo
+from reviews.services.answer_admin_question import answer_admin_question
 from reviews.services.approve_correction import approve_correction
 from reviews.services.approve_dispute import approve_dispute
 from reviews.services.approve_evidence import approve_evidence
@@ -30,6 +31,7 @@ from reviews.services.reject_correction import reject_correction
 from reviews.services.reject_dispute import reject_dispute
 from reviews.services.reject_evidence import reject_evidence
 from reviews.services.reject_removal import reject_removal
+from reviews.services.request_case_information import request_case_information
 from reviews.services.request_correction import request_correction
 from reviews.services.request_information import request_information
 from reviews.services.request_removal import request_removal

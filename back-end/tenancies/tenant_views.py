@@ -65,6 +65,29 @@ class AcceptByIdView(TenantView):
         return Response(resources.MyInvitationResource(invitation).data)
 
 
+class DeclineByTokenView(TenantView):
+    @extend_schema(
+        operation_id="tenant_invitations_decline_by_token",
+        request=dtos.AcceptInvitationDto,
+        responses=resources.MyInvitationResource,
+    )
+    def post(self, request):
+        fields = validated(dtos.AcceptInvitationDto, request.data)
+        invitation = services.decline_invitation(user=request.user, token=fields["token"])
+        return Response(resources.MyInvitationResource(invitation).data)
+
+
+class DeclineByIdView(TenantView):
+    @extend_schema(
+        operation_id="tenant_invitations_decline_by_id",
+        request=None,
+        responses=resources.MyInvitationResource,
+    )
+    def post(self, request, invitation_id):
+        invitation = services.decline_invitation(user=request.user, invitation_id=invitation_id)
+        return Response(resources.MyInvitationResource(invitation).data)
+
+
 class TenantTenancyView(PermissionedView):
     permission_classes = [*PermissionedView.permission_classes, IsTenant]
     required_permissions = {"GET": "tenancies.view"}

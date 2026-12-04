@@ -64,11 +64,18 @@ export default function PermissionsEditor({
           </p>
         ) : (
           <div className="space-y-5">
-            {Object.entries(Object.groupBy(catalogue, (permission) => permission.module)).map(([module, permissions]) => (
-              <section key={module} className="overflow-hidden rounded-lg border border-default">
+            {Object.entries(
+              Object.groupBy(catalogue, (permission) => permission.module),
+            ).map(([module, permissions]) => (
+              <section
+                key={module}
+                className="overflow-hidden rounded-lg border border-default"
+              >
                 <div className="flex items-baseline justify-between gap-3 bg-subtle px-4 py-3">
                   <h3 className="font-semibold capitalize">{module}</h3>
-                  <span className="text-caption text-fg-secondary">{permissions?.length ?? 0} permissions</span>
+                  <span className="text-caption text-fg-secondary">
+                    {permissions?.length ?? 0} permissions
+                  </span>
                 </div>
                 <ul className="divide-y divide-default px-4">
                   {permissions?.map((permission) => (
@@ -76,10 +83,18 @@ export default function PermissionsEditor({
                       <SwitchInput
                         name={`permission-${permission.code}`}
                         label={permission.name}
-                        description={fromRole.has(permission.code) ? `From role: ${access.roles.join(", ")}` : permission.code}
+                        description={
+                          fromRole.has(permission.code)
+                            ? `From role: ${access.roles.join(", ")}`
+                            : permission.code
+                        }
                         checked={checked.has(permission.code)}
-                        disabled={readOnly || pending || fromRole.has(permission.code)}
-                        onChange={(event) => toggle(permission.code, event.target.checked)}
+                        disabled={
+                          readOnly || pending || fromRole.has(permission.code)
+                        }
+                        onChange={(event) =>
+                          toggle(permission.code, event.target.checked)
+                        }
                       />
                     </li>
                   ))}

@@ -80,16 +80,35 @@ export const handleAddDocumentVersion = async (
   }
 };
 
+export const handleAddTenantDocumentVersion = async (
+  tenancyId: number,
+  documentId: number,
+  formData: FormData,
+) => {
+  try {
+    const data = await ApiUploadServer<PaperDocument>({
+      url: EndPoints.documents.tenant.versions(tenancyId, documentId),
+      formData,
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleAnswerDocumentVersion = async (
   tenancyId: number,
   versionId: number,
   action: "confirm" | "flag" | "escalate",
   idempotencyKey: string,
   reason?: string,
+  asAdmin = false,
 ) => {
   try {
     const data = await ApiServiceServer<PaperDocument>({
-      url: EndPoints.documents.tenant.answer(tenancyId, versionId, action),
+      url: asAdmin
+        ? EndPoints.documents.admin.answer(versionId, action)
+        : EndPoints.documents.tenant.answer(tenancyId, versionId, action),
       method: "POST",
       data:
         action === "escalate"
@@ -119,6 +138,28 @@ export const handleLandlordEscalateVersion = async (
   }
 };
 
+export const handleAnswerAdminQuestionAboutPaper = async (
+  audience: "tenant" | "landlord",
+  tenancyId: number,
+  documentId: number,
+  versionId: number,
+  message: string,
+) => {
+  try {
+    const data = await ApiServiceServer<PaperDocument>({
+      url:
+        audience === "landlord"
+          ? EndPoints.documents.landlord.answer_admin(documentId, versionId)
+          : EndPoints.documents.tenant.answer_admin(tenancyId, versionId),
+      method: "POST",
+      data: { message },
+    });
+    return { data, error: null };
+  } catch (error) {
+    return handleSSRActionError(error, redirectOnUnauth);
+  }
+};
+
 export const handleGetDocumentCases = async (params: {
   status?: string;
   page?: number;
@@ -137,7 +178,7 @@ export const handleGetDocumentCases = async (params: {
 
 export const handleDecideDocumentCase = async (
   id: number,
-  action: "approve" | "reject",
+  action: "approve" | "reject" | "request-information",
   idempotencyKey: string,
   reason: string,
 ) => {

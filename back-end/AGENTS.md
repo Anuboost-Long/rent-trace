@@ -44,7 +44,7 @@ Rules:
 - **Flat control flow:** use guard clauses and early returns, with at most one level of nesting per function. No `if/elif` chains inside `try` or `with` blocks.
 - **Transactions:** decorate the function with `@transaction.atomic`; don't use `with transaction.atomic():` blocks.
 - **When a failure must still be saved** (a lock counter, a revoked session, an email queued for after commit): put the transactional work in a private `_attempt()` that **returns** the result or the error. The public function raises only after the commit. See `services/sign_in_with_password.py`. Raising inside the transaction would roll the failure record back.
-- **Emails go out after commit:** `send_after_commit(...)` (that's `transaction.on_commit`). A failed email must never roll back a committed action.
+- **Emails go out after commit, in the background:** `send_after_commit(...)` (that's `transaction.on_commit`, then a daemon thread, so the reply never waits for the mail server, which takes seconds). A failed email must never roll back a committed action, and it is logged, not returned. Don't call `emails.send_*` directly from a service. In tests the in-memory mailbox is used, so sends stay inline there.
 - Group related arguments in a frozen dataclass rather than passing five or more loose arguments (for example `Applicant` in `services/sign_up.py`).
 - Errors use DRF exceptions (`ValidationError`, `AuthenticationFailed`, `PermissionDenied`). Convert Django's own `ValidationError` before it reaches DRF, as `check_password_strength` does; otherwise it becomes a 500.
 

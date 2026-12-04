@@ -15,9 +15,11 @@ from reviews.models import (
     ReviewTarget,
 )
 from reviews.services.shared import notices
+from reviews.services.shared.acting import primary_owner
 from reviews.services.shared.admins import admins_who_can_decide
 from reviews.services.shared.history import record_transition
 from reviews.services.shared.scope import (
+    find_note_admin_may_correct,
     find_note_landlord_may_correct,
     find_note_tenant_may_correct,
     reloaded_correction,
@@ -27,14 +29,21 @@ from tenancies.services.request_housemate import lock_my_tenancy
 ALREADY_WAITING = "A correction is already waiting for this note."
 
 
-def request_correction(*, user, record_id, fields, tenancy_id=None):
-    """A tenant (with a tenancy id) or a landlord asks an admin to correct a note people rely on."""
-    return _record(user, record_id, fields, tenancy_id)
+def request_correction(*, user, record_id, fields, tenancy_id=None, as_admin=False):
+    """A tenant (with a tenancy id) or a landlord asks an admin to correct a note people rely on.
+    With as_admin, a super admin asks for the property's primary owner."""
+    return _record(user, record_id, fields, tenancy_id, as_admin)
 
 
 @transaction.atomic
-def _record(user, record_id, fields, tenancy_id):
-    if tenancy_id is None:
+def _record(user, record_id, fields, tenancy_id, as_admin):
+    requester = user
+    if as_admin:
+        side = PartySide.LANDLORD
+        note = find_note_admin_may_correct(record_id)
+        requester = primary_owner(note.property_unit.property)
+        tenancy_for_scope = note.tenancy
+    elif tenancy_id is None:
         side = PartySide.LANDLORD
         note = find_note_landlord_may_correct(user, record_id)
         tenancy_for_scope = note.tenancy
@@ -47,17 +56,17 @@ def _record(user, record_id, fields, tenancy_id):
     )
     if waiting.exists():
         raise ValidationError({"record_id": ALREADY_WAITING})
-    return _create(user, side, note, tenancy_for_scope, fields)
+    return _create(user, requester, side, note, tenancy_for_scope, fields)
 
 
-def _create(user, side, note, tenancy, fields):
+def _create(user, requester, side, note, tenancy, fields):
     now = timezone.now()
     audit = {"created_by": user, "correlation_id": uuid.uuid4()}
     current = note.accepted_version
     request = ReviewRequest.objects.create(
         target=ReviewTarget.objects.get_or_create(condition_record=note, defaults=audit)[0],
         kind=ReviewKind.LOCKED_CORRECTION,
-        requested_by=user,
+        requested_by=requester,
         requester_side=side,
         review_route=ReviewRoute.ADMIN,
         status=ReviewStatus.PENDING_REVIEW,
@@ -92,6 +101,7 @@ def _create(user, side, note, tenancy, fields):
         user,
         fields["why_change_needed"],
         submission=submission,
+        on_behalf_of=requester if requester != user else None,
     )
-    notices.correction_requested(request, admins_who_can_decide(), user, current.title)
+    notices.correction_requested(request, admins_who_can_decide(), requester, current.title)
     return reloaded_correction(request)

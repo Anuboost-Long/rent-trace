@@ -25,6 +25,7 @@ import type {
 import { handleSSRActionError } from "@/utils/server-side-error-handler";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 export const handleSignUp = async (body: SignUpBody) => {
   try {
@@ -211,6 +212,7 @@ export const handleChangePassword = async (body: ChangePasswordBody) => {
 };
 
 export const handleGetViewer = async () => {
+  await connection();
   if (!(await cookies()).has(ACCESS_COOKIE)) return null;
   try {
     return await ApiServiceServer<Me>({

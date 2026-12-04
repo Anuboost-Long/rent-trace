@@ -15,6 +15,8 @@ from pathlib import Path
 
 import environ
 
+from common.api_keys import parse_client_keys
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -203,8 +205,12 @@ AUTH_PASSWORD_VALIDATORS = [
 
 JWT_SIGNING_KEY = env("JWT_SIGNING_KEY")
 API_KEY = env("API_KEY", default="")
+API_CLIENT_KEYS = parse_client_keys(env("API_CLIENT_KEYS", default=""))
 
 WEB_APP_URL = env("WEB_APP_URL", default="http://localhost:3000")
+
+EXPO_PUSH_URL = env("EXPO_PUSH_URL", default="https://exp.host/--/api/v2/push/send")
+EXPO_ACCESS_TOKEN = env("EXPO_ACCESS_TOKEN", default="")
 
 MFA_ENCRYPTION_KEY = env("MFA_ENCRYPTION_KEY", default="")
 ADMIN_BOOTSTRAP_SECRET = env("ADMIN_BOOTSTRAP_SECRET", default="")
@@ -217,6 +223,12 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="RentTrace <no-reply@rent
 GMAIL_CLIENT_ID = env("GMAIL_CLIENT_ID", default="")
 GMAIL_CLIENT_SECRET = env("GMAIL_CLIENT_SECRET", default="")
 GMAIL_REFRESH_TOKEN = env("GMAIL_REFRESH_TOKEN", default="")
+EMAIL_HOST = env("EMAIL_HOST", default="smtp.gmail.com")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=10)
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "Rent Trace API",

@@ -84,47 +84,60 @@ export default function RoleEditor({
     >
       <section className="rounded-xl border border-default bg-background p-5 sm:p-6">
         <div className="mb-5 flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand"><SlidersHorizontal aria-hidden className="size-5" /></span>
-          <div><h2 className="text-section">Role details</h2><p className="mt-1 text-body-sm text-fg-secondary">Name this role and choose whether it inherits access from another role.</p></div>
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand">
+            <SlidersHorizontal aria-hidden className="size-5" />
+          </span>
+          <div>
+            <h2 className="text-section">Role details</h2>
+            <p className="mt-1 text-body-sm text-fg-secondary">
+              Name this role and choose whether it inherits access from another
+              role.
+            </p>
+          </div>
         </div>
         <div className="grid max-w-2xl gap-4 sm:grid-cols-2">
-        <TextInput
-          label="Name"
-          name="name"
-          defaultValue={role?.name}
-          required
-          error={error?.fields.name}
-        />
-        <TextInput
-          label="Description"
-          name="description"
-          defaultValue={role?.description ?? ""}
-          error={error?.fields.description}
-        />
-        <SelectInput
-          label="Inherits from"
-          name="parent"
-          options={parentOptions}
-          value={parent}
-          onValueChange={setParent}
-          disabled={role?.is_system}
-          error={error?.fields.parent}
-        />
-        {role && !role.is_system && (
-          <CheckInput
-            name="is_active"
-            label="Active"
-            defaultChecked={role.is_active}
+          <TextInput
+            label="Name"
+            name="name"
+            defaultValue={role?.name}
+            required
+            error={error?.fields.name}
           />
-        )}
-        {error?.fields.is_active && (
-          <p className="text-sm text-error">{error.fields.is_active}</p>
-        )}
+          <TextInput
+            label="Description"
+            name="description"
+            defaultValue={role?.description ?? ""}
+            error={error?.fields.description}
+          />
+          <SelectInput
+            label="Inherits from"
+            name="parent"
+            options={parentOptions}
+            value={parent}
+            onValueChange={setParent}
+            disabled={role?.is_system}
+            error={error?.fields.parent}
+          />
+          {role && !role.is_system && (
+            <CheckInput
+              name="is_active"
+              label="Active"
+              defaultChecked={role.is_active}
+            />
+          )}
+          {error?.fields.is_active && (
+            <p className="text-sm text-error">{error.fields.is_active}</p>
+          )}
         </div>
       </section>
 
       <section className="rounded-xl border border-default bg-background p-5 sm:p-6">
-        <div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand"><ShieldCheck aria-hidden className="size-5" /></span><h2 className="text-section">Permissions</h2></div>
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-subtle text-fg-brand">
+            <ShieldCheck aria-hidden className="size-5" />
+          </span>
+          <h2 className="text-section">Permissions</h2>
+        </div>
         <p className="mt-1 mb-3 text-sm text-fg-secondary">
           Greyed out: inherited from {parentName ?? "the parent role"}, not
           available to this kind of role, or not held by you, so you can&apos;t
@@ -142,42 +155,74 @@ export default function RoleEditor({
                 <div className="divide-y divide-default rounded-xl border border-default">
                   {side.modules.map(([module, items]) => (
                     <div key={module}>
-                      <button type="button" aria-expanded={openModules.includes(`${side.label}:${module}`)} onClick={() => setOpenModules((open) => open.includes(module) ? open.filter((item) => item !== `${side.label}:${module}`) : [...open, `${side.label}:${module}`])} className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border">
+                      <button
+                        type="button"
+                        aria-expanded={openModules.includes(
+                          `${side.label}:${module}`,
+                        )}
+                        onClick={() =>
+                          setOpenModules((open) =>
+                            open.includes(module)
+                              ? open.filter(
+                                  (item) => item !== `${side.label}:${module}`,
+                                )
+                              : [...open, `${side.label}:${module}`],
+                          )
+                        }
+                        className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border"
+                      >
                         <span className="font-medium capitalize">{module}</span>
-                        <span className="flex items-center gap-3 text-body-sm text-fg-secondary">{items.length} {items.length === 1 ? "permission" : "permissions"} <ChevronDown aria-hidden className={`size-4 transition-transform motion-reduce:transition-none ${openModules.includes(`${side.label}:${module}`) ? "rotate-180" : ""}`} /></span>
+                        <span className="flex items-center gap-3 text-body-sm text-fg-secondary">
+                          {items.length}{" "}
+                          {items.length === 1 ? "permission" : "permissions"}{" "}
+                          <ChevronDown
+                            aria-hidden
+                            className={`size-4 transition-transform motion-reduce:transition-none ${openModules.includes(`${side.label}:${module}`) ? "rotate-180" : ""}`}
+                          />
+                        </span>
                       </button>
-                      <div inert={!openModules.includes(`${side.label}:${module}`)} className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${openModules.includes(`${side.label}:${module}`) ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}><div className="min-h-0 overflow-hidden">
-                      <fieldset className="border-t border-default bg-subtle p-4">
-                      <legend className="sr-only">{module} permissions</legend>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {items.map((permission) => {
-                          const isInherited = inherited.has(permission.code);
-                          const unavailable =
-                            permission.code === HIDDEN_RECORDS ||
-                            (permission.is_admin_only && kind !== "ADMIN");
-                          const disabled =
-                            isInherited ||
-                            unavailable ||
-                            !holds(permission.code);
-                          return (
-                            <CheckInput
-                              key={permission.code}
-                              label={
-                                isInherited
-                                  ? `${permission.name} (inherited)`
-                                  : permission.name
-                              }
-                              checked={
-                                isInherited || direct.has(permission.code)
-                              }
-                              disabled={disabled || pending}
-                              onChange={() => toggle(permission.code)}
-                            />
-                          );
-                        })}
+                      <div
+                        inert={!openModules.includes(`${side.label}:${module}`)}
+                        className={`grid transition-[grid-template-rows] duration-300 ease-in-out motion-reduce:transition-none ${openModules.includes(`${side.label}:${module}`) ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                      >
+                        <div className="min-h-0 overflow-hidden">
+                          <fieldset className="border-t border-default bg-subtle p-4">
+                            <legend className="sr-only">
+                              {module} permissions
+                            </legend>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              {items.map((permission) => {
+                                const isInherited = inherited.has(
+                                  permission.code,
+                                );
+                                const unavailable =
+                                  permission.code === HIDDEN_RECORDS ||
+                                  (permission.is_admin_only &&
+                                    kind !== "ADMIN");
+                                const disabled =
+                                  isInherited ||
+                                  unavailable ||
+                                  !holds(permission.code);
+                                return (
+                                  <CheckInput
+                                    key={permission.code}
+                                    label={
+                                      isInherited
+                                        ? `${permission.name} (inherited)`
+                                        : permission.name
+                                    }
+                                    checked={
+                                      isInherited || direct.has(permission.code)
+                                    }
+                                    disabled={disabled || pending}
+                                    onChange={() => toggle(permission.code)}
+                                  />
+                                );
+                              })}
+                            </div>
+                          </fieldset>
+                        </div>
                       </div>
-                      </fieldset>
-                      </div></div>
                     </div>
                   ))}
                 </div>

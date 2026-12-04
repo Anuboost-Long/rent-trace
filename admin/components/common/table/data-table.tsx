@@ -40,58 +40,58 @@ export default function DataTable<T>({
   return (
     <div className="rounded-xl border border-default bg-background">
       <div className="overflow-x-auto rounded-t-xl">
-      <table className="w-full text-left text-body-sm">
-        <caption className="sr-only">{caption}</caption>
-        <thead className="border-b border-default bg-subtle text-caption text-fg-secondary">
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column.header}
-                scope="col"
-                className={clsx("px-4 py-3 font-medium", column.className)}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-default">
-          {rows.map((row) => {
-            const href = rowHref?.(row);
-            return (
-              <tr
-                key={rowKey(row)}
-                className={clsx(
-                  href &&
-                    "relative hover:bg-subtle has-focus-visible:bg-subtle",
-                )}
-              >
-                {columns.map((column, index) => (
-                  <td
-                    key={column.header}
-                    className={clsx(
-                      "px-4 py-3",
-                      column.className,
-                      href && column.interactive && "relative z-10",
-                    )}
-                  >
-                    {href && index === 0 ? (
-                      <Link
-                        href={href}
-                        className="outline-hidden after:absolute after:inset-0"
-                      >
-                        {column.cell(row)}
-                      </Link>
-                    ) : (
-                      column.cell(row)
-                    )}
-                  </td>
-                ))}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+        <table className="w-full text-left text-body-sm">
+          <caption className="sr-only">{caption}</caption>
+          <thead className="border-b border-default bg-subtle text-caption text-fg-secondary">
+            <tr>
+              {columns.map((column) => (
+                <th
+                  key={column.header}
+                  scope="col"
+                  className={clsx("px-4 py-3 font-medium", column.className)}
+                >
+                  {column.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-default">
+            {rows.map((row) => {
+              const href = rowHref?.(row);
+              return (
+                <tr
+                  key={rowKey(row)}
+                  className={clsx(
+                    href &&
+                      "relative hover:bg-subtle has-focus-visible:bg-subtle",
+                  )}
+                >
+                  {columns.map((column, index) => (
+                    <td
+                      key={column.header}
+                      className={clsx(
+                        "px-4 py-3",
+                        column.className,
+                        href && column.interactive && "relative z-10",
+                      )}
+                    >
+                      {href && index === 0 ? (
+                        <Link
+                          href={href}
+                          className="outline-hidden after:absolute after:inset-0"
+                        >
+                          {column.cell(row)}
+                        </Link>
+                      ) : (
+                        column.cell(row)
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
       {footer}
     </div>

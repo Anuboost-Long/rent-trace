@@ -7,12 +7,18 @@ import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import Section from "@/components/common/section";
 import SurfaceList from "@/components/common/surface-list";
-import { canEscalate, evidenceLabel } from "@/constants/evidence";
+import AskAdminButtons from "@/components/requests/ask-admin-buttons";
+import {
+  canAskToRemove,
+  canEscalate,
+  evidenceLabel,
+} from "@/constants/evidence";
 import useEvidenceActions from "@/hooks/form/useEvidenceActions";
 import type { ConditionEvidence } from "@/types/evidence/models";
 import { useAtomValue } from "jotai";
 import { useState } from "react";
 
+import AnswerAdminDialog from "./answer-admin-dialog";
 import AskInformationDialog from "./ask-information-dialog";
 import EscalateDialog from "./escalate-dialog";
 import EvidencePhotos from "./evidence-photos";
@@ -22,11 +28,13 @@ import ReplyDialog from "./reply-dialog";
 type LandlordEvidenceProp = Readonly<{
   reports: ConditionEvidence[];
   audience?: "landlord" | "admin";
+  waitingIds?: number[];
 }>;
 
 export default function LandlordEvidence({
   reports,
   audience = "landlord",
+  waitingIds = [],
 }: LandlordEvidenceProp) {
   const asAdmin = audience === "admin";
   const me = useAtomValue(UserAtom);
@@ -39,6 +47,7 @@ export default function LandlordEvidence({
     reject,
     escalate,
     askForInformation,
+    answerAdmin,
     respond,
     withdraw,
   } = useEvidenceActions(asAdmin);
@@ -46,6 +55,7 @@ export default function LandlordEvidence({
   const [rejecting, setRejecting] = useState<ConditionEvidence | null>(null);
   const [asking, setAsking] = useState<ConditionEvidence | null>(null);
   const [replying, setReplying] = useState<ConditionEvidence | null>(null);
+  const [answering, setAnswering] = useState<ConditionEvidence | null>(null);
   const [reason, setReason] = useState("");
 
   if (reports.length === 0) return null;
@@ -71,6 +81,17 @@ export default function LandlordEvidence({
             <ItemRow
               actions={
                 <>
+                  {canAct && canAskToRemove(report) && (
+                    <AskAdminButtons
+                      recordId={report.record_id}
+                      title={report.title}
+                      description={report.description}
+                      asAdmin={asAdmin}
+                      canCorrect={report.status === "APPROVED"}
+                      canRemove
+                      waiting={waitingIds.includes(report.record_id)}
+                    />
+                  )}
                   {!asAdmin && canEscalate(report) && (
                     <Button
                       variant="quiet"
@@ -108,6 +129,17 @@ export default function LandlordEvidence({
                       </Button>
                     </div>
                   )}
+                  {!asAdmin &&
+                    report.status === "NEEDS_INFORMATION" &&
+                    report.escalated_at !== null && (
+                      <Button
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => setAnswering(report)}
+                      >
+                        Reply to the admin
+                      </Button>
+                    )}
                   {asAdmin &&
                     canAct &&
                     report.status === "NEEDS_INFORMATION" && (
@@ -201,6 +233,21 @@ export default function LandlordEvidence({
           }}
           onConfirm={async (question) => {
             if (await askForInformation(asking.id, question)) setAsking(null);
+          }}
+        />
+      )}
+
+      {answering && (
+        <AnswerAdminDialog
+          report={answering}
+          pending={pending}
+          error={error}
+          onCancel={() => {
+            setAnswering(null);
+            clearError();
+          }}
+          onSend={async (message) => {
+            if (await answerAdmin(answering.id, message)) setAnswering(null);
           }}
         />
       )}

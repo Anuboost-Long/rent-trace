@@ -34,6 +34,8 @@ class ListTenanciesTests(TenancyApiTestCase):
         self.assertEqual(row["property"]["id"], self.property["id"])
         self.assertEqual((row["tenant_count"], row["pending_invitations"]), (1, 1))
         self.assertEqual(row["status"], "DRAFT")
+        self.assertIn("rent_amount", row)
+        self.assertIn("rent_frequency", row)
 
     def test_search_finds_a_reference_a_unit_or_a_tenant(self):
         self.add_tenant(self.first["id"], self.tina)
@@ -62,6 +64,19 @@ class ListTenanciesTests(TenancyApiTestCase):
         Tenancy.objects.filter(pk=self.first["id"]).update(deleted_at="2026-01-01T00:00:00Z")
 
         self.assertEqual(self.list_as_admin().data["count"], 1)
+
+    def test_can_be_narrowed_to_one_property(self):
+        other_property = self.new_property(self.lou)
+        other_unit = PropertyUnit.objects.create(
+            property_id=other_property["id"], name="Flat 7", unit_type="APARTMENT"
+        )
+        self.as_user(self.lou)
+        self.post(LANDLORD_URL, {"property_unit_id": other_unit.pk, "start_date": "2026-12-01"})
+
+        response = self.client.get(LANDLORD_URL, {"property_id": other_property["id"]})
+
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["unit"]["id"], other_unit.pk)
 
     def test_a_landlord_sees_only_tenancies_on_their_own_properties(self):
         other_property = self.new_property(self.amy)

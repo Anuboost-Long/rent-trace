@@ -10,18 +10,20 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Build and open the app (a development build with `expo-dev-client`, not Expo Go)
 
    ```bash
-   npx expo start
+   npm run ios       # expo run:ios, simulator or a connected iPhone
+   npm run android   # expo run:android
    ```
 
-In the output, you'll find options to open the app in a
+   The first run compiles the native app, which takes a few minutes. Rebuild after adding or upgrading a package with native code. For everyday edits, start only the JavaScript server and open the installed app:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   npx expo start --dev-client
+   ```
+
+   On a phone, set `EXPO_PUBLIC_API_BASE_URL` in `.env.local` to the Mac's address on the Wi-Fi network (for example `http://192.168.0.140:8000/api`), not `localhost`, and run Django with `runserver 0.0.0.0:8000`.
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
@@ -54,3 +56,18 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Builds (EAS and TestFlight)
+
+Builds run on Expo's servers under the Infinity Expo account (`infinityinsuranceplc`, project `rent-trace`) until RentTrace has its own. `eas.json` has three profiles: `development` (dev client, internal), `preview` (TestFlight) and `production`. Build numbers come from EAS.
+
+One-time, by a person (they need the Apple login):
+
+1. **App Store Connect:** create an app record with bundle id `com.renttrace.mobile` under the Apple team used for builds.
+2. **Variables:** set what the build needs, once per environment, for example
+   `eas env:create --environment preview --name EXPO_PUBLIC_API_BASE_URL --value https://<api host>/api --visibility plaintext`,
+   and the same for `EXPO_PUBLIC_API_KEY`, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (see `.env.example`).
+3. **First iOS build:** `yarn preview:ios` (`eas build --platform ios --profile preview`). EAS asks you to sign in to Apple and creates the distribution certificate, provisioning profile and the push key. Say yes to push notifications.
+4. **Send to TestFlight:** `yarn submit:ios` (`eas submit --platform ios --latest`). Add testers in App Store Connect.
+
+Push needs a real iPhone build: it does not work in a simulator. Android push also needs a Firebase `google-services.json`, which is not set up yet.

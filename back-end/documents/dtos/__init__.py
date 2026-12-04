@@ -1,5 +1,6 @@
 from documents.dtos.documents import (
     AddVersionDto,
+    AnswerDocumentQuestionDto,
     ConfirmVersionDto,
     DecideDocumentCaseDto,
     DocumentCaseListQueryDto,

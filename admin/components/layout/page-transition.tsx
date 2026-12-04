@@ -7,5 +7,9 @@ export default function PageTransition({
 }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
 
-  return <div key={pathname} className="page-enter">{children}</div>;
+  return (
+    <div key={pathname} className="page-enter">
+      {children}
+    </div>
+  );
 }

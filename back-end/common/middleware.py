@@ -11,6 +11,7 @@ logger = logging.getLogger("renttrace.requests")
 REQUEST_ID_HEADER = "X-Request-ID"
 API_KEY_HEADER = "X-API-Key"
 API_KEY_FAILURE_CODE = "invalid_api_key"
+DEFAULT_CLIENT = "default"
 API_PREFIX = "/api/"
 OPEN_PATHS = ("/api/docs/", "/api/schema/", "/api/redoc/")
 
@@ -63,27 +64,37 @@ class RequestLogMiddleware:
         elapsed_ms = round((time.monotonic() - started) * 1000)
         return (
             f"{request.method} {request.path} {status_code} {elapsed_ms}ms "
-            f"user={user_id} ip={_client_ip(request)} req={request.request_id}"
+            f"user={user_id} client={getattr(request, 'api_client', None) or '-'} "
+            f"ip={_client_ip(request)} req={request.request_id}"
         )
 
 
 class ApiKeyMiddleware:
-    """Every /api/ request must carry the server's API key in X-API-Key, signed in or not. With no
-    API_KEY configured nothing gets through. The API docs pages stay open so they can load."""
+    """Every /api/ request must carry a configured API key in X-API-Key, signed in or not: API_KEY or
+    any key in API_CLIENT_KEYS. With none configured nothing gets through. The API docs pages stay
+    open so they can load."""
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
         needs_key = request.path.startswith(API_PREFIX) and not request.path.startswith(OPEN_PATHS)
-        if needs_key and not self._has_valid_key(request):
+        request.api_client = self._client_name(request) if needs_key else None
+        if needs_key and request.api_client is None:
             return JsonResponse(
                 {"detail": "A valid API key is required.", "code": API_KEY_FAILURE_CODE},
                 status=401,
             )
         return self.get_response(request)
 
-    def _has_valid_key(self, request):
-        expected = settings.API_KEY.encode()
+    def _client_name(self, request):
+        """Which configured client sent a valid key, or None. Every key is compared, so the time
+        taken does not reveal which one matched."""
         sent = request.headers.get(API_KEY_HEADER, "").encode()
-        return bool(expected) and hmac.compare_digest(sent, expected)
+        configured = {**settings.API_CLIENT_KEYS}
+        if settings.API_KEY:
+            configured.setdefault(DEFAULT_CLIENT, settings.API_KEY)
+        matched = [
+            name for name, key in configured.items() if hmac.compare_digest(sent, key.encode())
+        ]
+        return matched[0] if sent and matched else None

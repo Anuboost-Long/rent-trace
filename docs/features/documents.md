@@ -2,6 +2,8 @@
 
 ## Status — 28 November 2026
 
+**Admin asks for more information on an escalated paper (2 December 2026).** Same step as for condition reports. On a case in **Document cases** the admin has **Ask for more information** beside Confirm version and Uphold flag (`POST /api/admin/documents/cases/<id>/request-information/`, `reason` and `idempotency_key`, `reviews.admin_review`). The case and the paper's version move to waiting for an answer; the version reads `confirmation: INFORMATION_REQUESTED` ("An admin asked for more information"), and the case moves from **Waiting for you** to **Waiting for a reply** (`?status=NEEDS_INFORMATION`). The tenants and the landlord are both told (`DOCUMENT_CONFIRMATION_REQUESTED`, "An admin asked about a document"). Either side answers with **Reply to the admin**: `POST /api/tenant/tenancies/<id>/documents/versions/<version_id>/answer-admin/` or `POST /api/landlord/documents/<id>/versions/<version_id>/answer-admin/` (`{message}`, `reviews.escalate`). The first answer returns the case to **Waiting for you** and tells the admins (`DOCUMENT_ESCALATED`); a reply when nothing was asked is a 400. Every version carries `information_thread` (questions and answers, oldest first, with names and times); the admin case carries the same. Shown in the admin app (Document cases, and the papers on a tenancy), the web tenant and landlord papers, and the mobile tenant and landlord paper sheets. Documents tests pass (72 plus 9 new); typecheck and lint pass in all three apps. **Not yet walked through in a browser or on a device.** Source: `back-end/documents/services/request_document_case_information.py`, `answer_admin_question.py`, `shared/waiting_versions.py`; shared with condition reports in `back-end/reviews/services/shared/admin_questions.py`.
+
 API built, no screens. The first 21 tests covered publish, adding a version, confirm or flag, listing
 and opening files. Added on 28 November 2026: expiry and escalation (19 tests) and tenant uploads
 (11 tests). The full back-end suite passes (918); ruff, the migration check and OpenAPI validation are
@@ -120,6 +122,20 @@ Decided 27 November 2026.
 
 ## Not done
 
-Not done: a tenant adding a version to their own paper; showing a maintenance issue's receipts on the issue
-page; the admin Papers section is read-only (no filter by type). A super admin deciding a document case is the
+Not done: a tenant adding a version to their own paper (the API only lets a landlord); the admin Papers section is
+read-only (no filter by type). Receipts show on the maintenance issue page. A super admin deciding a document case is the
 same as any admin; nobody acts for a party on documents yet.
+
+## A super admin answering for a tenant, and a tenant's own new versions — API built 30 November 2026
+
+Back end done (6 tests in `test_super_admin_answers.py`, 6 in `test_tenant_add_version.py`); the screens are built (30 Nov 2026): a tenant sees **New version** on papers they uploaded, and a super admin sees **Confirm for the tenant**, **Flag for the tenant** and **Ask an admin to decide for the tenant** on the admin tenancy page. `created_by_id` was added to the document resource so the screen knows whose paper it is. Typecheck and lint pass; **not yet seen in a browser** except the tenant button.
+
+- **Super admin for the tenant.** `POST /api/admin/documents/versions/<version_id>/confirm/`,
+  `.../flag/` and `.../escalate/` (super admin only) answer a version waiting for confirmation as the
+  tenancy's **primary tenant**. The admin is the reviewer and the status-history actor, and `on_behalf_of`
+  is that tenant. Same rules as the tenant routes (already answered or expired is refused, retrying the same
+  `idempotency_key` changes nothing). Publishing and new versions for a landlord are not covered.
+- **Tenant's own new version.** `POST /api/tenant/tenancies/<id>/documents/<document_id>/versions/` (multipart,
+  permission `documents.upload`) adds the next version to a paper that tenant uploaded, on that tenancy. It
+  becomes current at once, as the first upload did, and the landlord is told. A paper the landlord published, or
+  one another tenant uploaded, is a 404.

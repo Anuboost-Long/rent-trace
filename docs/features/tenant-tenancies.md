@@ -7,12 +7,9 @@ wrapping names and addresses. On phones, overview actions span the panel and ten
 columns. In the tenancy list, current rentals have full-card links and past rentals have full-row
 links. The overview and list fit at 320, 768 and 1440 pixels with a sample current and past tenancy. The empty state remains unverified in the browser.
 
-## Status — 13 November 2026
+## Status — 1 December 2026
 
-Built, not yet walked through in a browser. The redesigned Overview (13 November) is
-type-checked and linted but not yet seen in a browser. Back end: 11 tests (own tenancies only, history,
-housemates, no landlord contact, fixed query count) and the 61 tenancy tests pass. Admin:
-type-check, lint and a production build pass.
+Shipped: the tenant tenancy list and detail share a richer, blue-brand presentation. TypeScript and component ESLint pass; browser visual review remains unverified.
 
 ## Goal
 
@@ -39,23 +36,25 @@ site layout they browse in (see [Tenant area](tenant-area.md)), instead of an em
     **Report an issue** when the tenancy is active. With no current tenancy it invites the
     tenant to browse rentals. A link to rental history shows when there is any.
   - **Tenancies** (`/tenant/tenancies`): invitations waiting, then **Current**, then
-    **Rental history**, each tenancy linking to its page.
-  - **A tenancy** (`/tenant/tenancies/<id>`): property, full address, what is being rented
-    (unit name and type, plus its description when it has one), dates, landlord, rent and
-    bond, housemates.
+    **Rental history**, each tenancy linking to its page. Current cards use the RentTrace blue palette, a status chip, a branded architectural visual, and a compact facts grid; history is a clearly interactive timeline-style list.
+  - **A tenancy** (`/tenant/tenancies/<id>`): a branded tenancy summary makes the current
+    home and status immediately clear. Grouped cards then show property and unit details,
+    dates, landlord, rent, bond and reference, followed by housemates and tenancy records.
 
 ## Source locations
 
 - Back end: `back-end/tenancies/tenant_views.py`, `tenant_tenancy_urls.py`,
   `services/list_my_tenancies.py`, `services/get_my_tenancy.py`,
   `resources/my_tenancy.py`, `TenancyQuerySet.for_tenant`.
-- Admin: `admin/app/tenant/`, `admin/components/tenancies/` (Overview panels:
-  `tenant-home.tsx`).
+- Admin: `admin/app/tenant/`, `admin/components/tenancies/` (tenant tenancy list:
+  `my-tenancies.tsx`, cards: `my-tenancy-card.tsx`; Overview panels: `tenant-home.tsx`).
 
 ## Not done
 
 - Overview has no property photo: tenants have no endpoint for a property's photos (only the
   public listings feed and the landlord and admin routes serve them).
+- The refreshed tenancy-list layout has not yet been reviewed in a browser at phone width.
+- The refreshed tenancy-detail layout has not yet been reviewed in a browser at phone width.
 - Overview does not show a waiting rent or bond increase; the tenancy list has no such field.
 - Rent payments, bond lodgement and condition reports: no tables are in use yet. The rent and
   bond shown are the terms the landlord set ([Tenancy terms](tenancy-terms.md)).

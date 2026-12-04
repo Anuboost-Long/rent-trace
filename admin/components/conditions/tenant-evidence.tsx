@@ -5,7 +5,12 @@ import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import Section from "@/components/common/section";
 import SurfaceList from "@/components/common/surface-list";
-import { canEscalate, evidenceLabel } from "@/constants/evidence";
+import AskAdminButtons from "@/components/requests/ask-admin-buttons";
+import {
+  canAskToRemove,
+  canEscalate,
+  evidenceLabel,
+} from "@/constants/evidence";
 import useEvidenceActions from "@/hooks/form/useEvidenceActions";
 import type { ConditionEvidence } from "@/types/evidence/models";
 import { Plus } from "lucide-react";
@@ -21,12 +26,14 @@ type TenantEvidenceProp = Readonly<{
   tenancyId: number;
   reports: ConditionEvidence[];
   canReport: boolean;
+  waitingIds: number[];
 }>;
 
 export default function TenantEvidence({
   tenancyId,
   reports,
   canReport,
+  waitingIds,
 }: TenantEvidenceProp) {
   const { pending, error, clearError, submit, withdraw, escalate, respond } =
     useEvidenceActions();
@@ -77,7 +84,7 @@ export default function TenantEvidence({
                         disabled={pending}
                         onClick={() => setReplying(report)}
                       >
-                        Reply
+                        {report.escalated_at ? "Reply to the admin" : "Reply"}
                       </Button>
                     )}
                     {(report.status === "PENDING_REVIEW" ||
@@ -100,6 +107,17 @@ export default function TenantEvidence({
                       >
                         Ask an admin to decide
                       </Button>
+                    )}
+                    {canReport && canAskToRemove(report) && (
+                      <AskAdminButtons
+                        recordId={report.record_id}
+                        title={report.title}
+                        description={report.description}
+                        tenancyId={tenancyId}
+                        canCorrect={false}
+                        canRemove
+                        waiting={waitingIds.includes(report.record_id)}
+                      />
                     )}
                   </>
                 }

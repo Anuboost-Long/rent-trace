@@ -1,3 +1,4 @@
+from notifications.resources.device import DeviceResource
 from notifications.resources.marked_read import MarkedReadResource
 from notifications.resources.notification import NotificationResource
 from notifications.resources.notification_page import NotificationPageResource

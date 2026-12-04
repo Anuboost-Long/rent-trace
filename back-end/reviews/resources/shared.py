@@ -7,6 +7,20 @@ def name_of(person) -> str:
     return f"{person.first_name} {person.last_name}"
 
 
+def information_thread_of(report) -> list[dict]:
+    """The admin's questions and the answers, oldest first, from the prefetched history rows."""
+    trail = sorted(getattr(report, "information_trail", []), key=lambda row: row.sequence_no)
+    return [
+        {
+            "kind": "QUESTION" if row.action == "REQUEST_INFORMATION" else "REPLY",
+            "by": name_of(row.on_behalf_of or row.actor),
+            "text": row.reason,
+            "at": row.created_at,
+        }
+        for row in trail
+    ]
+
+
 def landlord_rejection(report):
     return next(
         (d for d in report.decisions.all() if d.decision == ReviewDecisionType.REJECT), None

@@ -3,6 +3,7 @@ import {
   handleAddEvidencePhoto,
   handleAnswerEvidence,
   handleEscalateEvidence,
+  handleAnswerAdminQuestion,
   handleRequestInformation,
   handleRespondToInformation,
   handleSubmitEvidence,
@@ -92,6 +93,8 @@ const useEvidenceActions = (asAdmin = false) => {
         handleRequestInformation(id, reason, crypto.randomUUID(), asAdmin),
         "Question sent to the tenant",
       ),
+    answerAdmin: (id: number, message: string) =>
+      run(handleAnswerAdminQuestion(id, message), "Reply sent to the admin"),
     withdraw: (tenancyId: number, id: number) =>
       run(handleWithdrawEvidence(tenancyId, id, asAdmin), "Report withdrawn"),
     escalate: (id: number, reason: string, tenancyId?: number) =>

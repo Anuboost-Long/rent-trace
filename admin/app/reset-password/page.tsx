@@ -1,5 +1,6 @@
 import { handleGetResetPreview } from "@/api/services/auth/serve-action";
 import AuthCard from "@/components/common/auth-card";
+import OpenInApp from "@/components/common/open-in-app";
 import { Route } from "@/constants/web-routes";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -45,5 +46,10 @@ async function Checked({
       </AuthCard>
     );
   }
-  return <ResetPasswordForm token={link} requiresCode={data.requires_code} />;
+  return (
+    <>
+      <ResetPasswordForm token={link} requiresCode={data.requires_code} />
+      <OpenInApp path="reset-password" token={link} />
+    </>
+  );
 }

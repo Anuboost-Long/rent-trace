@@ -4,6 +4,7 @@ import LoadError from "@/components/common/load-error";
 import LocalTime from "@/components/common/local-time";
 import StatusBadge from "@/components/common/status-badge";
 import { DetailSkeleton } from "@/components/layout/page-skeletons";
+import WithdrawForRequester from "@/components/requests/withdraw-for-requester";
 import DecisionPanel from "@/components/removals/decision-panel";
 import { RemovalStatusLabel } from "@/constants/removals";
 import { RemovalStatusTone, toneFor } from "@/constants/status-tones";
@@ -83,7 +84,15 @@ async function Removal({
             </p>
           </Card>
         </div>
-        <DecisionPanel removal={removal} />
+        <div className="space-y-3 self-start">
+          <DecisionPanel removal={removal} />
+          <WithdrawForRequester
+            kind="removal"
+            id={removal.id}
+            requesterName={removal.requested_by_name}
+            waiting={removal.status === "PENDING_REVIEW"}
+          />
+        </div>
       </div>
     </>
   );

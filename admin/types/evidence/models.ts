@@ -22,6 +22,7 @@ export type ConditionEvidence = {
   title: string;
   description: string | null;
   observed_at: string;
+  record_id: number;
   unit_id: number;
   tenancy_id: number;
   author: string;
@@ -50,7 +51,7 @@ export type EvidenceReply = {
 
 export type ReviewCase = {
   id: number;
-  status: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+  status: "PENDING_REVIEW" | "NEEDS_INFORMATION" | "APPROVED" | "REJECTED";
   report_id: number;
   title: string;
   description: string | null;
@@ -65,6 +66,7 @@ export type ReviewCase = {
   escalated_at: string | null;
   escalation_reason: string | null;
   admin_reason: string | null;
+  information_thread: InformationMessage[];
   completed_at: string | null;
 };
 

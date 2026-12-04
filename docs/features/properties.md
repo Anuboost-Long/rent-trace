@@ -123,3 +123,13 @@ Tenancy edits are recorded the same way (`UPDATE_TENANCY`: dates, notes and any 
 applied at once; `APPLY_TERM_CHANGE` when every tenant approves a rise); see
 [Tenancy terms](tenancy-terms.md). There is no API to read the history yet. Tests:
 `back-end/history/tests/test_business_change_history.py`, helper `back-end/history/recording.py`.
+
+## Demo data — 2 December 2026
+
+`python manage.py seed_demo_properties` adds 16 sample properties for one landlord (default `kimlongly33@gmail.com`, change it with `--owner-email`; the account must have the Landlord role). Every property is owned by that one landlord. The set covers houses, townhouses, apartment blocks, studios and a four-room share house across NSW, VIC, QLD, WA, SA, ACT and TAS: 34 units with weekly rents, and 83 photos (the front of the building as the cover, then living area, kitchen, bedroom and bathroom). Thirteen are listed publicly, two are drafts and one is unlisted, so Explore, the landlord screens and the admin lists all have something to show.
+
+- The photos are downloaded from Unsplash (free to use under its licence) and cached in the system temp folder, so the first run needs internet.
+- It skips a property whose name already exists, so running it twice adds nothing. Each property is created in one transaction, so a failure leaves nothing half-built.
+- It uses the normal create property, unit, photo and listing services, so the same rules apply as when a landlord does it by hand.
+- Source: `back-end/properties/seeds/demo_properties.py` (the data), `back-end/properties/management/commands/seed_demo_properties.py`, test `back-end/properties/tests/test_seed_demo_properties.py`.
+- **Not seen in a browser yet.**

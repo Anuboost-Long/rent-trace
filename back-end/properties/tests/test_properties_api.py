@@ -123,6 +123,10 @@ class ListPropertiesTests(PropertiesApiTestCase):
         self.assertEqual(names, ["Second", "First"])
         counts = {row["property_name"]: row["unit_count"] for row in response.data["results"]}
         self.assertEqual(counts, {"First": 1, "Second": 0})
+        taken = {
+            row["property_name"]: row["occupied_unit_count"] for row in response.data["results"]
+        }
+        self.assertEqual(taken, {"First": 0, "Second": 0})
         self.assertEqual(response.data["results"][0]["owner"]["email"], "lou@example.com")
 
     def test_search_finds_by_suburb_and_by_owner_name(self):

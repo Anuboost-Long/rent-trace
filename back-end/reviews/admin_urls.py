@@ -14,4 +14,9 @@ urlpatterns = [
         "<int:case_id>/approve/", views.ApproveCaseView.as_view(), name="admin-review-case-approve"
     ),
     path("<int:case_id>/reject/", views.RejectCaseView.as_view(), name="admin-review-case-reject"),
+    path(
+        "<int:case_id>/request-information/",
+        views.RequestCaseInformationView.as_view(),
+        name="admin-review-case-request-information",
+    ),
 ]

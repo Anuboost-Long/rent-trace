@@ -2,6 +2,8 @@
 
 ## Status — 17 November 2026 (phase 2: super admin acts for the landlord)
 
+**Reporting names the tenancy (2 December 2026).** The tenant's Report an issue dialog on the web and the Report an issue sheet in the app now always say which tenancy the report is for. With one tenancy, a "Reporting for" row shows the property and unit; with more than one, the tenant picks ("Which tenancy is it in?" on the web, "Which home is it in?" in the app). Typecheck and lint pass; **not yet seen in a browser or on a device**. Reporting a condition in the app still does not name the tenancy.
+
 Built; **not yet walked through in a browser** (needs a signed-in super admin). 10 new back-end
 tests pass, and so do all 67 in maintenance and notifications; admin typecheck and lint pass.
 

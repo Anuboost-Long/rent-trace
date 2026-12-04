@@ -4,6 +4,7 @@ import { Navigation } from "@/constants/navigation";
 import { NotificationsRoute } from "@/constants/notifications";
 import { Route } from "@/constants/web-routes";
 import { getViewer } from "@/utils/viewer";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -35,19 +36,23 @@ export default function SiteFooter() {
         </Suspense>
       </div>
       <div className="border-t border-default">
-        <Suspense fallback={null}>
-          <Copyright />
-        </Suspense>
+        <Copyright />
       </div>
     </footer>
   );
 }
 
+async function currentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
 async function Copyright() {
-  await getViewer();
+  const year = await currentYear();
   return (
     <p className="mx-auto w-full max-w-7xl px-4 py-4 text-caption text-fg-tertiary sm:px-6">
-      © {new Date().getFullYear()} RentTrace
+      © {year} RentTrace
     </p>
   );
 }

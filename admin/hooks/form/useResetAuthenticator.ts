@@ -29,7 +29,7 @@ const useResetAuthenticator = (userId: number) => {
     if (error) return;
     toast.success(
       data.notice_sent
-        ? "Authenticator reset and email sent"
+        ? "Authenticator reset. The email is on its way."
         : "Authenticator reset",
     );
     setEmailSent(data.notice_sent);
@@ -44,7 +44,7 @@ const useResetAuthenticator = (userId: number) => {
     setEmailSent(error ? false : data.notice_sent);
     if (!error)
       toast.success(
-        data.notice_sent ? "Reset email sent" : "Reset email could not be sent",
+        data.notice_sent ? "Reset email is on its way" : "Reset email could not be sent",
       );
   };
 

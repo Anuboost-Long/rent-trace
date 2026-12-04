@@ -4,10 +4,12 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from reviews.models import ReviewRequest
+from reviews.resources.information_message import InformationMessageResource
 from reviews.resources.photo import EvidencePhotoResource
 from reviews.resources.shared import (
     admin_decision,
     escalation,
+    information_thread_of,
     landlord_rejection,
     name_of,
     photos_of,
@@ -41,6 +43,9 @@ class CaseResource(serializers.ModelSerializer):
     escalated_at = serializers.SerializerMethodField()
     escalation_reason = serializers.SerializerMethodField()
     admin_reason = serializers.SerializerMethodField(help_text="Null until an admin decides.")
+    information_thread = serializers.SerializerMethodField(
+        help_text="The admin's questions and the tenant's and landlord's answers, oldest first."
+    )
 
     class Meta:
         model = ReviewRequest
@@ -61,6 +66,7 @@ class CaseResource(serializers.ModelSerializer):
             "escalated_at",
             "escalation_reason",
             "admin_reason",
+            "information_thread",
             "completed_at",
         ]
 
@@ -89,6 +95,12 @@ class CaseResource(serializers.ModelSerializer):
     def get_escalation_reason(self, case) -> str | None:
         row = escalation(case)
         return row.reason if row else None
+
+    @extend_schema_field(InformationMessageResource(many=True))
+    def get_information_thread(self, case):
+        return InformationMessageResource(
+            information_thread_of(case.parent_request), many=True
+        ).data
 
     def get_admin_reason(self, case) -> str | None:
         decision = admin_decision(case)

@@ -2,6 +2,8 @@
 
 ## Status — 1 December 2026 (permissions layout)
 
+**Email no longer slows requests (2 December 2026).** Every email, including the authenticator-reset notice, is now sent in the background after the action commits, so the API replies at once instead of waiting several seconds for Gmail. For the reset and resend actions `notice_sent` now means "queued", so the admin can no longer be told that delivery failed; a failure is logged on the server. Tests pass; the real Gmail path was not re-sent.
+
 - Permissions now sit full width under the details and actions columns. From `lg` they are two cards on the
   same grid as above: **Role permissions** (wide) beside **Individual grants** (20rem), with the grant form
   stacked; below `lg` they stack. Role areas list in 1, 2 or 3 columns by width. The grant form is
@@ -47,7 +49,7 @@ browser yet.** The URLs are unchanged (`/admin/users`).
 
 Built. Seen in a browser on 19 November 2026 as a super admin: the button, the confirm dialog,
 a real reset (the person's page then read "Not set up"), and the resend button. **Not seen:** the
-reset email actually arriving (the Gmail sending token had expired, so every send failed), and the
+reset email actually arriving (the Gmail sending token had expired then; sending now uses SMTP and was confirmed on 30 Nov 2026), and the
 person being asked to enrol again at their next sign-in. 158 back-end tests pass in users and
 accounts; ruff, the migration check, admin typecheck, lint and Prettier pass.
 

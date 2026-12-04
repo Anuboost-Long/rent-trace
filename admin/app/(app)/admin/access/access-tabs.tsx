@@ -6,7 +6,11 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { label: "Admins", href: Route.admin.access, exact: true },
   { label: "Roles", href: Route.admin.roles_tab, match: Route.admin.roles },
-  { label: "Permissions", href: Route.admin.permissions_tab, match: Route.admin.permissions },
+  {
+    label: "Permissions",
+    href: Route.admin.permissions_tab,
+    match: Route.admin.permissions,
+  },
   { label: "Grants", href: Route.admin.grants_tab, match: Route.admin.grants },
 ];
 

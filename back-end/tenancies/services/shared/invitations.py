@@ -14,7 +14,10 @@ CLOSED_STATUSES = {TenancyStatus.ENDED, TenancyStatus.CANCELLED}
 def invitation_status(invitation, now):
     if invitation.accepted_at:
         return "ACCEPTED"
-    if invitation.landlord_decision == InvitationDecision.DECLINED:
+    if (
+        invitation.landlord_decision == InvitationDecision.DECLINED
+        or invitation.invitee_declined_at
+    ):
         return "DECLINED"
     if invitation.revoked_at:
         return "REVOKED"

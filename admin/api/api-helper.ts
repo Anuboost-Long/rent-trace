@@ -1,5 +1,6 @@
 import { ACCESS_COOKIE } from "@/api/services/auth/session-cookies";
 import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
 
 export class ApiRequestError extends Error {
   constructor(
@@ -23,6 +24,7 @@ export const ApiServiceServer = async <T>({
   data,
   params,
 }: Config) => {
+  await connection();
   const [headerList, cookieStore] = await Promise.all([headers(), cookies()]);
   const clientIp = headerList.get("x-forwarded-for")?.split(",")[0]?.trim();
   const accessToken = cookieStore.get(ACCESS_COOKIE)?.value;
@@ -58,6 +60,7 @@ export const ApiUploadServer = async <T>({
   url: string;
   formData: FormData;
 }) => {
+  await connection();
   const [headerList, cookieStore] = await Promise.all([headers(), cookies()]);
   const accessToken = cookieStore.get(ACCESS_COOKIE)?.value;
 

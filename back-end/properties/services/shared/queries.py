@@ -18,7 +18,11 @@ def with_owners_and_units(properties):
         valid_to__isnull=True, deleted_at__isnull=True
     ).select_related("owner")
     return properties.annotate(
-        unit_count=Count("units", filter=Q(units__deleted_at__isnull=True))
+        unit_count=Count("units", filter=Q(units__deleted_at__isnull=True)),
+        occupied_unit_count=Count(
+            "units",
+            filter=Q(units__deleted_at__isnull=True, units__occupancy_status="OCCUPIED"),
+        ),
     ).prefetch_related(
         Prefetch(
             "owners",

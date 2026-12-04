@@ -60,7 +60,16 @@ class DecideDocumentCaseDto(ConfirmVersionDto):
 
 class DocumentCaseListQueryDto(serializers.Serializer):
     status = serializers.ChoiceField(
-        choices=[ReviewStatus.PENDING_REVIEW, ReviewStatus.APPROVED, ReviewStatus.REJECTED],
+        choices=[
+            ReviewStatus.PENDING_REVIEW,
+            ReviewStatus.NEEDS_INFORMATION,
+            ReviewStatus.APPROVED,
+            ReviewStatus.REJECTED,
+        ],
         required=False,
         help_text="Defaults to the cases waiting for a decision.",
     )
+
+
+class AnswerDocumentQuestionDto(serializers.Serializer):
+    message = serializers.CharField(help_text="Your answer to the admin's question.")

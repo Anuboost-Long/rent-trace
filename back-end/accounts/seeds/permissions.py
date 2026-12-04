@@ -85,6 +85,7 @@ PERMISSIONS = [
     ("documents.confirm", "Confirm or flag a document", "documents", {TENANT}),
     ("documents.upload", "Upload a notice, receipt or other paper", "documents", {TENANT}),
     ("documents.admin_view", "View documents as an admin", "documents", {ADMIN}),
+    ("history.view", "View the change history", "history", {ADMIN}),
     ("providers.view", "View service providers", "providers", EVERYONE),
     ("providers.manage", "Manage providers and recommendations", "providers", {LANDLORD}),
     ("providers.manage_categories", "Manage service categories", "providers", {ADMIN}),

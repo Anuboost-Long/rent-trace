@@ -5,9 +5,9 @@ import {
 } from "@/api/services/contact-requests/serve-action";
 import type { RequestAction } from "@/constants/contact-requests";
 import type { ActionResult } from "@/types/api/common";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
+import useRefresh from "@/hooks/useRefresh";
 import { toast } from "@/utils/toast";
 
 const send = (
@@ -26,10 +26,16 @@ const DONE: Record<RequestAction, string> = {
 };
 
 const useContactRequestAction = (requestId: number) => {
-  const router = useRouter();
+  const { refreshing, refresh } = useRefresh();
   const [action, setAction] = useState<RequestAction | null>(null);
+  const [answered, setAnswered] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useApiError();
+
+  const choose = (next: RequestAction) => {
+    setAnswered(false);
+    setAction(next);
+  };
 
   const cancel = () => {
     setAction(null);
@@ -44,11 +50,21 @@ const useContactRequestAction = (requestId: number) => {
     setError(error);
     if (error) return;
     toast.success(DONE[action]);
-    setAction(null);
-    router.refresh();
+    setAnswered(true);
+    refresh();
   };
 
-  return { action, setAction, pending, error, confirm, cancel };
+  const open = action !== null && !(answered && !refreshing);
+
+  return {
+    action,
+    open,
+    choose,
+    pending: pending || refreshing,
+    error,
+    confirm,
+    cancel,
+  };
 };
 
 export default useContactRequestAction;

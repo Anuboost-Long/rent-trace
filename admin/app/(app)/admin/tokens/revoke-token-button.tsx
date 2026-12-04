@@ -5,11 +5,11 @@ import Button from "@/components/common/button";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import type { ApiFailure } from "@/types/api/common";
 import type { AccessToken } from "@/types/security/models";
+import { toast } from "@/utils/toast";
 import { useAtomValue } from "jotai";
 import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "@/utils/toast";
 
 export default function RevokeTokenButton({
   token,

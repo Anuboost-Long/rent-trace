@@ -18,6 +18,7 @@ export const ConfirmationLabel: Record<Confirmation, string> = {
   FLAGGED: "Flagged by the tenant",
   EXPIRED: "Expired, no answer in 14 days",
   ESCALATED: "With an admin",
+  INFORMATION_REQUESTED: "An admin asked for more information",
   SUPERSEDED: "Replaced by a newer version",
 };
 
@@ -27,6 +28,7 @@ export const ConfirmationTone: Record<Confirmation, StatusTone> = {
   FLAGGED: "error",
   EXPIRED: "neutral",
   ESCALATED: "attention",
+  INFORMATION_REQUESTED: "warning",
   SUPERSEDED: "neutral",
 };
 

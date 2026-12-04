@@ -1,4 +1,5 @@
 import { handlePreviewInvitation } from "@/api/services/tenancies/serve-action";
+import OpenInApp from "@/components/common/open-in-app";
 import type { Metadata } from "next";
 
 import AcceptInvitation from "./accept-invitation";
@@ -39,7 +40,10 @@ export default async function Page({
           {error.message}
         </p>
       ) : (
-        <AcceptInvitation token={token} />
+        <>
+          <AcceptInvitation token={token} />
+          <OpenInApp path="invitations/accept" token={token} />
+        </>
       )}
     </div>
   );

@@ -1,3 +1,4 @@
+import OpenInApp from "@/components/common/open-in-app";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -23,5 +24,11 @@ async function TokenConfirm({
   searchParams,
 }: Readonly<Pick<PageProps<"/verify-email">, "searchParams">>) {
   const { token } = await searchParams;
-  return <ConfirmEmail token={typeof token === "string" ? token : ""} />;
+  const link = typeof token === "string" ? token : "";
+  return (
+    <>
+      <ConfirmEmail token={link} />
+      {link && <OpenInApp path="verify-email" token={link} />}
+    </>
+  );
 }

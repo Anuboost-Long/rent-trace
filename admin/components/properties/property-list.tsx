@@ -1,7 +1,7 @@
 import { handleGetProperties } from "@/api/services/properties/serve-action";
 import ButtonLink from "@/components/common/button-link";
-import LoadError from "@/components/common/load-error";
 import Can from "@/components/common/can";
+import LoadError from "@/components/common/load-error";
 import StatusBadge from "@/components/common/status-badge";
 import DataTable, { type Column } from "@/components/common/table/data-table";
 import Pagination from "@/components/common/table/pagination";
@@ -12,11 +12,11 @@ import {
   PropertyStatusLabel,
   PropertyTypeLabel,
 } from "@/constants/properties";
+import { PropertyStatusTone, toneFor } from "@/constants/status-tones";
 import type {
   PropertyAudience,
   PropertySummary,
 } from "@/types/properties/models";
-import { PropertyStatusTone, toneFor } from "@/constants/status-tones";
 import { ownerName, propertyTitle } from "@/utils/property-address";
 import clsx from "clsx";
 import { House, Plus, Search } from "lucide-react";

@@ -109,7 +109,7 @@
 
   --shadow-medium: var(--rt-elevation-medium);
 
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-google-sans);
   --font-mono: var(--font-geist-mono);
 
   /* Figma type scale: size / line height / weight / letter spacing. */

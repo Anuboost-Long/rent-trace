@@ -67,7 +67,9 @@ async function PermissionDetail({
                         className="flex min-h-11 items-center justify-between gap-3 px-3 py-2 text-body-sm hover:bg-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-border"
                       >
                         <span className="font-medium">{role.name}</span>
-                        <span className="text-fg-secondary">{role.inherited ? "Inherited" : "Direct"}</span>
+                        <span className="text-fg-secondary">
+                          {role.inherited ? "Inherited" : "Direct"}
+                        </span>
                       </Link>
                     </li>
                   ))}

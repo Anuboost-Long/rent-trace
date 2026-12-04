@@ -149,3 +149,12 @@ Rules:
 
 Not planned yet: ratings or reviews of providers, quotes and invoices,
 providers signing in themselves, and the landlord's own preferred contact details for tenants.
+
+## Demo data — 2 December 2026
+
+`python manage.py seed_demo_providers` adds 18 tradespeople for the same landlord as the demo properties (default `kimlongly33@gmail.com`, change it with `--owner-email`) and links them to that landlord's properties by name, so run `seed_demo_properties` first. They are grouped by region (Sydney, Melbourne, Brisbane and the Gold Coast, Perth, Adelaide, Canberra, Hobart) and cover all seven categories: plumbing, electrical, heating and cooling, appliances, locks and doors, pest control and general repairs. One pest controller serves several states. In total 18 businesses are linked 50 times; some links are marked preferred and some carry a contract note. Every property has at least two tradespeople, including a plumber or an electrician.
+
+- Names, phone numbers (the fictional 5550 and 0491 570 ranges) and `.example.com` emails are made up.
+- Running it twice adds nothing, and each tradesperson is created with their links in one transaction.
+- Source: `back-end/providers/seeds/demo_providers.py`, `back-end/providers/management/commands/seed_demo_providers.py`, test `back-end/providers/tests/test_seed_demo_providers.py`.
+- **Not seen in a browser or the app yet.**

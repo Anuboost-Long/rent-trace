@@ -33,6 +33,22 @@ def find_document_on_my_tenancy(tenant, tenancy_id, document_id):
     return found
 
 
+def find_document_I_uploaded(tenant, tenancy_id, document_id):
+    is_member = TenancyParty.objects.filter(tenancy_id=tenancy_id, tenant=tenant).exists()
+    found = (
+        Document.objects.on_tenancy(tenancy_id)
+        .select_for_update(of=("self",))
+        .with_versions()
+        .filter(pk=document_id, created_by=tenant)
+        .first()
+        if is_member
+        else None
+    )
+    if found is None:
+        raise NotFound(NOT_FOUND)
+    return found
+
+
 def tenancy_on_unit(unit, tenancy_id):
     if tenancy_id is None:
         return None

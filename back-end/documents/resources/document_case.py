@@ -1,11 +1,19 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from reviews.models import ReviewDecisionType, ReviewRequest, ReviewStatus
+from reviews.resources.information_message import InformationMessageResource
+from reviews.resources.shared import information_thread_of
 
 
 class DocumentCaseResource(serializers.ModelSerializer):
     status = serializers.ChoiceField(
-        choices=[ReviewStatus.PENDING_REVIEW, ReviewStatus.APPROVED, ReviewStatus.REJECTED]
+        choices=[
+            ReviewStatus.PENDING_REVIEW,
+            ReviewStatus.NEEDS_INFORMATION,
+            ReviewStatus.APPROVED,
+            ReviewStatus.REJECTED,
+        ]
     )
     document_id = serializers.SerializerMethodField()
     tenancy_id = serializers.SerializerMethodField()
@@ -20,6 +28,9 @@ class DocumentCaseResource(serializers.ModelSerializer):
     )
     decision_reason = serializers.SerializerMethodField(
         help_text="The admin's reason once the case is decided."
+    )
+    information_thread = serializers.SerializerMethodField(
+        help_text="The admin's questions and the answers from both sides, oldest first."
     )
 
     class Meta:
@@ -37,6 +48,7 @@ class DocumentCaseResource(serializers.ModelSerializer):
             "reason",
             "flag_reason",
             "decision_reason",
+            "information_thread",
             "submitted_at",
         ]
 
@@ -71,6 +83,12 @@ class DocumentCaseResource(serializers.ModelSerializer):
             None,
         )
         return flag.reason if flag else None
+
+    @extend_schema_field(InformationMessageResource(many=True))
+    def get_information_thread(self, case):
+        return InformationMessageResource(
+            information_thread_of(case.parent_request), many=True
+        ).data
 
     def get_decision_reason(self, case) -> str | None:
         answer = next(iter(case.decisions.all()), None)

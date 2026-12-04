@@ -102,6 +102,8 @@ export const EndPoints = {
     unit: byEndpoint("landlord/condition-evidence/"),
     answer: (id: number, action: "approve" | "reject") =>
       byEndpoint(`landlord/condition-evidence/${id}/${action}/`),
+    answer_admin: (id: number) =>
+      byEndpoint(`landlord/condition-evidence/${id}/answer-admin/`),
     escalate_mine: (tenancyId: number | string, id: number) =>
       byEndpoint(
         `tenant/tenancies/${tenancyId}/condition-evidence/${id}/escalate/`,
@@ -147,6 +149,14 @@ export const EndPoints = {
         byEndpoint(
           `tenant/tenancies/${tenancyId}/documents/versions/${versionId}/${action}/`,
         ),
+      answer_admin: (tenancyId: number, versionId: number) =>
+        byEndpoint(
+          `tenant/tenancies/${tenancyId}/documents/versions/${versionId}/answer-admin/`,
+        ),
+      versions: (tenancyId: number | string, documentId: number) =>
+        byEndpoint(
+          `tenant/tenancies/${tenancyId}/documents/${documentId}/versions/`,
+        ),
       file: (tenancyId: number | string, fileId: number | string) =>
         byEndpoint(`tenant/tenancies/${tenancyId}/documents/files/${fileId}/`),
     },
@@ -158,6 +168,10 @@ export const EndPoints = {
         byEndpoint(
           `landlord/documents/${documentId}/versions/${versionId}/escalate/`,
         ),
+      answer_admin: (documentId: number, versionId: number) =>
+        byEndpoint(
+          `landlord/documents/${documentId}/versions/${versionId}/answer-admin/`,
+        ),
       file: (_tenancyId: number | string, fileId: number | string) =>
         byEndpoint(`landlord/documents/files/${fileId}/`),
     },
@@ -165,9 +179,13 @@ export const EndPoints = {
       list: byEndpoint("admin/documents/"),
       file: (_tenancyId: number | string, fileId: number | string) =>
         byEndpoint(`admin/documents/files/${fileId}/`),
+      answer: (versionId: number, action: "confirm" | "flag" | "escalate") =>
+        byEndpoint(`admin/documents/versions/${versionId}/${action}/`),
       cases: byEndpoint("admin/documents/cases/"),
-      decide: (id: number, action: "approve" | "reject") =>
-        byEndpoint(`admin/documents/cases/${id}/${action}/`),
+      decide: (
+        id: number,
+        action: "approve" | "reject" | "request-information",
+      ) => byEndpoint(`admin/documents/cases/${id}/${action}/`),
     },
   },
   corrections: {
@@ -176,6 +194,18 @@ export const EndPoints = {
       byEndpoint(`admin/condition-corrections/${id}/`),
     decide: (id: number, action: "approve" | "reject") =>
       byEndpoint(`admin/condition-corrections/${id}/${action}/`),
+    tenant: (tenancyId: number | string) =>
+      byEndpoint(`tenant/tenancies/${tenancyId}/condition-corrections/`),
+    tenant_withdraw: (tenancyId: number | string, id: number) =>
+      byEndpoint(
+        `tenant/tenancies/${tenancyId}/condition-corrections/${id}/cancel/`,
+      ),
+    admin_ask: byEndpoint("admin/condition-corrections/ask/"),
+    admin_withdraw: (id: number) =>
+      byEndpoint(`admin/condition-corrections/${id}/cancel/`),
+    landlord: byEndpoint("landlord/condition-corrections/"),
+    landlord_withdraw: (id: number) =>
+      byEndpoint(`landlord/condition-corrections/${id}/cancel/`),
   },
   removals: {
     list: byEndpoint("admin/removal-requests/"),
@@ -183,11 +213,25 @@ export const EndPoints = {
       byEndpoint(`admin/removal-requests/${id}/`),
     decide: (id: number, action: "approve" | "reject") =>
       byEndpoint(`admin/removal-requests/${id}/${action}/`),
+    tenant: (tenancyId: number | string) =>
+      byEndpoint(`tenant/tenancies/${tenancyId}/removal-requests/`),
+    tenant_withdraw: (tenancyId: number | string, id: number) =>
+      byEndpoint(
+        `tenant/tenancies/${tenancyId}/removal-requests/${id}/cancel/`,
+      ),
+    admin_ask: byEndpoint("admin/removal-requests/ask/"),
+    admin_withdraw: (id: number) =>
+      byEndpoint(`admin/removal-requests/${id}/cancel/`),
+    landlord: byEndpoint("landlord/removal-requests/"),
+    landlord_withdraw: (id: number) =>
+      byEndpoint(`landlord/removal-requests/${id}/cancel/`),
   },
   reviewCases: {
     list: byEndpoint("admin/review-cases/"),
-    decide: (id: number, action: "approve" | "reject") =>
-      byEndpoint(`admin/review-cases/${id}/${action}/`),
+    decide: (
+      id: number,
+      action: "approve" | "reject" | "request-information",
+    ) => byEndpoint(`admin/review-cases/${id}/${action}/`),
   },
   maintenance: {
     list: byEndpoint("maintenance/"),
@@ -238,11 +282,17 @@ export const EndPoints = {
     accept_by_id: (id: number) =>
       byEndpoint(`tenant/invitations/${id}/accept/`),
     accept: byEndpoint("tenant/invitations/accept/"),
+    decline: byEndpoint("tenant/invitations/decline/"),
+    decline_by_id: (id: number) =>
+      byEndpoint(`tenant/invitations/${id}/decline/`),
     preview: byEndpoint("tenant/invitations/preview/"),
   },
   bans: {
     list: byEndpoint("bans/"),
     lift: (id: number) => byEndpoint(`bans/${id}/lift/`),
+  },
+  history: {
+    list: byEndpoint("admin/change-history/"),
   },
   tokens: {
     list: byEndpoint("tokens/"),

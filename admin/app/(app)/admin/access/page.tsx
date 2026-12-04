@@ -11,10 +11,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { getAdminTeam } from "./admin-team";
-import AccessWorkspace from "./workspace";
-import RolesPage from "./roles/page";
-import PermissionsPage from "./permissions/page";
 import GrantsPage from "./grants/page";
+import PermissionsPage from "./permissions/page";
+import RolesPage from "./roles/page";
+import AccessWorkspace from "./workspace";
 
 export const metadata: Metadata = { title: "Team and permissions · RentTrace" };
 
@@ -64,8 +64,8 @@ async function Team() {
                 Admin team
               </h2>
               <p className="mt-1 max-w-[55ch] text-body-sm text-fg-secondary">
-                Review each admin’s access and two-step verification. Select a
-                person to manage their permissions.
+                Review each admin’s access and two-step sign-in. Select a person
+                to manage their permissions.
               </p>
             </div>
           </div>

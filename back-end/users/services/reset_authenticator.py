@@ -6,6 +6,7 @@ from rest_framework.exceptions import ValidationError
 from accounts.integrations import emails
 from accounts.models import MfaBackupCode, UserMfa
 from accounts.services.shared import account_management as manage
+from accounts.services.shared.mail import send_after_commit
 from accounts.services.shared.sessions import revoke_sessions
 from users.services.get_user import get_user
 
@@ -20,7 +21,8 @@ class ResetResult(NamedTuple):
 
 def reset_authenticator(*, actor, user_id, reason):
     target = _attempt(actor, user_id, reason)
-    return ResetResult(get_user(user_id=user_id), emails.send_authenticator_reset(target))
+    send_after_commit(emails.send_authenticator_reset, target)
+    return ResetResult(get_user(user_id=user_id), True)
 
 
 @transaction.atomic

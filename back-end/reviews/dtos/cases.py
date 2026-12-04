@@ -14,7 +14,12 @@ class DecideCaseDto(ApproveEvidenceDto):
 
 class CaseListQueryDto(serializers.Serializer):
     status = serializers.ChoiceField(
-        choices=[ReviewStatus.PENDING_REVIEW, ReviewStatus.APPROVED, ReviewStatus.REJECTED],
+        choices=[
+            ReviewStatus.PENDING_REVIEW,
+            ReviewStatus.NEEDS_INFORMATION,
+            ReviewStatus.APPROVED,
+            ReviewStatus.REJECTED,
+        ],
         required=False,
         help_text="Defaults to the cases waiting for a decision.",
     )
@@ -86,3 +91,7 @@ class RemovalListQueryDto(serializers.Serializer):
         required=False,
         help_text="Defaults to the removal requests waiting for a decision.",
     )
+
+
+class AnswerAdminQuestionDto(serializers.Serializer):
+    message = serializers.CharField(help_text="Your answer to the admin's question.")

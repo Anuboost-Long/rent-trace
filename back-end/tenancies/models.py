@@ -237,6 +237,10 @@ class TenancyInvitation(MutableRecord):
     invitee_accepted_by = models.ForeignKey(
         "accounts.User", models.PROTECT, null=True, blank=True, related_name="+"
     )
+    invitee_declined_at = models.DateTimeField(null=True, blank=True)
+    invitee_declined_by = models.ForeignKey(
+        "accounts.User", models.PROTECT, null=True, blank=True, related_name="+"
+    )
 
     objects = TenancyInvitationQuerySet.as_manager()
 
@@ -280,6 +284,11 @@ class TenancyInvitation(MutableRecord):
                 condition=~Q(landlord_decision=InvitationDecision.DECLINED)
                 | Q(revoked_at__isnull=False),
                 name="ck_tenancy_invitations_declined_ends",
+            ),
+            models.CheckConstraint(
+                condition=Q(invitee_declined_at__isnull=True)
+                | Q(revoked_at__isnull=False, invitee_declined_by__isnull=False),
+                name="ck_tenancy_invitations_invitee_declined_ends",
             ),
             models.UniqueConstraint(
                 fields=["tenancy", "email_normalized"],

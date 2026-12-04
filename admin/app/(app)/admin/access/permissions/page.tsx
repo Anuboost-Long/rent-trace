@@ -14,13 +14,21 @@ import { Suspense } from "react";
 
 export const metadata: Metadata = { title: "Permissions · RentTrace" };
 
-export default function PermissionsPage({ searchParams, workspace = false }: Readonly<{ searchParams?: Promise<Record<string, string | string[] | undefined>>; workspace?: boolean }> = {}) {
+export default function PermissionsPage({
+  searchParams,
+  workspace = false,
+}: Readonly<{
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  workspace?: boolean;
+}> = {}) {
   return (
     <>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="text-section">Permissions</h2>
-          <p className="mt-1 max-w-[60ch] text-body-sm text-fg-secondary">Explore the individual actions people can be allowed to perform.</p>
+          <p className="mt-1 max-w-[60ch] text-body-sm text-fg-secondary">
+            Explore the individual actions people can be allowed to perform.
+          </p>
         </div>
         <Can permission="access.manage">
           <ButtonLink href={Route.admin.permission_new} className="gap-2">
@@ -46,7 +54,12 @@ const columns: Column<PermissionItem>[] = [
       </>
     ),
   },
-  { header: "Area", cell: (permission) => <span className="capitalize">{permission.module}</span> },
+  {
+    header: "Area",
+    cell: (permission) => (
+      <span className="capitalize">{permission.module}</span>
+    ),
+  },
   {
     header: "Available to",
     cell: (permission) => (permission.is_admin_only ? "Admins only" : "Anyone"),
@@ -66,7 +79,13 @@ const columns: Column<PermissionItem>[] = [
   },
 ];
 
-async function Permissions({ searchParams, workspace }: Readonly<{ searchParams?: Promise<Record<string, string | string[] | undefined>>; workspace: boolean }>) {
+async function Permissions({
+  searchParams,
+  workspace,
+}: Readonly<{
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+  workspace: boolean;
+}>) {
   const query = await searchParams;
   const rawPage = query?.permissions_page;
   const page = Number(Array.isArray(rawPage) ? rawPage[0] : rawPage) || 1;
@@ -79,7 +98,17 @@ async function Permissions({ searchParams, workspace }: Readonly<{ searchParams?
       caption="Permissions"
       columns={columns}
       rows={data.results}
-      footer={<Pagination embedded page={data.page} totalPages={data.total_pages} count={data.count} hrefForPage={(target) => `${workspace ? Route.admin.access : Route.admin.permissions}?${workspace ? "tab=permissions&" : ""}permissions_page=${target}`} />}
+      footer={
+        <Pagination
+          embedded
+          page={data.page}
+          totalPages={data.total_pages}
+          count={data.count}
+          hrefForPage={(target) =>
+            `${workspace ? Route.admin.access : Route.admin.permissions}?${workspace ? "tab=permissions&" : ""}permissions_page=${target}`
+          }
+        />
+      }
       rowKey={(permission) => permission.code}
       rowHref={(permission) => Route.admin.permission(permission.code)}
       empty={<p className="font-medium">No permissions yet</p>}

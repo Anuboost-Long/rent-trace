@@ -1,0 +1,2 @@
+from history.resources.change_entry import ChangeEntryResource
+from history.resources.change_page import ChangePageResource

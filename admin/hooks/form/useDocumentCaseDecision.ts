@@ -8,6 +8,7 @@ import { useState } from "react";
 const DONE = {
   approve: "Version confirmed",
   reject: "Flag upheld",
+  "request-information": "Question sent",
 } as const;
 
 const useDocumentCaseDecision = () => {
@@ -17,7 +18,7 @@ const useDocumentCaseDecision = () => {
 
   const decide = async (
     id: number,
-    action: "approve" | "reject",
+    action: "approve" | "reject" | "request-information",
     reason: string,
   ) => {
     setPending(true);

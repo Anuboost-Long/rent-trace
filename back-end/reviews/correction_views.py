@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 
 from accounts.security.permissioned_view import PermissionedView
+from accounts.security.super_admin_permission import IsSuperAdmin
 from common.pagination import PagePagination
 from properties.landlord_views import LandlordView
 from reviews import dtos, resources, services
@@ -147,3 +148,40 @@ class RejectCorrectionView(DecideCorrectionView):
     )
     def post(self, request, request_id):
         return self.decide(request, request_id, services.reject_correction)
+
+
+class SuperAdminCorrectionView(PermissionedView):
+    """A super admin does a party's action; the history shows who they acted for."""
+
+    permission_classes = [*PermissionedView.permission_classes, IsSuperAdmin]
+
+
+class AskCorrectionForLandlordView(SuperAdminCorrectionView):
+    required_permissions = {"POST": "reviews.submit"}
+
+    @extend_schema(
+        operation_id="admin_condition_correction_ask",
+        request=dtos.RequestCorrectionDto,
+        responses={201: resources.CorrectionResource},
+    )
+    def post(self, request):
+        fields = validated(dtos.RequestCorrectionDto, request.data)
+        asked = services.request_correction(
+            user=request.user, record_id=fields.pop("record_id"), fields=fields, as_admin=True
+        )
+        return Response(resources.CorrectionResource(asked).data, status=201)
+
+
+class CancelCorrectionForRequesterView(SuperAdminCorrectionView):
+    required_permissions = {"POST": "reviews.submit"}
+
+    @extend_schema(
+        operation_id="admin_condition_correction_cancel",
+        request=None,
+        responses=resources.CorrectionResource,
+    )
+    def post(self, request, request_id):
+        cancelled = services.cancel_correction(
+            user=request.user, request_id=request_id, as_admin=True
+        )
+        return Response(resources.CorrectionResource(cancelled).data)

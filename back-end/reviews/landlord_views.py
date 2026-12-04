@@ -90,3 +90,19 @@ class RequestInformationView(LandlordView):
             idempotency_key=fields["idempotency_key"],
         )
         return Response(resources.EvidenceResource(asked).data)
+
+
+class AnswerAdminQuestionView(LandlordView):
+    required_permissions = {"POST": "reviews.escalate"}
+
+    @extend_schema(
+        operation_id="landlord_condition_evidence_answer_admin",
+        request=dtos.AnswerAdminQuestionDto,
+        responses=resources.EvidenceResource,
+    )
+    def post(self, request, request_id):
+        fields = validated(dtos.AnswerAdminQuestionDto, request.data)
+        answered = services.answer_admin_question(
+            user=request.user, request_id=request_id, message=fields["message"]
+        )
+        return Response(resources.EvidenceResource(answered).data)

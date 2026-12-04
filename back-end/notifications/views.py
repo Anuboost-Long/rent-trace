@@ -50,3 +50,27 @@ class ReadAllNotificationsView(InboxView):
     @extend_schema(request=None, responses=resources.MarkedReadResource)
     def post(self, request):
         return Response({"marked": services.mark_all_read(user=request.user)})
+
+
+class DevicesView(InboxView):
+    @extend_schema(
+        operation_id="notifications_register_device",
+        request=dtos.DeviceDto,
+        responses={201: resources.DeviceResource},
+    )
+    def post(self, request):
+        body = dtos.DeviceDto(data=request.data)
+        body.is_valid(raise_exception=True)
+        device = services.register_device(user=request.user, **body.validated_data)
+        return Response(resources.DeviceResource(device).data, status=201)
+
+    @extend_schema(
+        operation_id="notifications_unregister_device",
+        request=dtos.DeviceTokenDto,
+        responses={204: None},
+    )
+    def delete(self, request):
+        body = dtos.DeviceTokenDto(data=request.data)
+        body.is_valid(raise_exception=True)
+        services.unregister_device(user=request.user, token=body.validated_data["token"])
+        return Response(status=204)

@@ -4,13 +4,14 @@ import ItemRow from "@/components/common/item-row";
 import LocalTime from "@/components/common/local-time";
 import ConfirmDialog from "@/components/common/modal/confirm-dialog";
 import StatusBadge from "@/components/common/status-badge";
+import InformationThread from "@/components/conditions/information-thread";
 import { Route } from "@/constants/web-routes";
 import useDocumentCaseDecision from "@/hooks/form/useDocumentCaseDecision";
 import type { DocumentCase } from "@/types/documents/models";
 import Link from "next/link";
 import { useState } from "react";
 
-type Decision = "approve" | "reject";
+type Decision = "approve" | "reject" | "request-information";
 
 const DIALOG: Record<
   Decision,
@@ -27,6 +28,12 @@ const DIALOG: Record<
     message:
       "Nothing becomes current and it can't be sent again. The tenants and owners are told, with your reason.",
     confirm: "Uphold flag",
+  },
+  "request-information": {
+    title: "Ask for more information?",
+    message:
+      "The tenant and the landlord are both asked, and either can reply. The case comes back to your waiting list when someone does.",
+    confirm: "Send question",
   },
 };
 
@@ -73,7 +80,17 @@ export default function DocumentCaseItem({
                 >
                   Uphold flag
                 </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={() => setDeciding("request-information")}
+                >
+                  Ask for more information
+                </Button>
               </div>
+            ) : item.status === "NEEDS_INFORMATION" ? (
+              <StatusBadge tone="warning">Waiting for a reply</StatusBadge>
             ) : (
               <StatusBadge
                 tone={item.status === "APPROVED" ? "success" : "neutral"}
@@ -101,6 +118,7 @@ export default function DocumentCaseItem({
             <Said label="Your reason">{item.decision_reason}</Said>
           )}
         </dl>
+        <InformationThread messages={item.information_thread} />
         {item.tenancy_id && (
           <Link
             href={Route.admin.tenancy(item.tenancy_id)}
@@ -117,7 +135,9 @@ export default function DocumentCaseItem({
           title={DIALOG[deciding].title}
           message={DIALOG[deciding].message}
           confirmLabel={DIALOG[deciding].confirm}
-          reasonLabel="Reason"
+          reasonLabel={
+            deciding === "request-information" ? "Your question" : "Reason"
+          }
           pending={pending}
           error={error?.message}
           onConfirm={async (reason) => {

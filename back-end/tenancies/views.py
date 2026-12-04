@@ -39,7 +39,10 @@ class TenanciesView(TenancyScope, PermissionedView):
     def get(self, request):
         query = validated(dtos.TenancyListQueryDto, request.query_params)
         tenancies = services.list_tenancies(
-            q=query.get("q"), status=query.get("status"), owned_by=self.owned_by(request)
+            q=query.get("q"),
+            status=query.get("status"),
+            property_id=query.get("property_id"),
+            owned_by=self.owned_by(request),
         )
         paginator = PagePagination()
         page = paginator.paginate_queryset(tenancies, request, view=self)

@@ -65,3 +65,22 @@ class RejectCaseView(PermissionedView):
             idempotency_key=fields["idempotency_key"],
         )
         return _answered(case)
+
+
+class RequestCaseInformationView(PermissionedView):
+    required_permissions = {"POST": "reviews.admin_review"}
+
+    @extend_schema(
+        operation_id="admin_review_case_request_information",
+        request=dtos.DecideCaseDto,
+        responses=resources.CaseResource,
+    )
+    def post(self, request, case_id):
+        fields = validated(dtos.DecideCaseDto, request.data)
+        case = services.request_case_information(
+            admin=request.user,
+            case_id=case_id,
+            reason=fields["reason"],
+            idempotency_key=fields["idempotency_key"],
+        )
+        return _answered(case)

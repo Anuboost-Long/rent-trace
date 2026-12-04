@@ -39,3 +39,16 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## UI direction
+
+RentTrace should look premium and modern, not minimal or bare. A screen made only of plain lists, thin borders and default controls reads as
+unfinished here. Aim for a polished, expressive design suited to a property product:
+
+- Clear hierarchy with depth: layered surfaces, soft shadows, tinted or gradient accents, and glass or blur where they add something.
+- Real imagery. Show property photos, avatars and illustrations instead of text-only rows, and give empty states a visual.
+- A confident type scale, purposeful icons, colour that carries meaning, and smooth, meaningful motion.
+- Cards, badges, progress and stat blocks are welcome when they make information quicker to read.
+
+Keep clarity, accessibility (contrast, visible focus, touch targets of at least 44 pt, reduced motion) and responsiveness. Where a generic
+guideline asks for restraint (fewer elements, "remove one thing", stripped-back styling), this project's direction wins.

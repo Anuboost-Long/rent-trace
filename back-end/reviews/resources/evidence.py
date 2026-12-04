@@ -29,6 +29,7 @@ class EvidenceResource(serializers.ModelSerializer):
     observed_at = serializers.DateTimeField(
         source="current_submission.proposed_condition_version.observed_at"
     )
+    record_id = serializers.IntegerField(source="target.condition_record_id")
     unit_id = serializers.IntegerField(source="target.condition_record.property_unit_id")
     tenancy_id = serializers.IntegerField(source="target.condition_record.tenancy_id")
     author = serializers.SerializerMethodField()
@@ -61,6 +62,7 @@ class EvidenceResource(serializers.ModelSerializer):
             "title",
             "description",
             "observed_at",
+            "record_id",
             "unit_id",
             "tenancy_id",
             "author",

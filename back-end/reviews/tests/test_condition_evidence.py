@@ -16,6 +16,7 @@ class ConditionEvidenceTests(EvidenceApiTestCase):
         note = ConditionRecord.objects.get(
             pk=ReviewRequest.objects.get().target.condition_record_id
         )
+        self.assertEqual(evidence["record_id"], note.pk)
         self.assertEqual(note.record_type, "DISCREPANCY")
         self.assertIsNone(note.accepted_version)
         self.assertEqual(note.versions.get().source_type, "TENANT")

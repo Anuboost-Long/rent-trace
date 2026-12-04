@@ -66,11 +66,11 @@ def decided(report, owners, title, outcome, reason):
     )
 
 
-def information_requested(request, title, reason):
+def information_requested(request, title, reason, asker="Your landlord"):
     notify(
         [request.requested_by],
         kind=Kind.CONDITION_EVIDENCE_INFO_REQUESTED,
-        title="Your landlord asked for more information",
+        title=f"{asker} asked for more information",
         body=f"About: {title}. They asked: {reason}",
         subject_id=_tenancy_id(request),
     )
@@ -83,6 +83,28 @@ def information_provided(request, author, owners, title, message):
         title="A tenant answered your question",
         body=f"{_name(author)} replied about: {title}. {message}",
         subject_id=_tenancy_id(request),
+    )
+
+
+def admin_question_for_owners(report, owners, title, reason):
+    notify(
+        owners,
+        kind=Kind.CONDITION_EVIDENCE_INFO_REQUESTED,
+        title="An admin asked for more information",
+        body=f"About a tenant's report: {title}. They asked: {reason}",
+        subject_id=_tenancy_id(report),
+    )
+
+
+def information_provided_to_admins(
+    case, admins, author, title, message, kind=Kind.REVIEW_CASE_ESCALATED
+):
+    notify(
+        admins,
+        kind=kind,
+        title="An admin's question was answered",
+        body=f"{_name(author)} replied about: {title}. {message}",
+        subject_id=case.pk,
     )
 
 
@@ -177,6 +199,16 @@ def document_escalated(case, admins, escalator, others, title, reason):
         title="A document was sent to an admin",
         body=f"{_name(escalator)} asked an admin to decide: {title}. Reason: {reason}",
         subject_id=case.parent_request.target.document.tenancy_id,
+    )
+
+
+def document_question(document, people, title, reason):
+    notify(
+        people,
+        kind=Kind.DOCUMENT_CONFIRMATION_REQUESTED,
+        title="An admin asked about a document",
+        body=f"About: {title}. They asked: {reason}",
+        subject_id=document.tenancy_id,
     )
 
 

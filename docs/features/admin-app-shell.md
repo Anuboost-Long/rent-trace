@@ -99,8 +99,7 @@ navigation and permissions, built from shared components.
   normalised in `utils/server-side-error-handler.ts`, and an invalid API key is
   handled in `utils/api-key-failure.ts`.
 - **Tools:** `/tools/random`, a random value generator.
-- The tenant and landlord home, tenancies and maintenance pages are placeholders
-  for now.
+- The tenant and landlord home, tenancies and maintenance pages are built (see the tenant and landlord feature docs).
 
 ## Source locations
 
@@ -127,5 +126,5 @@ navigation and permissions, built from shared components.
 
 ## Not done
 
-- Tenant and landlord dashboards, tenancies and maintenance screens have no real
-  content yet. The admin overview dashboard is real; see [Admin overview](admin-overview.md).
+- Nothing known. The tenant and landlord screens are built; see [Tenant area](tenant-area.md) and
+  [Landlord tenancies](landlord-tenancies.md).

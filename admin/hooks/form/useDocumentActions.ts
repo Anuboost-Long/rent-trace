@@ -1,6 +1,8 @@
 "use client";
 import {
   handleAddDocumentVersion,
+  handleAddTenantDocumentVersion,
+  handleAnswerAdminQuestionAboutPaper,
   handleAnswerDocumentVersion,
   handleLandlordEscalateVersion,
   handlePublishDocument,
@@ -13,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type Scope = Readonly<{
-  audience: Exclude<DocumentAudience, "admin">;
+  audience: DocumentAudience;
   tenancyId: number;
   unitId: number;
   issueId?: number;
@@ -91,8 +93,19 @@ const useDocumentActions = ({
     upload,
     addVersion: (documentId: number, fields: UploadFields, file: File) =>
       run(
-        handleAddDocumentVersion(documentId, toFormData({ ...fields }, file)),
-        "New version published",
+        audience === "tenant"
+          ? handleAddTenantDocumentVersion(
+              tenancyId,
+              documentId,
+              toFormData({ ...fields }, file),
+            )
+          : handleAddDocumentVersion(
+              documentId,
+              toFormData({ ...fields }, file),
+            ),
+        audience === "tenant"
+          ? "New version uploaded"
+          : "New version published",
       ),
     confirm: (versionId: number) =>
       run(
@@ -101,6 +114,8 @@ const useDocumentActions = ({
           versionId,
           "confirm",
           crypto.randomUUID(),
+          undefined,
+          audience === "admin",
         ),
         "Paper confirmed",
       ),
@@ -112,20 +127,33 @@ const useDocumentActions = ({
           "flag",
           crypto.randomUUID(),
           reason,
+          audience === "admin",
         ),
         "Paper flagged",
       ),
+    answerAdmin: (documentId: number, versionId: number, message: string) =>
+      run(
+        handleAnswerAdminQuestionAboutPaper(
+          audience === "landlord" ? "landlord" : "tenant",
+          tenancyId,
+          documentId,
+          versionId,
+          message,
+        ),
+        "Reply sent to the admin",
+      ),
     escalate: (documentId: number, versionId: number, reason: string) =>
       run(
-        audience === "tenant"
-          ? handleAnswerDocumentVersion(
+        audience === "landlord"
+          ? handleLandlordEscalateVersion(documentId, versionId, reason)
+          : handleAnswerDocumentVersion(
               tenancyId,
               versionId,
               "escalate",
               crypto.randomUUID(),
               reason,
-            )
-          : handleLandlordEscalateVersion(documentId, versionId, reason),
+              audience === "admin",
+            ),
         "Sent to an admin",
       ),
   };

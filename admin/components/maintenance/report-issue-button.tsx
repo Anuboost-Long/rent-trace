@@ -8,7 +8,7 @@ import { IssuePriorityLabel } from "@/constants/maintenance";
 import useIssueActions from "@/hooks/form/useIssueActions";
 import type { IssuePriority } from "@/types/maintenance/models";
 import type { ServiceCategory } from "@/types/providers/models";
-import { Plus } from "lucide-react";
+import { House, Plus } from "lucide-react";
 import { useState } from "react";
 
 export type ReportableTenancy = { id: number; label: string };
@@ -75,9 +75,9 @@ export default function ReportIssueButton({
           onCancel={close}
         >
           <div className="space-y-4">
-            {tenancies.length > 1 && (
+            {tenancies.length > 1 ? (
               <SelectInput
-                label="Where"
+                label="Which tenancy is it in?"
                 name="tenancy"
                 value={tenancyId}
                 onValueChange={setTenancyId}
@@ -87,6 +87,18 @@ export default function ReportIssueButton({
                 }))}
                 error={fields.tenancy_id}
               />
+            ) : (
+              <div className="flex items-center gap-3 rounded-lg bg-brand-subtle p-3">
+                <House aria-hidden className="size-5 shrink-0 text-fg-brand" />
+                <div className="min-w-0">
+                  <p className="text-caption text-fg-secondary">
+                    Reporting for
+                  </p>
+                  <p className="text-body-sm font-semibold wrap-anywhere">
+                    {tenancies[0].label}
+                  </p>
+                </div>
+              </div>
             )}
             <TextInput
               label="What is wrong"

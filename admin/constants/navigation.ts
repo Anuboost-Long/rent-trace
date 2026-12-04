@@ -6,6 +6,7 @@ import {
   FileCheck,
   FileText,
   HardHat,
+  History,
   KeyRound,
   LayoutDashboard,
   LayoutGrid,
@@ -142,6 +143,14 @@ export const Navigation: Record<Audience, Navigation> = {
         permission: "reviews.review_removal",
         group: OPERATIONS,
         description: "Records a tenant or landlord asked to hide",
+      },
+      {
+        label: "Audit log",
+        href: Route.admin.audit_log,
+        icon: History,
+        permission: "history.view",
+        group: OPERATIONS,
+        description: "Who changed properties, tenancies and condition notes",
       },
       {
         label: "Bans",

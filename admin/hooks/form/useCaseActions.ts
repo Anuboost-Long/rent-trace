@@ -1,9 +1,15 @@
 "use client";
 import { handleDecideCase } from "@/api/services/evidence/serve-action";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import useApiError from "@/hooks/useApiError";
 import { toast } from "@/utils/toast";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+const DONE = {
+  approve: "Report approved",
+  reject: "Report rejected",
+  "request-information": "Question sent",
+};
 
 const useCaseActions = () => {
   const router = useRouter();
@@ -12,7 +18,7 @@ const useCaseActions = () => {
 
   const decide = async (
     id: number,
-    action: "approve" | "reject",
+    action: "approve" | "reject" | "request-information",
     reason: string,
   ) => {
     setPending(true);
@@ -26,9 +32,7 @@ const useCaseActions = () => {
     setPending(false);
     setError(error);
     if (!error) {
-      toast.success(
-        action === "approve" ? "Report approved" : "Report rejected",
-      );
+      toast.success(DONE[action]);
       router.refresh();
     }
     return !error;

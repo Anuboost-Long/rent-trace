@@ -4,6 +4,8 @@ export const RemovalStatusLabel: Record<RemovalStatus, string> = {
   PENDING_REVIEW: "Pending review",
   APPROVED: "Approved · hidden",
   REJECTED: "Rejected",
+  STALE: "Out of date",
+  CANCELLED: "Withdrawn",
 };
 
 export const RemovalFilters: { label: string; status?: RemovalStatus }[] = [

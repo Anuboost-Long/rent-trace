@@ -4,6 +4,7 @@ from tenancies.services.approve_housemate import approve_housemate
 from tenancies.services.cancel_tenancy import cancel_tenancy
 from tenancies.services.create_tenancy import create_tenancy
 from tenancies.services.decline_housemate import decline_housemate
+from tenancies.services.decline_invitation import decline_invitation
 from tenancies.services.end_tenancy import end_tenancy
 from tenancies.services.get_my_tenancy import get_my_tenancy
 from tenancies.services.get_tenancy import get_tenancy

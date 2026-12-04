@@ -1,8 +1,10 @@
+import { handleGetMyCorrections } from "@/api/services/corrections/serve-action";
 import { handleGetUnitDocuments } from "@/api/services/documents/serve-action";
 import {
   handleGetAdminEvidence,
   handleGetUnitEvidence,
 } from "@/api/services/evidence/serve-action";
+import { handleGetMyRemovals } from "@/api/services/removals/serve-action";
 import { handleGetTenancy } from "@/api/services/tenancies/serve-action";
 import ButtonLink from "@/components/common/button-link";
 import Can from "@/components/common/can";
@@ -13,6 +15,8 @@ import LandlordEvidence from "@/components/conditions/landlord-evidence";
 import DocumentsSection from "@/components/documents/documents-section";
 import Breadcrumbs from "@/components/layout/breadcrumbs";
 import { DetailSkeleton } from "@/components/layout/page-skeletons";
+import RequestsSection from "@/components/requests/requests-section";
+import { waitingRecordIds } from "@/components/requests/waiting-records";
 import { PropertyRoutes } from "@/constants/properties";
 import {
   TenancyAccess,
@@ -65,6 +69,14 @@ async function TenancyDetail({ audience, params }: TenancyDetailProp) {
   const documents = (
     await handleGetUnitDocuments(audience, tenancy.unit.id)
   ).data?.filter((document) => document.tenancy_id === tenancy.id);
+  const corrections =
+    audience === "landlord"
+      ? ((await handleGetMyCorrections(null, tenancy.unit.id)).data ?? [])
+      : [];
+  const removals =
+    audience === "landlord"
+      ? ((await handleGetMyRemovals(null, tenancy.unit.id)).data ?? [])
+      : [];
   const closed = tenancy.status === "ENDED" || tenancy.status === "CANCELLED";
   const details: [string, React.ReactNode][] = [
     ["Status", TenancyStatusLabel[tenancy.status]],
@@ -203,8 +215,15 @@ async function TenancyDetail({ audience, params }: TenancyDetailProp) {
         <LandlordEvidence
           reports={reports}
           audience={audience === "landlord" ? "landlord" : "admin"}
+          waitingIds={waitingRecordIds(corrections, removals)}
         />
       )}
+
+      <RequestsSection
+        corrections={corrections}
+        removals={removals}
+        mySide="LANDLORD"
+      />
 
       <TermHistory changes={tenancy.term_history} />
     </>
